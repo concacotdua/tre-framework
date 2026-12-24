@@ -41,7 +41,7 @@ for attempt in {1..80}; do
   sleep .1
 done
 curl -fsS --max-time 2 "$origin/_tre/ready" -o /dev/null
-title="Preview smoke $BASHPID"
+title="Preview smoke $$"
 curl -fsS --max-time 2 --data-urlencode "title=$title" -H "Origin: $origin" \
   -D "$scratch/headers" -o /dev/null "$origin/notes"
 grep -Eq '^HTTP/[0-9.]+ 303( |$)' "$scratch/headers"
