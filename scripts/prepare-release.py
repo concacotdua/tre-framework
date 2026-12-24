@@ -8,12 +8,15 @@ import os
 from pathlib import Path
 import re
 import shutil
+import subprocess
+import sys
 import tarfile
 import tomllib
 
 
 ROOT = Path(__file__).resolve().parents[1]
 ARCHITECTURES = {"amd64": "x64", "arm64": "arm64"}
+RELEASE_VERSIONS = {"0.1.0", "0.2.0"}
 
 
 def require(condition, message):
@@ -25,7 +28,7 @@ def read_json(path):
     return json.loads(path.read_text())
 
 
-def verify_architecture(inputs, version, arch, revision):
+def verify_architecture(inputs, version, arch, revision, giong, run):
     package = inputs / f"tre-linux-{arch}"
     soak = inputs / f"tre-accelerated-soak-{arch}"
     stem = f"tre-{version}-linux-{arch}"
@@ -40,15 +43,28 @@ def verify_architecture(inputs, version, arch, revision):
             f"{arch}: soak used a different CLI package")
     with tarfile.open(archive, "r:gz") as files:
         build = files.extractfile(f"{stem}/BUILD_INFO").read().decode().splitlines()
-    require(build[0] == f"tre {version}" and f"tre_revision={revision}" in build,
-            f"{arch}: package version or source revision differs")
-    require("PASS install, migrate, serve, and persisted PostgreSQL form write" in
-            (package / "starter-smoke.log").read_text(), f"{arch}: missing Tre Dots smoke result")
+    require(build == [f"tre {version}", f"tre_revision={revision}", f"giong_revision={giong}"],
+            f"{arch}: package version, Tre revision or Gióng revision differs")
+    smoke = set((package / "starter-smoke.log").read_text().splitlines())
+    if version == "0.1.0":
+        expected_smoke = {"PASS install, migrate, serve, and persisted PostgreSQL form write"}
+    else:
+        expected_smoke = {
+            f"PASS {driver} install, migrate, serve, PostgreSQL write, DataTable filter, "
+            "SmartForm draft recovery and route 404"
+            for driver in ("epoll", "io_uring")
+        }
+    require(expected_smoke <= smoke, f"{arch}: missing required Tre Dots smoke results")
     statement = read_json(provenance)
-    recorded = statement["predicate"]["buildDefinition"]
-    require(statement["subject"] == [{"name": archive.name, "digest": {"sha256": digest}}] and
+    predicate = statement["predicate"]
+    recorded = predicate["buildDefinition"]
+    invocation = predicate["runDetails"]["metadata"]["invocationId"]
+    require(statement["_type"] == "https://in-toto.io/Statement/v1" and
+            statement["predicateType"] == "https://slsa.dev/provenance/v1" and
+            statement["subject"] == [{"name": archive.name, "digest": {"sha256": digest}}] and
             recorded["externalParameters"]["architecture"] == arch and
-            recorded["resolvedDependencies"][0]["digest"]["gitCommit"] == revision,
+            [item["digest"]["gitCommit"] for item in recorded["resolvedDependencies"]] == [revision, giong] and
+            re.fullmatch(re.escape(run) + r"/attempts/[1-9][0-9]*", invocation),
             f"{arch}: provenance differs from the tested package")
 
     catalog = (soak / "catalog-sha256").read_text().strip()
@@ -58,6 +74,13 @@ def verify_architecture(inputs, version, arch, revision):
                 "requests": 5400000, "rate": 300}
     require(all(acceptance.get(key) == value for key, value in expected.items()),
             f"{arch}: missing a passing five-hour soak")
+    verified = json.loads(subprocess.check_output([
+        sys.executable, str(ROOT / "bench/connector/catalog-staging/check-soak.py"),
+        str(soak / "verification.jsonl"), "--profile", "accelerated",
+        "--architecture", ARCHITECTURES[arch], "--candidate-sha256", catalog, "--duration", "18000",
+        "--slo", str(ROOT / "apps/giong-catalog/slo.json"),
+    ], text=True))
+    require(verified == acceptance, f"{arch}: per-window evidence differs from acceptance")
     trace = read_json(soak / "trace.json")
     sent = acceptance["requests"] - acceptance["dropped"]
     require(trace["pass"] is True and trace["candidate"] == catalog and trace["windows"] == 600 and
@@ -73,10 +96,11 @@ def main():
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
     version = tomllib.loads((ROOT / "Cargo.toml").read_text())["workspace"]["package"]["version"]
-    require(re.fullmatch(r"0\.1\.0", version), "This release workflow is scoped to 0.1.0")
+    require(version in RELEASE_VERSIONS, "This release workflow is scoped to Tre 0.1.0 and 0.2.0")
     revision = os.environ["GITHUB_SHA"]
+    giong = subprocess.check_output(["git", "rev-parse", "HEAD:Giong"], cwd=ROOT, text=True).strip()
     run = f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
-    results = {arch: verify_architecture(args.inputs, version, arch, revision) for arch in ARCHITECTURES}
+    results = {arch: verify_architecture(args.inputs, version, arch, revision, giong, run) for arch in ARCHITECTURES}
     assets = args.output / "assets"
     assets.mkdir(parents=True)
     rows = []
@@ -86,7 +110,7 @@ def main():
         (assets / f"soak-{arch}.json").write_text(json.dumps(result, indent=2) + "\n")
         rows.append(f"| {arch} | Pass | {result['windows']}/600 | {result['errors']} / "
                     f"{result['dropped']} | {result['worstP99Ms']} ms |")
-    notes = (ROOT / "docs/launch/RELEASE_NOTES_0.1.0.md").read_text()
+    notes = (ROOT / f"docs/launch/RELEASE_NOTES_{version}.md").read_text()
     notes = re.sub(r"\n\*\*Status[^\n]+\n[^\n]+\n", "\n", notes, count=1)
     head, evidence = notes.split("## Release evidence\n", 1)
     _, details = evidence.split("The accelerated check runs", 1)

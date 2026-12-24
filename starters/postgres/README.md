@@ -29,20 +29,20 @@ To build the OCI image from the app root, set `TRE_SOURCE` to an absolute path t
 ```sh
 docker build --target application --build-context tre_app=. \
   -f "$TRE_SOURCE/docker/Dockerfile.release" \
-  --build-arg TRE_IMAGE_VERSION=0.2.0-preview.1 \
+  --build-arg TRE_IMAGE_VERSION=0.2.0 \
   --build-arg TRE_REVISION="$(git -C "$TRE_SOURCE" rev-parse HEAD)" \
   --build-arg GIONG_REVISION="$(git -C "$TRE_SOURCE/Giong" rev-parse HEAD)" \
   --build-arg TRE_APP_REVISION="$(git rev-parse HEAD)" \
-  -t tre-dots:0.2.0-preview.1 "$TRE_SOURCE"
+  -t tre-dots:0.2.0 "$TRE_SOURCE"
 ```
 
 With `TRE_DATABASE_URL` exported and PostgreSQL reachable on a Docker network named `tre-dots-net`, apply the migration from the image, then start the same image:
 
 ```sh
 docker run --rm --network tre-dots-net -e TRE_DATABASE_URL \
-  --entrypoint tre tre-dots:0.2.0-preview.1 migrate --file /app/migrations/001_notes.sql
+  --entrypoint tre tre-dots:0.2.0 migrate --file /app/migrations/001_notes.sql
 docker run --rm --network tre-dots-net -e TRE_DATABASE_URL \
-  -p 127.0.0.1:8080:8080 tre-dots:0.2.0-preview.1
+  -p 127.0.0.1:8080:8080 tre-dots:0.2.0
 ```
 
 The Chromium smoke test requires Bun, Playwright and a running app. Use a fresh label in each run because it inserts two rows. `bun test/browser.mjs http://127.0.0.1:8080 pilot-1` checks draft recovery, the native and enhanced POST, a filtered DataTable, the dynamic route's 404 and the persisted note after reload.

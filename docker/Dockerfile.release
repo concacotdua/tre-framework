@@ -25,7 +25,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /app
 COPY --from=build /src/target/release/tre-cli /usr/local/bin/tre
-ARG TRE_IMAGE_VERSION=0.2.0-preview.1
+ARG TRE_IMAGE_VERSION=0.2.0
 ARG TRE_REVISION=unknown
 ARG GIONG_REVISION=unknown
 RUN test "$(tre --version)" = "tre $TRE_IMAGE_VERSION"

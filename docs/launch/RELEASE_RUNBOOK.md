@@ -36,6 +36,13 @@ the five-hour matrix. Package builds run in separate jobs from the soak
 to leave time for setup and ingress reconciliation within the hosted
 runner limit. [GitHub Actions limits](https://docs.github.com/en/actions/reference/limits)
 
+For an official release, set `TRE_RELEASE_COMMIT` to the exact source
+revision and dispatch **Linux preview** on the branch that contains it.
+After both Linux package and soak lanes, and the hosted macOS job, pass,
+the workflow checks the version, digest, Gióng revision, smoke results
+and per-window evidence. It attaches the verified files to a GitHub
+draft for maintainer review. Publish the draft in GitHub after approval.
+
 For a local wiring check, use the accelerated runner's `--smoke` option
 on native Linux. It runs one short window and labels its output
 `accelerated-smoke`. Use the full runner for release evidence.

@@ -97,17 +97,20 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  release:
+  release-draft:
     if: >-
       github.repository == 'concacotdua/tre-framework' &&
       github.event.repository.private == false &&
-      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      github.event_name == 'workflow_dispatch' &&
       vars.TRE_RELEASE_COMMIT == github.sha
-    needs: [package, accelerated]
+    needs: [package, accelerated, macos]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
       contents: write
+    concurrency:
+      group: tre-release-draft
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -116,7 +119,7 @@ jobs:
         with:
           pattern: tre-*
           path: ${{ runner.temp }}/tre-release-input
-      - name: Verify release packages and publish after both soak jobs pass
+      - name: Prepare the release draft after both soak jobs and macOS pass
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -124,9 +127,9 @@ jobs:
           output="$RUNNER_TEMP/tre-release"
           python3 scripts/prepare-release.py "$RUNNER_TEMP/tre-release-input" "$output"
           tag="$(cat "$output/tag")"
-          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft \
-            --title "Tre $tag" --notes-file "$output/notes.md" "$output/assets/"*
-          gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false
+          draft="$(gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft \
+            --title "Tre $tag" --notes-file "$output/notes.md" "$output/assets/"*)"
+          printf 'Release draft ready for review: %s\n' "$draft" | tee -a "$GITHUB_STEP_SUMMARY"
 
   accelerated:
     if: github.event.repository.private == false && github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref_type == 'tag' || github.event_name == 'workflow_dispatch')
