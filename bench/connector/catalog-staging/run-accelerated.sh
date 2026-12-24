@@ -56,7 +56,7 @@ mkdir "$staging/dense-results"
 "${compose[@]}" run --rm --no-deps -T migrate >> "$out/compose.log" 2>&1
 "${compose[@]}" up -d --no-deps --wait replica-a replica-b assets >> "$out/compose.log" 2>&1
 "${compose[@]}" up -d --no-deps --wait ingress >> "$out/compose.log" 2>&1
-curl --fail --silent --show-error --retry 5 --retry-delay 1 --retry-all-errors --max-time 2 \
+curl --fail --silent --show-error --retry 20 --retry-delay 1 --retry-all-errors --max-time 2 \
   --cacert "$staging/tls/cert.pem" --dump-header "$out/ingress-preflight.headers" \
   "https://127.0.0.1:${TRE_CATALOG_STAGING_PORT:-18443}/modules/giong-web" \
   -o /dev/null

@@ -82,7 +82,10 @@ def main():
             config = original.replace("log stdout format raw local0", "log ring@preview_logs local0")
             if config == original:
                 raise ValueError("Expected the staging log directive for the preview")
+            config = "\n".join(line for line in config.splitlines()
+                               if not line.strip().startswith("server previous "))
             (tls / "haproxy-preview.cfg").write_text(config + """
+
 ring preview_logs
     format raw
     size 4194304

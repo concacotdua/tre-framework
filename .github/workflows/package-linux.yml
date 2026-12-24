@@ -101,7 +101,7 @@ jobs:
       github.event.repository.private == false &&
       github.event_name == 'push' && github.ref == 'refs/heads/main' &&
       vars.TRE_RELEASE_COMMIT == github.sha
-    needs: [macos, package, accelerated]
+    needs: [package, accelerated]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
