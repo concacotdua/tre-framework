@@ -14,11 +14,17 @@ use tre_core::TreError;
 
 pub(crate) const SCRIPT: &str = r#"<script defer src="/_tre/dev-indicator.js"></script>"#;
 pub(crate) const TRACE_TOOL: &str = "tre_dev_request_trace";
+pub(crate) const BUILD_TOOL: &str = "tre_dev_build_status";
+pub(crate) const MCP_TOOLS: [(&str, &str); 2] = [
+    (TRACE_TOOL, "Read the latest Tre Dev request capture, Gióng timings and TSX handler locations. Start a capture from Tre Dev."),
+    (BUILD_TOOL, "Read the last Tre compiler attempt, the active build generation and source diagnostics."),
+];
 const TRACE_WINDOW: Duration = Duration::from_secs(5);
 const TRACE_LIMIT: usize = 12;
 
 #[derive(Clone, Serialize)]
 pub(crate) struct BuildStatus {
+    attempt: u64,
     generation: u64,
     duration_ms: u64,
     errors: usize,
@@ -27,10 +33,11 @@ pub(crate) struct BuildStatus {
 
 impl BuildStatus {
     pub(crate) fn initial(duration: Duration) -> Self {
-        Self { generation: 1, duration_ms: duration.as_millis() as u64, errors: 0, diagnostics: Vec::new() }
+        Self { attempt: 1, generation: 1, duration_ms: duration.as_millis() as u64, errors: 0, diagnostics: Vec::new() }
     }
 
     pub(crate) fn finish(&mut self, duration: Duration, diagnostics: Vec<Diagnostic>, errors: usize) {
+        self.attempt += 1;
         self.generation += u64::from(errors == 0);
         self.duration_ms = duration.as_millis() as u64;
         self.errors = errors;

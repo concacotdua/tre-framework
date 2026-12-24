@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tre Docs · Install Tre</title>
+  <link rel="stylesheet" href="./ui.css">
+  <link rel="stylesheet" href="./docs.css">
+</head>
+<body class="tre-ui-shell">
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="site-header"><div class="wrap">
+    <a class="brand" href="./"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>tre docs</a>
+    <nav aria-label="Project"><a href="https://github.com/concacotdua/tre-framework">GitHub ↗</a></nav>
+  </div></header>
+  <div class="wrap docs">
+    <nav class="side-nav" aria-label="Documentation">
+      <a href="./install.html" aria-current="page">Install Tre</a>
+      <a href="./">Quickstart</a>
+      <a href="./ui.html">Tre UI</a>
+    </nav>
+    <main id="content" tabindex="-1">
+      <h1>Install Tre</h1>
+      <p class="lead">Use an archive with the same Tre version as the app you want to run.</p>
+      <h2>Install from an archive</h2>
+      <p>On <a href="https://github.com/concacotdua/tre-framework/releases">GitHub Releases</a>, select an available archive for your platform and its matching <code>.sha256</code> file. This guide uses the Tre 0.2 development features. Use a 0.2 archive when available, or build it from source below.</p>
+      <pre><code>archive=tre-0.2.0-preview.1-darwin-arm64.tar.gz
+shasum -a 256 -c "$archive.sha256"
+tar -xzf "$archive"
+mkdir -p "$HOME/.local/bin"
+install -m 0755 "${archive%.tar.gz}/tre" "$HOME/.local/bin/tre"
+export PATH="$HOME/.local/bin:$PATH"
+tre --version</code></pre>
+      <p>On Linux, set <code>archive</code> to the downloaded Linux filename and verify it with <code>sha256sum -c "$archive.sha256"</code>.</p>
+      <h2>Build from source</h2>
+      <p>Use a Tre 0.2 source checkout with Rust and a native C toolchain. On Apple Silicon, use Xcode Command Line Tools and Bun for the asset build.</p>
+      <pre><code>git submodule update --init --recursive
+cargo build --locked --release -p tre-cli
+mkdir -p "$HOME/.local/bin"
+install -m 0755 target/release/tre-cli "$HOME/.local/bin/tre"
+export PATH="$HOME/.local/bin:$PATH"
+tre --version</code></pre>
+      <p><a href="./">Run Tre Dots with PostgreSQL →</a></p>
+    </main>
+  </div>
+  <footer class="site-footer"><div class="wrap"><span>Tre Framework · MIT</span><a href="https://github.com/giong-run/Giong">Runtime by Gióng ↗</a></div></footer>
+</body>
+</html>

@@ -10,6 +10,7 @@ try {
   for (const javaScriptEnabled of [false, true]) {
     const page = await browser.newPage({ javaScriptEnabled });
     const title = `${label} ${javaScriptEnabled ? "enhanced" : "native"} <&>`;
+    const body = "Check that the note body persists <&>";
     try {
       const response = await page.goto(notesUrl);
       assert.equal(response.status(), 200);
@@ -24,6 +25,7 @@ try {
       }
 
       await page.getByLabel("Title").fill(title);
+      await page.getByLabel("Note (optional)", { exact: true }).fill(body);
       const submitted = page.waitForResponse((res) => res.url() === notesUrl && res.request().method() === "POST" && res.status() === 303);
       await page.getByRole("button", { name: "Save note" }).click();
       const post = (await submitted).request();
@@ -39,6 +41,7 @@ try {
       await page.locator("#app-layout #notes-layout h1").waitFor();
       await page.reload();
       await page.getByRole("heading", { name: title, exact: true }).waitFor();
+      await page.getByText(body, { exact: true }).waitFor();
       console.log(`${label}: ${javaScriptEnabled ? "enhanced" : "native"} form, nested layouts and persisted detail passed`);
     } finally {
       await page.close();

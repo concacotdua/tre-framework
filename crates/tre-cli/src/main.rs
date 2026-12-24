@@ -1,10 +1,42 @@
 use std::path::Path;
 use std::process;
 
-use tre_cli::{build_project_with_style_delivery, StyleDelivery, check_project, explain_code, generate_error_docs, run_dev_server, run_release_server};
+use tre_cli::{build_project_with_style_delivery, StyleDelivery, check_project, explain_code, generate_error_docs, run_dev_server_with_inspect, run_release_server};
 
 mod task_board;
 mod starter;
+
+const DEV_USAGE: &str = "Usage: tre dev [--inspect] [--mcp <addr>] [routes_dir] [addr]\n  Defaults: src/routes, 127.0.0.1:8080\n  --inspect shows Tre Dev on loopback; export TRE_MCP_TOKEN for Tre Dev tools over MCP.";
+
+fn dev(args: &[String]) -> std::io::Result<()> {
+    if args.len() == 1 && matches!(args[0].as_str(), "-h" | "--help") {
+        println!("{DEV_USAGE}");
+        return Ok(());
+    }
+
+    let invalid = || std::io::Error::new(std::io::ErrorKind::InvalidInput, DEV_USAGE);
+    let mut args = args.iter().map(String::as_str);
+    let mut positionals = Vec::new();
+    let mut inspect = false;
+    let mut mcp = None;
+    while let Some(arg) = args.next() {
+        match arg {
+            "--inspect" if !inspect => inspect = true,
+            "--mcp" if mcp.is_none() => {
+                mcp = Some(args.next().filter(|value| !value.starts_with('-')).ok_or_else(invalid)?);
+            }
+            _ if !arg.starts_with('-') => positionals.push(arg),
+            _ => return Err(invalid()),
+        }
+    }
+    if positionals.len() > 3 || (positionals.len() == 3 && mcp.is_some()) {
+        return Err(invalid());
+    }
+    let root = positionals.first().copied().unwrap_or("src/routes");
+    let addr = positionals.get(1).copied().unwrap_or("127.0.0.1:8080");
+    let mcp = mcp.or_else(|| positionals.get(2).copied());
+    run_dev_server_with_inspect(Path::new(root), addr, mcp, inspect)
+}
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
@@ -24,10 +56,7 @@ fn main() {
             println!("Created {} from the PostgreSQL starter. See its README.md to get started.", args[2]);
         }
         "dev" => {
-            let root = args.get(2).map(String::as_str).unwrap_or("src/routes");
-            let addr = args.get(3).map(String::as_str).unwrap_or("127.0.0.1:8080");
-            let mcp = args.get(4).map(String::as_str);
-            if let Err(e) = run_dev_server(Path::new(root), addr, mcp) {
+            if let Err(e) = dev(&args[2..]) {
                 eprintln!("tre dev failed: {e}");
                 process::exit(1);
             }
@@ -124,7 +153,7 @@ fn main() {
             println!("{}", tre_mcp::LLMS_TXT);
         }
         _ => {
-            println!("Tre Framework CLI (`tre`)\nUsage:\n  tre --version\n  tre init <new-app-dir>\n  tre dev <routes_dir> [addr] [mcp_addr]\n  tre serve <out_dir> [addr] [task-board]\n  tre migrate --file <migration.sql>\n  tre migrate task-board\n  tre check <routes_dir>\n  tre build <routes_dir> <out_dir> [--css=inline-small|--css=external]\n  tre explain <TRE-Qxxxx>\n  tre gen-docs [out_dir]\n  tre llms-txt\n\nSet TRE_MCP_ADDR and TRE_MCP_TOKEN to enable the release MCP listener.");
+            println!("Tre Framework CLI (`tre`)\nUsage:\n  tre --version\n  tre init <new-app-dir>\n  tre dev [--inspect] [--mcp <addr>] [routes_dir] [addr]\n  tre serve <out_dir> [addr] [task-board]\n  tre migrate --file <migration.sql>\n  tre migrate task-board\n  tre check <routes_dir>\n  tre build <routes_dir> <out_dir> [--css=inline-small|--css=external]\n  tre explain <TRE-Qxxxx>\n  tre gen-docs [out_dir]\n  tre llms-txt\n\nSet TRE_MCP_ADDR and TRE_MCP_TOKEN to enable the release MCP listener.");
         }
     }
 }

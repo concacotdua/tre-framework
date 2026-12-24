@@ -1,5 +1,5 @@
 import type { NotesContext } from "../../context.ts";
-import { Button, Card, Field, Input, Navigation } from "@tre/ui/ui.view.tsx";
+import { Button, Card, Field, Input, Navigation, Textarea } from "@tre/ui/ui.view.tsx";
 
 export async function get(ctx: NotesContext) {
   const notes = await ctx.pg.query<{ id: number; title: string }>(
@@ -10,7 +10,8 @@ export async function get(ctx: NotesContext) {
 
 export async function post(ctx: NotesContext) {
   const title = ctx.form.text("title", { min: 1, max: 80 });
-  await ctx.pg.execute("INSERT INTO notes (title) VALUES ($1)", [title]);
+  const body = ctx.form.text("body", { min: 0, max: 240 });
+  await ctx.pg.execute("INSERT INTO notes (title, body) VALUES ($1, $2)", [title, body]);
   return ctx.redirect("/notes");
 }
 
@@ -33,10 +34,13 @@ export default function Notes(props: Awaited<ReturnType<typeof get>>) {
             <form method="post" tre:enhance>
               <Field id="note-title" label="Title">
                 <Input id="note-title" name="title" required={true} maxLength={80}
-                  placeholder="What’s on your mind?" describedBy={props.error ? "note-title-error" : undefined}
-                  invalid={props.error ? "true" : "false"} />
-                {props.error && <p class="tre-ui-field-error" id="note-title-error" role="alert">{props.error}</p>}
+                  placeholder="What’s on your mind?" describedBy={props.error ? "note-error" : undefined} />
               </Field>
+              <Field id="note-body" label="Note (optional)">
+                <Textarea id="note-body" name="body" rows={3} maxLength={240}
+                  placeholder="Add a little context" describedBy={props.error ? "note-error" : undefined} />
+              </Field>
+              {props.error && <p class="tre-ui-field-error" id="note-error" role="alert">{props.error}</p>}
               <Button type="submit">Save note <span aria-hidden="true">→</span></Button>
             </form>
           </Card>

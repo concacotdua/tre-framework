@@ -74,6 +74,7 @@ for (let index = 0; index < 30; index++) {
   const write = index < 20;
   const slow = index === 0 && process.env.TRE_TRACE_EXPECT_SLOW === "1";
   const title = write ? (slow ? "Trace fixture: slow write" : `${label} #${index + 1}`) : persisted[index - 20].title;
+  const body = write ? `Note body for trace sample ${index + 1}` : persisted[index - 20].body;
   const url = write ? notes : new URL(persisted[index - 20].path, origin);
   const expectedSource = write ? postSource : detailSource;
   const route = write ? "POST /notes" : "GET /notes/{id}";
@@ -83,11 +84,14 @@ for (let index = 0; index < 30; index++) {
     method: "POST",
     redirect: "manual",
     headers: { origin },
-    body: new URLSearchParams({ title }),
+    body: new URLSearchParams({ title, body }),
   } : {});
   assert.equal(response.status, expectedStatus);
   const responseBody = await response.text();
-  if (!write) assert.ok(responseBody.includes(title), "Dynamic route did not render the saved note");
+  if (!write) {
+    assert.ok(responseBody.includes(title), "Dynamic route did not render the saved note title");
+    assert.ok(responseBody.includes(body), "Dynamic route did not render the saved note body");
+  }
 
   const { trace, mcpReadMs } = await completedCapture();
   assert.equal(trace.abandoned, 0);
@@ -108,7 +112,7 @@ for (let index = 0; index < 30; index++) {
     const link = Array.from(html.matchAll(/<a href="(\/notes\/\d+)"[^>]*>(.*?)<\/a>/gs))
       .find(([, , text]) => text.includes(`>${title}</span>`));
     assert.ok(link, `Note absent after write: ${title}`);
-    persisted.push({ title, path: link[1] });
+    persisted.push({ title, body, path: link[1] });
   }
   proofs.push({ index: index + 1, route, status: request.status, file, line, column,
     queryUs: request.query_us, totalUs: request.total_us, mcpReadMs, slowFixture: slow });

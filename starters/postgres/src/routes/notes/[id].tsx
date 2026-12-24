@@ -3,12 +3,12 @@ import { Card, Navigation } from "@tre/ui/ui.view.tsx";
 
 export async function get(ctx: NotesContext) {
   const id = Number(ctx.params.id);
-  if (!Number.isSafeInteger(id) || id <= 0) return { id: "", title: "Note not found" };
-  const note = await ctx.pg.queryOne<{ id: number; title: string }>(
-    "SELECT id, title FROM notes WHERE id = $1",
+  if (!Number.isSafeInteger(id) || id <= 0) return { id: "", title: "Note not found", body: "" };
+  const note = await ctx.pg.queryOne<{ id: number; title: string; body: string }>(
+    "SELECT id, title, body FROM notes WHERE id = $1",
     [id],
   );
-  return note ? { id: String(note.id), title: note.title } : { id: "", title: "Note not found" };
+  return note ? { id: String(note.id), title: note.title, body: note.body } : { id: "", title: "Note not found", body: "" };
 }
 
 export default function Note(props: Awaited<ReturnType<typeof get>>) {
@@ -18,6 +18,7 @@ export default function Note(props: Awaited<ReturnType<typeof get>>) {
       <Card labelledBy="note-detail-title">
         <span class="dots-node" aria-hidden="true"></span>
         <h1 id="note-detail-title">{props.title}</h1>
+        {props.body && <p class="dots-note-body">{props.body}</p>}
         <a class="dots-back" href="/notes" tre:nav><span aria-hidden="true">←</span> All notes</a>
       </Card>
     </main>

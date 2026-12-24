@@ -339,7 +339,9 @@ fn compile_route_plan(root: &Path, source_maps: bool) -> Result<RoutePlan, Vec<T
                     )).with_location(rel_str.clone()));
                 }
                 for tool in &output.mcp_tools {
-                    if !is_valid_route_tool_name(&tool.name) || tool.name == dev_indicator::TRACE_TOOL {
+                    if !is_valid_route_tool_name(&tool.name)
+                        || dev_indicator::MCP_TOOLS.iter().any(|(name, _)| *name == tool.name)
+                    {
                         all_errors.push(
                             TreError::from_code(
                                 TreCode::Q0501,
@@ -1165,6 +1167,7 @@ async fn serve_dev_mcp(
     generation: Arc<Mutex<Arc<ProjectGeneration>>>,
     live: LiveBroker,
     trace: Option<dev_indicator::TraceCapture>,
+    build_status: Option<Arc<Mutex<dev_indicator::BuildStatus>>>,
 ) {
     let mut cached: Option<(Arc<ProjectGeneration>, Rc<JsReleaseApp>)> = None;
     while let Some(ReleaseMcpRequest { name, route, args, reply }) = requests.recv().await {
@@ -1172,10 +1175,16 @@ async fn serve_dev_mcp(
             continue;
         }
         let current = generation.lock().unwrap().clone();
-        if name == dev_indicator::TRACE_TOOL {
-            let result = trace.as_ref().filter(|_| args.as_object().is_some_and(|args| args.is_empty()))
-                .map(|trace| trace.report(&current))
-                .ok_or_else(|| "Tre Dev trace is unavailable or received unexpected arguments".to_owned());
+        if dev_indicator::MCP_TOOLS.iter().any(|(tool, _)| *tool == name) {
+            let result = if args.as_object().is_some_and(|args| args.is_empty()) {
+                match name.as_str() {
+                    dev_indicator::TRACE_TOOL => trace.as_ref().map(|trace| trace.report(&current)),
+                    dev_indicator::BUILD_TOOL => build_status.as_ref().map(|status| json!(*status.lock().unwrap())),
+                    _ => None,
+                }.ok_or_else(|| "Tre Dev tools are unavailable".to_owned())
+            } else {
+                Err("Tre Dev tools take no arguments".to_owned())
+            };
             let _ = reply.send(result);
             continue;
         }
@@ -1220,7 +1229,7 @@ fn bind_mcp_route_tools(
     config: TreMcpConfig,
     mcp_tools: &BTreeMap<String, Vec<tre_compiler::CompiledMcpTool>>,
     workers: usize,
-    dev_trace: bool,
+    dev_tools: bool,
 ) -> Result<(TreMcpConfig, Vec<BoundedReceiver<ReleaseMcpRequest>>), TreError> {
     let mut routes = BTreeMap::new();
     let mut definitions = Vec::new();
@@ -1240,13 +1249,15 @@ fn bind_mcp_route_tools(
             });
         }
     }
-    if dev_trace {
-        routes.insert(dev_indicator::TRACE_TOOL.to_owned(), "/_tre/dev-trace".to_owned());
-        definitions.push(RouteToolDef {
-            name: dev_indicator::TRACE_TOOL.to_owned(),
-            description: "Read the latest Tre Dev request capture, Gióng timings and TSX handler locations. Start a capture from Tre Dev.".to_owned(),
-            input_schema: Some(json!({ "type": "object", "additionalProperties": false })),
-        });
+    if dev_tools {
+        for (name, description) in dev_indicator::MCP_TOOLS {
+            routes.insert(name.to_owned(), "/_tre".to_owned());
+            definitions.push(RouteToolDef {
+                name: name.to_owned(),
+                description: description.to_owned(),
+                input_schema: Some(json!({ "type": "object", "additionalProperties": false })),
+            });
+        }
     }
     let count = workers.max(1);
     let mut txs = Vec::with_capacity(count);
@@ -2510,7 +2521,13 @@ struct DevState {
 /// Runs a live development server (`tre dev`) with Oxc recompilation, AOT SSR execution,
 /// SSE HMR events (`/_tre/dev-events`), and `tre-mcp` observability.
 pub fn run_dev_server(src_root: &Path, http_addr: &str, mcp_addr: Option<&str>) -> std::io::Result<()> {
-    let requested = std::env::var("TRE_DEV_INDICATOR").as_deref() == Ok("1");
+    run_dev_server_with_inspect(src_root, http_addr, mcp_addr, false)
+}
+
+pub fn run_dev_server_with_inspect(
+    src_root: &Path, http_addr: &str, mcp_addr: Option<&str>, inspect: bool,
+) -> std::io::Result<()> {
+    let requested = inspect || std::env::var("TRE_DEV_INDICATOR").as_deref() == Ok("1");
     let indicator = requested && dev_indicator::loopback(http_addr);
     if requested && !indicator {
         eprintln!("[tre dev] Tre Dev tools are available on a loopback address (for example 127.0.0.1:8080)");
@@ -2623,6 +2640,7 @@ pub fn run_dev_server(src_root: &Path, http_addr: &str, mcp_addr: Option<&str>) 
                 generation.clone(),
                 broker.clone(),
                 trace.clone(),
+                build_status.clone(),
             ))));
         }
 

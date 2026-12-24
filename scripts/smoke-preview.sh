@@ -4,7 +4,11 @@ set -euo pipefail
 : "$TRE_TEST_DATABASE_URL"
 archive="$(realpath "$1")"
 filename="$(basename "$archive")"
-(cd "$(dirname "$archive")" && sha256sum -c "$filename.sha256")
+case "$(uname -s)" in
+  Darwin) driver=kqueue; (cd "$(dirname "$archive")" && shasum -a 256 -c "$filename.sha256") ;;
+  Linux) driver=epoll; (cd "$(dirname "$archive")" && sha256sum -c "$filename.sha256") ;;
+  *) echo 'Unsupported Tre smoke-test host' >&2; exit 2 ;;
+esac
 scratch="$(mktemp -d)"
 server=
 cleanup() {
@@ -12,13 +16,16 @@ cleanup() {
     kill "$server" 2>/dev/null || true
     wait "$server" 2>/dev/null || true
   fi
+  cd /
+  rm -rf "$scratch"
 }
 trap cleanup EXIT
 cd "$scratch"
 tar -xzf "$archive"
-install -D -m 0755 "$(basename "$archive" .tar.gz)/tre" bin/tre
+mkdir -p bin
+install -m 0755 "$(basename "$archive" .tar.gz)/tre" bin/tre
 export PATH="$scratch/bin:$PATH"
-export TRE_DATABASE_URL="$TRE_TEST_DATABASE_URL" TRE_REQUIRE_DATABASE=1 GIONG_DRIVER=epoll
+export TRE_DATABASE_URL="$TRE_TEST_DATABASE_URL" TRE_REQUIRE_DATABASE=1 GIONG_DRIVER="$driver"
 tre --version
 tre init tre-dots
 cd tre-dots

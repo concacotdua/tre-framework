@@ -23,7 +23,7 @@ bundler, CLI integration tests, and browser runtime unit tests. Use
 database-backed cases. Both commands use the checkout's locked Gióng
 dependencies and select `kqueue` on macOS.
 
-Run `TRE_DEV_INDICATOR=1 tre dev src/routes` to show the floating Tre Dev
+Run `tre dev --inspect` from an app directory to show the floating Tre Dev
 button. It displays the current path, the last rebuild result and duration,
 and the Gióng worker's driver, task count and outstanding I/O.
 
@@ -39,14 +39,14 @@ and the Gióng worker's driver, task count and outstanding I/O.
   build, and initial startup errors are printed in the terminal.
 
 The panel reads the development server only while open. It is available with
-a loopback bind such as `127.0.0.1:8080`. Unset the variable or set it to
-`0` to disable the button. `tre build` and `tre serve` omit it.
+a loopback bind such as `127.0.0.1:8080`. The `TRE_DEV_INDICATOR=1`
+environment option also enables it. `tre build` and `tre serve` omit it.
 
 For the same capture in an MCP client, export a local `TRE_MCP_TOKEN` of at
 least 16 characters and run:
 
 ```sh
-TRE_DEV_INDICATOR=1 tre dev src/routes 127.0.0.1:8080 127.0.0.1:8082
+tre dev --inspect --mcp 127.0.0.1:8082
 ```
 
 Connect to `http://127.0.0.1:8082/mcp` with the bearer token. In Tre Dev,
@@ -54,6 +54,9 @@ capture a request, then call `tre_dev_request_trace` with empty arguments.
 The result includes the route, status, Gióng phase timings and any current
 handler location. The tool reads the bounded capture and is registered only
 in a loopback development session with Tre Dev enabled and a token set.
+`tre_dev_build_status` reports the latest compiler attempt, the serving
+generation, elapsed compilation time and source diagnostics. A failed rebuild
+advances the attempt counter and keeps serving the last successful generation.
 
 From a Tre checkout, run `node scripts/verify-dev-trace.mjs http://127.0.0.1:8080 http://127.0.0.1:8082 <routes-dir>`
 with that same exported token to verify exact handler locations for 30 requests
