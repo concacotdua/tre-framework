@@ -8,6 +8,7 @@ import math
 import os
 from pathlib import Path
 import platform
+import re
 import resource
 import socket
 import statistics
@@ -23,6 +24,7 @@ ANSWER = (
 # Gióng's long-waits fixture measures these wait-related caches. They are
 # host-wide counters and include unrelated traffic, so keep the raw entries.
 SLABS = ("io_kiocb", "kmalloc-512", "kmalloc-96")
+WAIT_CACHE = re.compile(r"io_kiocb|kmalloc(?:-cg|-rnd-\d+)?-(?:96|512)")
 
 
 def connect():
@@ -61,7 +63,7 @@ def slab_bytes():
     result = {}
     for line in source.splitlines():
         parts = line.split()
-        if parts and parts[0] in SLABS:
+        if parts and parts[0] != "slabinfo" and not parts[0].startswith("#"):
             result[parts[0]] = int(parts[1]) * int(parts[3])
     if "io_kiocb" not in result:
         raise RuntimeError("the runner did not expose the io_kiocb slab")
@@ -121,7 +123,8 @@ def measure(binary, count, idle, server_cpu, sample_path):
                 "binary": Path(binary).name, "samples": len(ordered), "idle_seconds": idle_seconds,
                 "rss_baseline_bytes": baseline_rss, "rss_idle_bytes": idle_rss,
                 "rss_delta_bytes": idle_rss - baseline_rss,
-                "kernel_wait_delta_bytes": sum(delta.values()),
+                "kernel_wait_delta_bytes": sum(value for slab, value in delta.items() if WAIT_CACHE.fullmatch(slab)),
+                "kernel_legacy_delta_bytes": sum(delta.get(slab, 0) for slab in SLABS),
                 "slabs_before_bytes": baseline_slabs, "slabs_idle_bytes": idle_slabs,
                 "p50_us": ordered[math.ceil(.50 * len(ordered)) - 1] / 1000,
                 "p99_us": ordered[math.ceil(.99 * len(ordered)) - 1] / 1000,

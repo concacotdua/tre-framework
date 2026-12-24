@@ -70,8 +70,10 @@ jobs:
           TRE_TEST_DATABASE_URL: postgresql://tre_dots:tre-dots-test@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/tre_dots?sslmode=disable
         run: |
           set -euo pipefail
-          bash scripts/smoke-preview.sh "$RUNNER_TEMP/tre-artifacts/"*.tar.gz \
-            | tee "$RUNNER_TEMP/tre-artifacts/starter-smoke.log"
+          for driver in epoll io_uring; do
+            TRE_SMOKE_DRIVER="$driver" bash scripts/smoke-preview.sh "$RUNNER_TEMP/tre-artifacts/"*.tar.gz \
+              | tee -a "$RUNNER_TEMP/tre-artifacts/starter-smoke.log"
+          done
       - name: Prepare the matching Catalog load-test archive
         if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref_type == 'tag' || github.event_name == 'workflow_dispatch')
         run: |

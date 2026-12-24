@@ -16,16 +16,16 @@ try {
       assert.equal(response.status(), 200);
       await page.locator("#app-layout #notes-layout h1").filter({ hasText: /^Tre Dots$/ }).waitFor();
 
-      await page.getByLabel("Title").fill("   ");
+      await page.getByLabel("Title", { exact: true }).fill("   ");
       await page.getByLabel("Note (optional)", { exact: true }).fill(body);
       const invalid = page.waitForResponse((res) => res.url() === notesUrl && res.request().method() === "POST");
       await page.getByRole("button", { name: "Save note" }).click();
       assert.equal((await invalid).status(), 422);
       await page.getByRole("alert").getByText("Enter a title with 1–80 characters.").waitFor();
-      assert.equal(await page.getByLabel("Title").getAttribute("aria-invalid"), "true");
+      assert.equal(await page.getByLabel("Title", { exact: true }).getAttribute("aria-invalid"), "true");
       assert.equal(await page.getByLabel("Note (optional)", { exact: true }).inputValue(), body);
 
-      await page.getByLabel("Title").fill(title);
+      await page.getByLabel("Title", { exact: true }).fill(title);
       await page.getByLabel("Note (optional)", { exact: true }).fill(body);
       const submitted = page.waitForResponse((res) => res.url() === notesUrl && res.request().method() === "POST" && res.status() === 303);
       await page.getByRole("button", { name: "Save note" }).click();

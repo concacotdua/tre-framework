@@ -25,7 +25,7 @@ tar -xzf "$archive"
 mkdir -p bin
 install -m 0755 "$(basename "$archive" .tar.gz)/tre" bin/tre
 export PATH="$scratch/bin:$PATH"
-export TRE_DATABASE_URL="$TRE_TEST_DATABASE_URL" TRE_REQUIRE_DATABASE=1 GIONG_DRIVER="$driver"
+export TRE_DATABASE_URL="$TRE_TEST_DATABASE_URL" TRE_REQUIRE_DATABASE=1 GIONG_DRIVER="${TRE_SMOKE_DRIVER:-$driver}"
 tre --version
 tre init tre-dots
 cd tre-dots
@@ -63,6 +63,7 @@ assert len(links) == 1, "DataTable did not return exactly the filtered note"
 print(links[0])
 PY
 )"
-curl -fsS --max-time 2 "$origin$detail" | grep -Fq "$body"
+curl -fsS --max-time 2 "$origin$detail" > "$scratch/detail"
+grep -Fq "$body" "$scratch/detail"
 test "$(curl -sS --max-time 2 -o /dev/null -w '%{http_code}' "$origin/notes/0")" = 404
-printf 'PASS install, migrate, serve, PostgreSQL write, DataTable filter, SmartForm draft recovery and route 404\n'
+printf 'PASS %s install, migrate, serve, PostgreSQL write, DataTable filter, SmartForm draft recovery and route 404\n' "$GIONG_DRIVER"
