@@ -31,6 +31,7 @@ export TRE_PREVIEW_INGRESS_DIR="$out"
 compose=(docker compose -p "$project" -f bench/connector/catalog-staging.compose.yml
          -f "$tools/compose.accelerated.yml")
 cleanup() {
+  "${compose[@]}" logs --no-color > "$out/services.log" 2>&1 || true
   "${compose[@]}" down --volumes > "$out/cleanup.log" 2>&1 || true
 }
 trap cleanup EXIT
@@ -53,7 +54,12 @@ docker build -f "$tools/Dockerfile.soak" -t "$TRE_STAGING_TOOLCHAIN_IMAGE" "$too
 mkdir "$staging/dense-results"
 "${compose[@]}" up -d --no-deps --wait postgres ingress-logs > "$out/compose.log" 2>&1
 "${compose[@]}" run --rm --no-deps -T migrate >> "$out/compose.log" 2>&1
-"${compose[@]}" up -d --no-deps --wait replica-a replica-b assets ingress >> "$out/compose.log" 2>&1
+"${compose[@]}" up -d --no-deps --wait replica-a replica-b assets >> "$out/compose.log" 2>&1
+"${compose[@]}" up -d --no-deps --wait ingress >> "$out/compose.log" 2>&1
+curl --fail --silent --show-error --retry 5 --retry-delay 1 --retry-all-errors --max-time 2 \
+  --cacert "$staging/tls/cert.pem" --dump-header "$out/ingress-preflight.headers" \
+  "https://127.0.0.1:${TRE_CATALOG_STAGING_PORT:-18443}/modules/giong-web" \
+  -o /dev/null
 
 status=0
 "${compose[@]}" run --rm --no-deps --user "$(id -u):$(id -g)" -T \

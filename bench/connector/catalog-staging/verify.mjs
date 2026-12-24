@@ -30,19 +30,21 @@ async function eventually(check, message) {
     if (await check()) return;
     await Bun.sleep(30);
   }
-  throw new Error(message);
+  throw new Error(typeof message === "function" ? message() : message);
 }
 
 async function seeAll(names, { only = false } = {}) {
   const seen = new Set();
+  let last;
   await eventually(async () => {
-    const item = await read(3);
+    const item = await read(3, undefined, true);
+    last = item;
     if (item.ok) {
       if (only) assert.ok(names.includes(item.replica), `Unexpected replica in soak: ${item.replica}`);
       seen.add(item.replica);
     }
     return names.every((name) => seen.has(name));
-  }, `Missing traffic for ${names.join(", ")}`);
+  }, () => `Missing traffic for ${names.join(", ")}; observed ${JSON.stringify([...seen])}; last probe ${JSON.stringify(last)}`);
 }
 
 async function select(names) {
