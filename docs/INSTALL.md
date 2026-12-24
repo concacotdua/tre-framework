@@ -2,12 +2,15 @@
 
 ## macOS development from source
 
-On Apple Silicon, use the native Rust toolchain and Xcode Command Line Tools.
+On Apple Silicon, use the native Rust toolchain, Bun and Xcode Command Line Tools.
 From a Tre checkout with its pinned Gióng submodule, run:
 
 ```sh
 git submodule update --init --recursive
-cargo install --locked --path crates/tre-cli
+cargo build --locked --release -p tre-cli
+install -d "$HOME/.local/bin"
+install -m 0755 target/release/tre-cli "$HOME/.local/bin/tre"
+export PATH="$HOME/.local/bin:$PATH"
 tre --version
 ```
 

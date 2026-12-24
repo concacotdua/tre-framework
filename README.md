@@ -20,7 +20,10 @@ Clone with submodules and build the CLI from source.
 
 ```sh
 git submodule update --init --recursive
-cargo install --locked --path crates/tre-cli
+cargo build --locked --release -p tre-cli
+install -d "$HOME/.local/bin"
+install -m 0755 target/release/tre-cli "$HOME/.local/bin/tre"
+export PATH="$HOME/.local/bin:$PATH"
 tre --version
 tre init tre-dots
 cd tre-dots

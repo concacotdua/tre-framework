@@ -32,6 +32,7 @@ install -m 0755 "${archive%.tar.gz}/tre" "$HOME/.local/bin/tre"
 export PATH="$HOME/.local/bin:$PATH"
 tre --version</code></pre>
       <p>On Linux AMD64, set <code>archive</code> to <code>tre-0.2.0-linux-amd64.tar.gz</code>.</p>
+      <p>Use a glibc Linux distribution compatible with Debian 12 and install the system OpenSSL 3 libraries. <a href="https://github.com/concacotdua/tre-framework/blob/feat/tre-dots-v0.2-preview/docs/INSTALL.md">Linux installation details</a></p>
       <h2>Build from source</h2>
       <p>Install Rust, a native C toolchain and Bun. On Apple Silicon, use Xcode Command Line Tools.</p>
       <pre><code>git clone --recurse-submodules --branch feat/tre-dots-v0.2-preview \
