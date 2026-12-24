@@ -110,6 +110,8 @@ pub struct CompileOutput {
     pub live_topics: Vec<String>,
     pub has_loader: bool,
     pub has_action: bool,
+    #[serde(skip)]
+    pub dev_handler_offsets: BTreeMap<&'static str, u32>,
     #[serde(default)]
     pub js_loader: Option<String>,
     #[serde(default)]
@@ -196,6 +198,7 @@ pub fn compile_module_with_source_maps(
     let mut has_action = false;
     let mut js_loader = None;
     let mut js_action = None;
+    let mut dev_handler_offsets = BTreeMap::new();
     let mut js_stream_loaders = BTreeMap::new();
     let mut mcp_tools: Vec<CompiledMcpTool> = Vec::new();
     let mut qrl_counter: usize = 0;
@@ -255,18 +258,25 @@ pub fn compile_module_with_source_maps(
         let Statement::ExportDeclaration(exp) = stmt else {
             continue;
         };
-        let mut record_verb = |name: &str, extract: &dyn Fn() -> Option<String>| {
+        let mut record_verb = |name: &str, offset: u32, extract: &dyn Fn() -> Option<String>| {
             if name == "get" {
                 has_loader = true;
                 server_exports.push("get".to_string());
                 if js_loader.is_none() {
                     js_loader = extract();
+                    if source_maps && js_loader.is_some() {
+                        dev_handler_offsets.insert("GET", offset);
+                    }
                 }
             } else if matches!(name, "post" | "put" | "del" | "patch") {
                 has_action = true;
                 server_exports.push(name.to_string());
                 if js_action.is_none() {
                     js_action = extract();
+                    if source_maps && js_action.is_some() {
+                        // The route router serves the selected form handler via POST.
+                        dev_handler_offsets.insert("POST", offset);
+                    }
                 }
             }
         };
@@ -276,7 +286,7 @@ pub fn compile_module_with_source_maps(
                     if id.name == "stream" {
                         errors.push(deferred_error(module_path, "export `stream` as an object of named loaders"));
                     } else {
-                        record_verb(id.name.as_str(), &|| extract_js_handler_from_fn(f, source_text));
+                        record_verb(id.name.as_str(), id.span.start, &|| extract_js_handler_from_fn(f, source_text));
                     }
                 }
             }
@@ -297,7 +307,7 @@ pub fn compile_module_with_source_maps(
                     if !extracted.is_empty() {
                         mcp_tools.extend(extracted);
                     } else if name != "mcp" {
-                        record_verb(name, &|| extract_js_handler_from_expr(init, source_text));
+                        record_verb(name, var.id.span().start, &|| extract_js_handler_from_expr(init, source_text));
                     }
                 }
             }
@@ -601,6 +611,7 @@ pub fn compile_module_with_source_maps(
         live_topics,
         has_loader,
         has_action,
+        dev_handler_offsets,
         js_loader,
         js_action,
         js_stream_loaders,

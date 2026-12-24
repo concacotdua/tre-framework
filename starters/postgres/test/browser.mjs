@@ -13,7 +13,7 @@ try {
     try {
       const response = await page.goto(notesUrl);
       assert.equal(response.status(), 200);
-      await page.locator("#app-layout #notes-layout h1").filter({ hasText: /^Notes$/ }).waitFor();
+      await page.locator("#app-layout #notes-layout h1").filter({ hasText: /^Tre Dots$/ }).waitFor();
 
       if (!javaScriptEnabled) {
         await page.getByLabel("Title").fill("   ");

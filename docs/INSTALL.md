@@ -30,7 +30,9 @@ and the Gióng worker's driver, task count and outstanding I/O.
 - Choose **Capture next 5s**, then reload, navigate, or submit a form. Open a
   request to see Gióng 1.5's timing breakdown, including connection-pool wait,
   database queries, and response writes. The panel retains up to 12 of the
-  slowest completed app requests from the last capture.
+  slowest completed app requests from the last capture. TSX routes with a
+  compiled loader or action link to that handler's declaration in VS Code.
+  Capture again after a rebuild to see the new source locations.
 - After a failed rebuild, open the reported `file:line:column` to see the
   highlighted source line. Select **Open in VS Code** to jump to it when
   VS Code is installed on the same machine. Tre keeps serving the last good
@@ -39,6 +41,23 @@ and the Gióng worker's driver, task count and outstanding I/O.
 The panel reads the development server only while open. It is available with
 a loopback bind such as `127.0.0.1:8080`. Unset the variable or set it to
 `0` to disable the button. `tre build` and `tre serve` omit it.
+
+For the same capture in an MCP client, export a local `TRE_MCP_TOKEN` of at
+least 16 characters and run:
+
+```sh
+TRE_DEV_INDICATOR=1 tre dev src/routes 127.0.0.1:8080 127.0.0.1:8082
+```
+
+Connect to `http://127.0.0.1:8082/mcp` with the bearer token. In Tre Dev,
+capture a request, then call `tre_dev_request_trace` with empty arguments.
+The result includes the route, status, Gióng phase timings and any current
+handler location. The tool reads the bounded capture and is registered only
+in a loopback development session with Tre Dev enabled and a token set.
+
+From a Tre checkout, run `node scripts/verify-dev-trace.mjs http://127.0.0.1:8080 http://127.0.0.1:8082 <routes-dir>`
+with that same exported token to verify exact handler locations for 30 requests
+against a disposable Tre Dots database. The verifier inserts 20 notes.
 
 If the active linker rejects the selected macOS SDK, set `SDKROOT` to an
 installed SDK that matches the linker for the build command. For example,

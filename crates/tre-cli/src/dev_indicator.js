@@ -73,6 +73,13 @@
     return node;
   }
 
+  function sourceLink({ editor_path, line, column }, label) {
+    const editor = element("a", label);
+    const path = editor_path.split("/").map(encodeURIComponent).join("/");
+    editor.href = `vscode://file${path}:${line}:${column}`;
+    return editor;
+  }
+
   function renderDiagnostics() {
     const items = handlerDiagnostic ? [handlerDiagnostic, ...buildDiagnostics] : buildDiagnostics;
     const snapshot = JSON.stringify(items);
@@ -93,10 +100,7 @@
           const text = `${row.number}  ${row.text}\n`;
           code.append(element(row.number === line ? "mark" : "span", text));
         }
-        const editor = element("a", "Open in VS Code");
-        const path = editor_path.split("/").map(encodeURIComponent).join("/");
-        editor.href = `vscode://file${path}:${line}:${column}`;
-        details.append(code, editor);
+        details.append(code, sourceLink({ editor_path, line, column }, "Open in VS Code"));
         item.append(details);
       }
       return item;
@@ -153,6 +157,10 @@
       traceStatus.textContent = "Recording… Reload or interact with the app.";
       return;
     }
+    if (trace.state === "stale") {
+      traceStatus.textContent = "The app rebuilt. Start a new capture to see current source locations.";
+      return;
+    }
     const interrupted = trace.abandoned ? ` · ${trace.abandoned} interrupted` : "";
     traceStatus.textContent = trace.completed
       ? `Showing ${trace.requests.length} slowest of ${trace.completed} completed${interrupted}`
@@ -176,6 +184,10 @@
         timings.append(element("dt", label), element("dd", milliseconds(request[key])));
       }
       details.append(timings);
+      if (request.source) {
+        const { file, line, column } = request.source;
+        details.append(sourceLink(request.source, `Open ${file}:${line}:${column} in VS Code`));
+      }
       return details;
     }));
   }

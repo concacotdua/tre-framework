@@ -180,6 +180,7 @@ fn layout_chain<'a>(scope: &str, layouts: &'a BTreeMap<String, tre_compiler::Com
 
 struct RoutePlan {
     routes: Vec<CompiledRouteModule>,
+    dev_handlers: BTreeMap<String, dev_indicator::HandlerSource>,
 }
 
 struct RouteSource {
@@ -260,6 +261,7 @@ fn compile_route_plan(root: &Path, source_maps: bool) -> Result<RoutePlan, Vec<T
     let mut route_entries = Vec::new();
     let mut patterns = BTreeMap::new();
     let mut seen_tools: BTreeMap<String, String> = BTreeMap::new();
+    let mut dev_handlers = BTreeMap::new();
     let mut all_errors = Vec::new();
 
     for file in files {
@@ -299,6 +301,16 @@ fn compile_route_plan(root: &Path, source_maps: bool) -> Result<RoutePlan, Vec<T
                     continue;
                 }
                 let route_pattern = route_pattern_from_path(root, &file);
+                if !output.dev_handler_offsets.is_empty() && src.len() <= 256 * 1024 {
+                    let source: Arc<str> = Arc::from(src);
+                    for (&method, &offset) in &output.dev_handler_offsets {
+                        dev_handlers.insert(format!("{method} {route_pattern}"), dev_indicator::HandlerSource {
+                            file: rel_str.clone(),
+                            source: source.clone(),
+                            offset,
+                        });
+                    }
+                }
                 let shape = route_shape(&route_pattern);
                 if route_pattern == "/_tre" || route_pattern.starts_with("/_tre/") {
                     all_errors.push(TreError::from_code(TreCode::Q0104, format!("reserved route `{route_pattern}`")));
@@ -309,7 +321,7 @@ fn compile_route_plan(root: &Path, source_maps: bool) -> Result<RoutePlan, Vec<T
                     )).with_location(rel_str.clone()));
                 }
                 for tool in &output.mcp_tools {
-                    if !is_valid_route_tool_name(&tool.name) {
+                    if !is_valid_route_tool_name(&tool.name) || tool.name == dev_indicator::TRACE_TOOL {
                         all_errors.push(
                             TreError::from_code(
                                 TreCode::Q0501,
@@ -347,7 +359,7 @@ fn compile_route_plan(root: &Path, source_maps: bool) -> Result<RoutePlan, Vec<T
             output,
         });
     }
-    if all_errors.is_empty() { Ok(RoutePlan { routes: modules }) } else { Err(all_errors) }
+    if all_errors.is_empty() { Ok(RoutePlan { routes: modules, dev_handlers }) } else { Err(all_errors) }
 }
 
 /// Compiles, bundles, and writes `tre-manifest.json` + `/_tre/*.js` into `out_dir`.
@@ -507,6 +519,8 @@ struct ProjectGeneration {
     asset_gzips: BTreeMap<String, Vec<u8>>,
     #[serde(skip)]
     asset_etags: BTreeMap<String, String>,
+    #[serde(skip)]
+    dev_handlers: BTreeMap<String, dev_indicator::HandlerSource>,
 }
 
 impl ProjectGeneration {
@@ -558,6 +572,7 @@ impl ProjectGeneration {
             options: BTreeMap::new(),
             asset_gzips: BTreeMap::new(),
             asset_etags: BTreeMap::new(),
+            dev_handlers: plan.dev_handlers.clone(),
         };
         generation.prepare_page_options(indicator).map_err(|error| vec![error])?;
         generation.prepare_static_pages().map_err(|error| vec![error])?;
@@ -1056,7 +1071,7 @@ fn run_release_server_inner<A: ReleaseApp>(
                     return Err(invalid(format!("unknown release MCP route `{route}`")));
                 }
             }
-            let (bound, rxs) = bind_mcp_route_tools(config, &release.mcp_tools, worker_count)
+            let (bound, rxs) = bind_mcp_route_tools(config, &release.mcp_tools, worker_count, false)
                 .map_err(|error| invalid(error.explain()))?;
             config = bound;
             mcp_rxs = rxs;
@@ -1131,6 +1146,7 @@ async fn serve_dev_mcp(
     mut requests: BoundedReceiver<ReleaseMcpRequest>,
     generation: Arc<Mutex<Arc<ProjectGeneration>>>,
     live: LiveBroker,
+    trace: Option<dev_indicator::TraceCapture>,
 ) {
     let mut cached: Option<(Arc<ProjectGeneration>, Rc<JsReleaseApp>)> = None;
     while let Some(ReleaseMcpRequest { name, route, args, reply }) = requests.recv().await {
@@ -1138,6 +1154,13 @@ async fn serve_dev_mcp(
             continue;
         }
         let current = generation.lock().unwrap().clone();
+        if name == dev_indicator::TRACE_TOOL {
+            let result = trace.as_ref().filter(|_| args.as_object().is_some_and(|args| args.is_empty()))
+                .map(|trace| trace.report(&current))
+                .ok_or_else(|| "Tre Dev trace is unavailable or received unexpected arguments".to_owned());
+            let _ = reply.send(result);
+            continue;
+        }
         let app = if let Some((prev, app)) = &cached {
             if Arc::ptr_eq(prev, &current) {
                 app.clone()
@@ -1179,6 +1202,7 @@ fn bind_mcp_route_tools(
     config: TreMcpConfig,
     mcp_tools: &BTreeMap<String, Vec<tre_compiler::CompiledMcpTool>>,
     workers: usize,
+    dev_trace: bool,
 ) -> Result<(TreMcpConfig, Vec<BoundedReceiver<ReleaseMcpRequest>>), TreError> {
     let mut routes = BTreeMap::new();
     let mut definitions = Vec::new();
@@ -1197,6 +1221,14 @@ fn bind_mcp_route_tools(
                 input_schema: tool.input_schema.clone(),
             });
         }
+    }
+    if dev_trace {
+        routes.insert(dev_indicator::TRACE_TOOL.to_owned(), "/_tre/dev-trace".to_owned());
+        definitions.push(RouteToolDef {
+            name: dev_indicator::TRACE_TOOL.to_owned(),
+            description: "Read the latest Tre Dev request capture, Gióng timings and TSX handler locations. Start a capture from Tre Dev.".to_owned(),
+            input_schema: Some(json!({ "type": "object", "additionalProperties": false })),
+        });
     }
     let count = workers.max(1);
     let mut txs = Vec::with_capacity(count);
@@ -1441,6 +1473,7 @@ impl Clone for ProjectGeneration {
             options: BTreeMap::new(),
             asset_gzips: BTreeMap::new(),
             asset_etags: BTreeMap::new(),
+            dev_handlers: self.dev_handlers.clone(),
         }
     }
 }
@@ -2491,15 +2524,15 @@ pub fn run_dev_server(src_root: &Path, http_addr: &str, mcp_addr: Option<&str>) 
             .runtime(rt.handle());
         if let Some(token) = std::env::var("TRE_MCP_TOKEN").ok().filter(|t| !t.is_empty()) {
             config = config.token(token);
-            if !initial_mcp.is_empty() {
-                let (bound, mut rxs) = bind_mcp_route_tools(config, initial_mcp, 1)
+            if indicator || !initial_mcp.is_empty() {
+                let (bound, mut rxs) = bind_mcp_route_tools(config, initial_mcp, 1, indicator)
                     .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidInput, e.explain()))?;
                 config = bound;
                 dev_mcp_rx = rxs.pop();
             }
         } else {
-            if !initial_mcp.is_empty() {
-                eprintln!("[tre dev] route MCP tools present; set TRE_MCP_TOKEN (>=16 chars) to expose them on MCP");
+            if indicator || !initial_mcp.is_empty() {
+                eprintln!("[tre dev] set TRE_MCP_TOKEN (>=16 chars) to expose Tre-specific tools on MCP");
             }
             config = config.allow_unauthenticated();
         }
@@ -2520,6 +2553,7 @@ pub fn run_dev_server(src_root: &Path, http_addr: &str, mcp_addr: Option<&str>) 
     let watch_hub = live_hub.clone();
     let watch_build_status = build_status.clone();
     let watch_diagnostics_root = indicator.then(|| route_source_directory(src_root).canonicalize()).transpose()?;
+    let trace_root = watch_diagnostics_root.clone();
     std::thread::spawn(move || {
         let mut prev = snapshot_mtimes(&watch_root).unwrap_or_default();
         loop {
@@ -2564,11 +2598,13 @@ pub fn run_dev_server(src_root: &Path, http_addr: &str, mcp_addr: Option<&str>) 
         let broker = LiveBroker::new(live_hub.clone());
         broker.register_topic("tre-hmr", SnapshotValue::String("ready".into()));
         broker.spawn_hub_pump(rx);
+        let trace = trace_root.clone().map(|root| dev_indicator::TraceCapture::new(dev_runtime.clone(), root));
         if let Some(mcp_rx) = dev_mcp_rx.lock().unwrap().take() {
             drop(giong::spawn(giong::until_shutdown(serve_dev_mcp(
                 mcp_rx,
                 generation.clone(),
                 broker.clone(),
+                trace.clone(),
             ))));
         }
 
@@ -2597,7 +2633,7 @@ pub fn run_dev_server(src_root: &Path, http_addr: &str, mcp_addr: Option<&str>) 
                 live: broker,
                 telemetry: telemetry.clone(),
                 build_status: build_status.clone(),
-                trace: indicator.then(|| dev_indicator::TraceCapture::new(dev_runtime.clone())),
+                trace,
                 route_app: RefCell::new(None),
             });
 
@@ -2616,11 +2652,12 @@ async fn dev_status(req: Req<DevState>) -> Result<Response, GiongWebError> {
     }
     let state = req.state();
     let build = state.build_status.as_ref().expect("indicator route enabled").lock().unwrap().clone();
-    let trace = state.trace.as_ref().expect("indicator route enabled").state();
+    let generation = state.generation.lock().unwrap().clone();
+    let trace = state.trace.as_ref().expect("indicator route enabled").report(&generation);
     let runtime = giong::observe::worker_stats();
     giong_web::json(200, &json!({
         "build": build,
-        "trace": &*trace,
+        "trace": trace,
         "driver": giong::driver_kind().to_string(),
         "tasks": runtime.tasks,
         "inflight": runtime.inflight,
@@ -2659,8 +2696,10 @@ async fn dev_trace_start(req: Req<DevState>) -> Result<Response, GiongWebError> 
     if req.header("origin").is_none() || tre_router::verify_same_origin(&req).is_err() {
         return Ok(Response::new(403));
     }
-    let trace = req.state().trace.as_ref().expect("indicator route enabled");
-    Ok(Response::new(if trace.start() { 202 } else { 409 }).header("cache-control", "no-store"))
+    let state = req.state();
+    let generation = state.generation.lock().unwrap().clone();
+    let trace = state.trace.as_ref().expect("indicator route enabled");
+    Ok(Response::new(if trace.start(generation) { 202 } else { 409 }).header("cache-control", "no-store"))
 }
 
 async fn dev_hmr_sse(req: Req<DevState>) -> Result<Response, GiongWebError> {

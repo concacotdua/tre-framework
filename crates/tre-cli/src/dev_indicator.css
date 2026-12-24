@@ -297,7 +297,13 @@ details[open] > summary { border-bottom: 1px solid var(--border); border-radius:
 
 .diagnostics details { background: var(--surface); }
 .diagnostics summary { font-family: var(--mono); font-size: 11px; }
-.diagnostics details a { display: inline-flex; align-items: center; min-height: 44px; margin-inline: .625rem; }
+.diagnostics details a, .trace-results details a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-inline: .625rem;
+  overflow-wrap: anywhere;
+}
 a { color: var(--accent); text-underline-offset: .15em; }
 
 dl {

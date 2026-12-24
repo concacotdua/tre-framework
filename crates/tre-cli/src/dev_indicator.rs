@@ -1,16 +1,19 @@
 use std::cell::RefCell;
 use std::cmp::Reverse;
 use std::net::{IpAddr, SocketAddr};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::rc::Rc;
+use std::sync::Arc;
 use std::time::Duration;
 
 use giong::observe::{self, RequestRecord};
 use giong_web::{Error, Req, Response};
 use serde::Serialize;
+use serde_json::{json, Value};
 use tre_core::TreError;
 
 pub(crate) const SCRIPT: &str = r#"<script defer src="/_tre/dev-indicator.js"></script>"#;
+pub(crate) const TRACE_TOOL: &str = "tre_dev_request_trace";
 const TRACE_WINDOW: Duration = Duration::from_secs(5);
 const TRACE_LIMIT: usize = 12;
 
@@ -127,15 +130,54 @@ fn excerpt(root: &Path, file: &str, line: usize, column: usize, compiled_source:
 pub(crate) struct TraceCapture {
     runtime: giong::Handle,
     state: Rc<RefCell<TraceState>>,
+    root: Arc<PathBuf>,
 }
 
-#[derive(Default, Serialize)]
-#[serde(tag = "state", rename_all = "snake_case")]
-pub(crate) enum TraceState {
+#[derive(Default)]
+enum TraceState {
     #[default]
     Idle,
     Recording,
-    Ready { completed: u64, abandoned: u64, requests: Vec<TraceRequest> },
+    Ready {
+        generation: Arc<super::ProjectGeneration>,
+        completed: u64,
+        abandoned: u64,
+        requests: Vec<TraceRequest>,
+    },
+}
+
+#[derive(Clone)]
+pub(crate) struct HandlerSource {
+    pub file: String,
+    pub source: Arc<str>,
+    pub offset: u32,
+}
+
+impl HandlerSource {
+    fn location(&self, root: &Path) -> Option<Value> {
+        let file = root.join(&self.file).canonicalize().ok()?;
+        let relative = file.strip_prefix(root).ok()?;
+        let source = std::fs::File::open(&file).ok()?;
+        let metadata = source.metadata().ok()?;
+        if !metadata.is_file() || metadata.len() != self.source.len() as u64 {
+            return None;
+        }
+        use std::io::Read;
+        let mut current = String::new();
+        source.take(self.source.len() as u64 + 1).read_to_string(&mut current).ok()?;
+        if current != self.source.as_ref() {
+            return None;
+        }
+        let prefix = self.source.get(..self.offset as usize)?.replace("\r\n", "\n");
+        let mut lines = prefix.split(['\n', '\r', '\u{2028}', '\u{2029}']);
+        let tail = lines.next_back()?;
+        Some(json!({
+            "file": relative.to_str()?,
+            "editor_path": file.to_str()?,
+            "line": lines.count() + 1,
+            "column": tail.encode_utf16().count() + 1,
+        }))
+    }
 }
 
 #[derive(Serialize)]
@@ -154,16 +196,34 @@ pub(crate) struct TraceRequest {
 }
 
 impl TraceCapture {
-    pub(crate) fn new(runtime: giong::Handle) -> Self {
-        Self { runtime, state: Rc::default() }
+    pub(crate) fn new(runtime: giong::Handle, root: PathBuf) -> Self {
+        Self { runtime, state: Rc::default(), root: Arc::new(root) }
     }
 
-    pub(crate) fn state(&self) -> std::cell::Ref<'_, TraceState> {
-        self.state.borrow()
+    pub(crate) fn report(&self, current: &Arc<super::ProjectGeneration>) -> Value {
+        match &*self.state.borrow() {
+            TraceState::Idle => json!({ "state": "idle" }),
+            TraceState::Recording => json!({ "state": "recording" }),
+            TraceState::Ready { generation, completed, abandoned, requests } => {
+                if !Arc::ptr_eq(generation, current) {
+                    return json!({ "state": "stale" });
+                }
+                let requests: Vec<_> = requests.iter().map(|request| {
+                    let mut item = json!(request);
+                    if let Some(source) = generation.dev_handlers.get(&request.route)
+                        .and_then(|handler| handler.location(&self.root))
+                    {
+                        item["source"] = source;
+                    }
+                    item
+                }).collect();
+                json!({ "state": "ready", "completed": completed, "abandoned": abandoned, "requests": requests })
+            }
+        }
     }
 
-    pub(crate) fn start(&self) -> bool {
-        if self.runtime.is_request_tracing() || matches!(*self.state(), TraceState::Recording) {
+    pub(crate) fn start(&self, generation: Arc<super::ProjectGeneration>) -> bool {
+        if self.runtime.is_request_tracing() || matches!(*self.state.borrow(), TraceState::Recording) {
             return false;
         }
         let _ = observe::take_requests();
@@ -188,7 +248,7 @@ impl TraceCapture {
             }
             requests.sort_by_key(|request| Reverse(request.total_us));
             requests.truncate(TRACE_LIMIT);
-            *capture.state.borrow_mut() = TraceState::Ready { completed, abandoned, requests };
+            *capture.state.borrow_mut() = TraceState::Ready { generation, completed, abandoned, requests };
         }));
         true
     }

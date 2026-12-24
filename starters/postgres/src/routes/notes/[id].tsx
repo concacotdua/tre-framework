@@ -11,5 +11,14 @@ export async function get(ctx: NotesContext) {
 }
 
 export default function Note(props: Awaited<ReturnType<typeof get>>) {
-  return <main><h1>{props.title}</h1><p>Note #{props.id}</p></main>;
+  return (
+    <main id="main-content" class="dots-main dots-detail" tabindex="-1">
+      <nav class="dots-crumb" aria-label="Breadcrumb"><a href="/notes" tre:nav>Notebook</a><span aria-hidden="true">/</span><span aria-current="page">{props.id ? `Note #${props.id}` : "Note"}</span></nav>
+      <article class="dots-panel">
+        <span class="dots-node" aria-hidden="true"></span>
+        <h1>{props.title}</h1>
+        <a class="dots-back" href="/notes" tre:nav><span aria-hidden="true">←</span> All notes</a>
+      </article>
+    </main>
+  );
 }

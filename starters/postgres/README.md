@@ -1,8 +1,8 @@
-# Tre Notes PostgreSQL starter
+# Tre Dots PostgreSQL starter
 
-Run `tre init tre-dots` on the CLI to create a separate app checkout, or copy this directory. The starter uses Tre 0.1.0, an empty PostgreSQL database, and the built-in TSX `get` and `post` handlers. `/notes` uses both layouts and submits a form with or without JavaScript. `/notes/:id` reads the saved row. Run it locally or in a private test network. The example has no user accounts.
+Run `tre init tre-dots` to scaffold the Bụi Tre notebook. The starter uses an empty PostgreSQL database and the built-in TSX `get` and `post` handlers. `/notes` uses both layouts and submits a form with or without JavaScript. `/notes/:id` reads the saved row. Run it locally or in a private test network. The example has no user accounts.
 
-On a Linux system with `tre` 0.1.0 on `PATH`, set `TRE_DATABASE_URL` to the app database and run from the app root:
+With `tre` on `PATH`, set `TRE_DATABASE_URL` to the app database and run from the app root:
 
 ```sh
 tre --version
