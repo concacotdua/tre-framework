@@ -15,6 +15,7 @@ try {
       const response = await page.goto(notesUrl);
       assert.equal(response.status(), 200);
       await page.locator("#app-layout #notes-layout h1").filter({ hasText: /^Tre Dots$/ }).waitFor();
+      assert.equal(await page.getByLabel("Sort notes").inputValue(), "newest");
 
       await page.getByLabel("Title", { exact: true }).fill("   ");
       await page.getByLabel("Note (optional)", { exact: true }).fill(body);
@@ -38,6 +39,7 @@ try {
       await page.getByLabel("Sort notes").selectOption("oldest");
       await page.getByRole("button", { name: "Apply", exact: true }).click();
       await page.waitForURL((url) => url.searchParams.get("q") === title && url.searchParams.get("sort") === "oldest");
+      assert.equal(await page.getByLabel("Sort notes").inputValue(), "oldest");
       const note = table.getByRole("link", { name: title, exact: true });
       const href = await note.getAttribute("href");
       assert.match(href, /^\/notes\/\d+$/);

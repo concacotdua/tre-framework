@@ -15,10 +15,11 @@ export async function get(ctx: NotesContext) {
     [search, (page - 1) * pageSize],
   );
   const query = `/notes?q=${encodeURIComponent(search)}&sort=${oldest ? "oldest" : "newest"}`;
+  const previous = page > 1 ? `${query}&page=${page - 1}` : "";
+  const next = rows.length > pageSize && page < 100 ? `${query}&page=${page + 1}` : "";
   return {
-    notes: rows.slice(0, pageSize), search, oldest, page,
-    previous: page > 1 ? `${query}&page=${page - 1}` : "",
-    next: rows.length > pageSize && page < 100 ? `${query}&page=${page + 1}` : "",
+    notes: rows.slice(0, pageSize), search, oldest, page, previous, next,
+    paginated: Boolean(previous || next),
     error: "", draftTitle: "", draftBody: "", titleInvalid: "false", bodyInvalid: "false",
   };
 }
@@ -84,7 +85,7 @@ export default function Notes(props: Awaited<ReturnType<typeof get>>) {
               <label class="dots-visually-hidden" for="note-sort">Sort notes</label>
               <select class="tre-ui-control" id="note-sort" name="sort">
                 <option value="newest">Newest first</option>
-                <option value="oldest" selected={props.oldest}>Oldest first</option>
+                <option value="oldest" selected={props.oldest ? true : undefined}>Oldest first</option>
               </select>
               <Button type="submit">Apply</Button>
             </form>
@@ -100,13 +101,13 @@ export default function Notes(props: Awaited<ReturnType<typeof get>>) {
                 ))}
               </tbody>
             </DataTable>
-            <div class="dots-pagination">
+            {props.paginated && <div class="dots-pagination">
               <Navigation label="Notebook pages">
                 {props.previous && <a href={props.previous} rel="prev" tre:nav>Previous</a>}
                 <span aria-current="page">Page {props.page}</span>
                 {props.next && <a href={props.next} rel="next" tre:nav>Next</a>}
               </Navigation>
-            </div>
+            </div>}
           </Card>
         </div>
       </div>
