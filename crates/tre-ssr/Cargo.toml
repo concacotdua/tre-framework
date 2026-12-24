@@ -1,0 +1,21 @@
+[package]
+name = "tre-ssr"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Streaming out-of-order SSR and resumable container renderer on Giong"
+
+[dependencies]
+tre-core.workspace = true
+giong.workspace = true
+giong-http.workspace = true
+rquickjs = "0.14.0"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+# Refresh QuickJS's stack origin at each Rust-to-JS entry on macOS. The
+# isolate stays worker-local and retains its configured stack limit.
+rquickjs = { version = "0.14.0", features = ["parallel"] }
+
+[dev-dependencies]
+giong-http = { path = "../../Giong/giong-http", features = ["client"] }
+tre-compiler.workspace = true

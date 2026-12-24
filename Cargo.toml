@@ -1,0 +1,41 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/tre-core",
+    "crates/tre-compiler",
+    "crates/tre-bundler",
+    "crates/tre-ssr",
+    "crates/tre-router",
+    "crates/tre-live",
+    "crates/tre-mcp",
+    "crates/tre-cli",
+    "examples/tre-cart",
+    "examples/tre-catalog",
+    "examples/tre-demo",
+]
+exclude = ["Giong", "bench"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[workspace.dependencies]
+giong = { path = "Giong" }
+giong-http = { path = "Giong/giong-http" }
+giong-web = { path = "Giong/giong-web", features = ["serde", "tls"] }
+giong-tls = { path = "Giong/giong-tls" }
+giong-redis = { path = "Giong/giong-redis" }
+giong-postgres = { path = "Giong/giong-postgres" }
+giong-mcp = { path = "Giong/giong-mcp" }
+
+serde = { version = "1.0.200", features = ["derive"] }
+serde_json = "1.0.100"
+
+tre-core = { path = "crates/tre-core" }
+tre-compiler = { path = "crates/tre-compiler" }
+tre-bundler = { path = "crates/tre-bundler" }
+tre-ssr = { path = "crates/tre-ssr" }
+tre-router = { path = "crates/tre-router" }
+tre-live = { path = "crates/tre-live" }
+tre-mcp = { path = "crates/tre-mcp" }

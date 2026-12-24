@@ -1,0 +1,17 @@
+{
+  "name": "tre-dogfood-qwik-city",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build && vite build --ssr src/entry.server.ts",
+    "start": "bun server/entry.server.js"
+  },
+  "dependencies": {
+    "@builder.io/qwik": "1.20.2",
+    "@builder.io/qwik-city": "1.20.2"
+  },
+  "devDependencies": {
+    "playwright": "1.56.1",
+    "vite": "7.3.8"
+  }
+}

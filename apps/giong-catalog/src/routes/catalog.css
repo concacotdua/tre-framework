@@ -1,0 +1,33 @@
+:root { color-scheme: light; font: 16px/1.55 system-ui, sans-serif; color: #142a22; background: #f2f5ed; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: #14533e; text-underline-offset: .2em; }
+button, input { font: inherit; }
+:focus-visible { outline: 3px solid #b2410b; outline-offset: 3px; }
+.skip-link { position: absolute; transform: translateY(-180%); background: white; padding: .5rem; }
+.skip-link:focus { top: .5rem; left: .5rem; transform: none; }
+.header, .footer { padding: 1rem max(1rem, calc((100% - 66rem)/2)); }
+.header { background: #e1e9db; border-bottom: 1px solid #b6c8b8; }
+.brand { font-weight: 750; text-decoration: none; }
+.content { max-width: 68rem; margin: auto; padding: 1rem; }
+.intro { background: #14372b; color: #f3f8ee; border-radius: 1.5rem; padding: clamp(1.4rem, 7vw, 4rem); margin: .7rem 0 2rem; }
+.intro p, .summary { font-size: 1.16rem; }
+h1 { font-size: clamp(2.2rem, 7vw, 4.5rem); line-height: 1.04; margin: .2em 0; letter-spacing: -.035em; }
+h2, h3, p { margin-top: 0; }
+.primary { display: inline-block; background: #daefaa; color: #173928; border-radius: .65rem; padding: .65rem .9rem; font-weight: 700; }
+.search { margin-bottom: 1.2rem; max-width: 32rem; }
+.search label { display: block; font-weight: 650; margin-bottom: .25rem; }
+.search div { display: flex; gap: .55rem; }
+input { min-width: 0; width: 100%; background: #fcfff9; border: 1px solid #698477; border-radius: .55rem; padding: .45rem .6rem; }
+button { cursor: pointer; color: #173928; background: #e0eccd; border: 1px solid #698477; border-radius: .55rem; padding: .45rem .7rem; }
+.modules { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.card, details { padding: 1rem; border: 1px solid #b6c8b8; border-radius: 1rem; background: #fbfdf7; }
+.card :last-child { margin-bottom: 0; }
+.category { color: #426354; font-size: .875rem; margin-bottom: .3rem; }
+.detail { max-width: 49rem; }
+.back { display: inline-block; margin-bottom: 1.4rem; }
+.detail section, .copy-helper { margin-top: 1.25rem; }
+summary { font-weight: 650; cursor: pointer; }
+details p { margin: .6rem 0 0; }
+.footer { border-top: 1px solid #b6c8b8; margin-top: 1rem; }
+@media (scripting: none) { .copy-helper { display: none; } }

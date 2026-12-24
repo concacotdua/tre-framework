@@ -1,0 +1,15 @@
+services:
+  ingress:
+    volumes:
+      - ../../target-linux/catalog-staging/tls/haproxy-preview.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+  ingress-logs:
+    image: "${TRE_STAGING_TOOLCHAIN_IMAGE:?Set TRE_STAGING_TOOLCHAIN_IMAGE}"
+    command: ["python3", "/collector.py", "/evidence/ingress.log"]
+    volumes:
+      - ./catalog-staging/collect-ingress.py:/collector.py:ro
+      - ${TRE_PREVIEW_INGRESS_DIR:?Set TRE_PREVIEW_INGRESS_DIR}:/evidence
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import socket; socket.create_connection(('127.0.0.1', 5514), 1).close()"]
+      interval: 1s
+      timeout: 2s
+      retries: 10

@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "server": {
+    "workers": 1,
+    "connectionsPerWorker": 2,
+    "arrivalsPerSecond": 200,
+    "durationSeconds": 30,
+    "minAchievedRateFraction": 0.98,
+    "maxErrorFraction": 0.001,
+    "maxP95Ms": 30,
+    "maxP99Ms": 75,
+    "maxAppCpuUsPerRequest": 600,
+    "maxAppPeakRssMiB": 64
+  },
+  "browser": {
+    "samplesPerDriver": 20,
+    "viewport": { "width": 390, "height": 844 },
+    "cpuThrottle": 4,
+    "network": { "latencyMs": 150, "downloadBytesPerSecond": 200000, "uploadBytesPerSecond": 90000 },
+    "maxInitialWireBytes": 32768,
+    "maxInitialJsWireBytes": 14336,
+    "maxListingP95FcpMs": 1000,
+    "maxCtaP95DestinationFcpMs": 1200
+  }
+}

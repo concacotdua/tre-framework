@@ -1,0 +1,49 @@
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+
+const [origin, label] = process.argv.slice(2);
+assert.ok(origin && label, "usage: bun test/browser.mjs <origin> <label>");
+const notesUrl = new URL("/notes", origin).href;
+const browser = await chromium.launch({ args: ["--no-sandbox", "--disable-dev-shm-usage"] });
+
+try {
+  for (const javaScriptEnabled of [false, true]) {
+    const page = await browser.newPage({ javaScriptEnabled });
+    const title = `${label} ${javaScriptEnabled ? "enhanced" : "native"} <&>`;
+    try {
+      const response = await page.goto(notesUrl);
+      assert.equal(response.status(), 200);
+      await page.locator("#app-layout #notes-layout h1").filter({ hasText: /^Notes$/ }).waitFor();
+
+      if (!javaScriptEnabled) {
+        await page.getByLabel("Title").fill("   ");
+        const invalid = page.waitForResponse((res) => res.url() === notesUrl && res.request().method() === "POST");
+        await page.getByRole("button", { name: "Save note" }).click();
+        assert.equal((await invalid).status(), 422);
+        await page.getByRole("alert").waitFor();
+      }
+
+      await page.getByLabel("Title").fill(title);
+      const submitted = page.waitForResponse((res) => res.url() === notesUrl && res.request().method() === "POST" && res.status() === 303);
+      await page.getByRole("button", { name: "Save note" }).click();
+      const post = (await submitted).request();
+      assert.equal(post.headers()["x-tre-partial"], javaScriptEnabled ? "1" : undefined);
+
+      const note = page.getByRole("link", { name: title, exact: true });
+      const href = await note.getAttribute("href");
+      assert.match(href, /^\/notes\/\d+$/);
+      assert.equal(await note.count(), 1);
+      await note.click();
+      await page.getByRole("heading", { name: title, exact: true }).waitFor();
+      assert.equal(new URL(page.url()).pathname, href);
+      await page.locator("#app-layout #notes-layout h1").waitFor();
+      await page.reload();
+      await page.getByRole("heading", { name: title, exact: true }).waitFor();
+      console.log(`${label}: ${javaScriptEnabled ? "enhanced" : "native"} form, nested layouts and persisted detail passed`);
+    } finally {
+      await page.close();
+    }
+  }
+} finally {
+  await browser.close();
+}

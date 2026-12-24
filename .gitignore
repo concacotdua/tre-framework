@@ -1,0 +1,47 @@
+# Rust
+target/
+**/*.rs.bk
+
+# Node / JS / TS
+node_modules/
+dist/
+.turbo/
+.vite/
+*.tsbuildinfo
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/
+.agents/
+.codex/
+
+# Env / Secrets
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+*.pem
+*.key
+
+# Local test and benchmark outputs
+*.log
+coverage/
+playwright-report/
+test-results/
+target-linux/
+/bench/fixtures/qwik/server/
+/bench/fixtures/qwik-city/server/
+
+# Packaged Linux release outputs
+tre-*-linux-*.tar.gz
+tre-*-linux-*.tar.gz.sha256
+/bench/results/
+*.provenance.json
+*.provenance.json.sig

@@ -1,0 +1,18 @@
+[package]
+name = "tre-live"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Live Signal binary delta broker over SSE and cross-worker Giong channels"
+
+[dependencies]
+tre-core.workspace = true
+giong.workspace = true
+giong-http.workspace = true
+giong-redis.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+giong-http = { path = "../../Giong/giong-http", features = ["client"] }
+giong-redis.workspace = true

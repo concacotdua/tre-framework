@@ -1,0 +1,18 @@
+[package]
+name = "tre-catalog"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+default-run = "tre-catalog"
+
+[dependencies]
+giong.workspace = true
+giong-postgres.workspace = true
+giong-web.workspace = true
+serde_json.workspace = true
+tre-bundler.workspace = true
+tre-compiler.workspace = true
+tre-core.workspace = true
+tre-router.workspace = true
+tre-ssr.workspace = true

@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+    echo 'Install Gitleaks before pushing. See CONTRIBUTING.md.' >&2
+    exit 1
+fi
+while read -r local_ref local_object remote_ref remote_object; do
+    if [ "$local_ref" = '(delete)' ]; then
+        continue
+    fi
+    commit=$(git rev-parse --verify "$local_object^{commit}")
+    python3 scripts/check-git-paths.py "$commit"
+    gitleaks git --log-opts="$commit" --redact=100 --no-banner .
+done

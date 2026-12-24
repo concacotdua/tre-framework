@@ -1,0 +1,48 @@
+FROM rust:bookworm AS build
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential cmake pkg-config libssl-dev ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /src
+COPY . .
+ARG CARGO_BUILD_JOBS
+RUN cargo build --locked --release -p tre-cli
+
+FROM build AS default-app
+ARG TRE_ROUTES_DIR=bench/fixtures/tre
+RUN ./target/release/tre-cli build "$TRE_ROUTES_DIR" /release
+
+FROM build AS external-app
+COPY --from=tre_app src /app-src
+RUN ./target/release/tre-cli build /app-src/routes /release
+
+FROM debian:bookworm-slim AS runtime
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates libgcc-s1 libssl3 \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+COPY --from=build /src/target/release/tre-cli /usr/local/bin/tre
+ARG TRE_IMAGE_VERSION=0.1.0
+ARG TRE_REVISION=unknown
+ARG GIONG_REVISION=unknown
+RUN test "$(tre --version)" = "tre $TRE_IMAGE_VERSION"
+LABEL org.opencontainers.image.version=$TRE_IMAGE_VERSION \
+      org.opencontainers.image.revision=$TRE_REVISION \
+      dev.tre.giong.revision=$GIONG_REVISION
+ENV GIONG_DRIVER=epoll
+USER 65532:65532
+EXPOSE 8080
+ENTRYPOINT ["tre", "serve", "/app/dist", "0.0.0.0:8080"]
+
+FROM runtime AS application
+ARG TRE_APP_REVISION=unknown
+LABEL dev.tre.app.revision=$TRE_APP_REVISION
+ENV TRE_REQUIRE_DATABASE=1
+COPY --from=external-app /release /app/dist
+COPY --from=tre_app migrations /app/migrations
+
+FROM runtime AS release
+COPY --from=default-app /release /app/dist

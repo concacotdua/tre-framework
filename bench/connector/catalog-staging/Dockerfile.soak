@@ -1,0 +1,6 @@
+FROM oven/bun:1.4.3 AS bun
+FROM debian:bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      bash ca-certificates curl libgcc-s1 libssl3 python3 \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun

@@ -1,0 +1,25 @@
+[package]
+name = "tre-demo"
+default-run = "tre-demo"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "End-to-end Tre Framework demo application on Giong runtime"
+
+[dependencies]
+tre-core.workspace = true
+tre-compiler.workspace = true
+tre-bundler.workspace = true
+tre-ssr.workspace = true
+tre-router.workspace = true
+tre-live.workspace = true
+tre-mcp.workspace = true
+giong.workspace = true
+giong-http.workspace = true
+giong-postgres.workspace = true
+giong-web.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+giong-http = { path = "../../Giong/giong-http", features = ["client"] }

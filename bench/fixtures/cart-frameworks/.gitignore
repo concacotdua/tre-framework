@@ -1,0 +1,5 @@
+/next/.next/
+/tanstack/.output/
+/tanstack/.nitro/
+/tanstack/.tanstack/
+/tanstack/src/routeTree.gen.ts

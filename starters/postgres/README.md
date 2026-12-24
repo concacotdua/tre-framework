@@ -1,0 +1,42 @@
+# Tre Notes PostgreSQL starter
+
+Run `tre init tre-dots` on the CLI to create a separate app checkout, or copy this directory. The starter uses Tre 0.1.0, an empty PostgreSQL database, and the built-in TSX `get` and `post` handlers. `/notes` uses both layouts and submits a form with or without JavaScript. `/notes/:id` reads the saved row. Run it locally or in a private test network. The example has no user accounts.
+
+On a Linux system with `tre` 0.1.0 on `PATH`, set `TRE_DATABASE_URL` to the app database and run from the app root:
+
+```sh
+tre --version
+tre migrate --file migrations/001_notes.sql
+tre dev src/routes
+# In a second terminal:
+tre check src/routes
+tre build src/routes dist
+tre serve dist 127.0.0.1:8081
+```
+
+The app owns its migrations. Run each file explicitly in order. `tre migrate --file` sends one SQL file to PostgreSQL and exits nonzero on failure. It does not record migration history. The starter migration runs in a transaction and can be applied twice.
+
+Check `/_tre/health` for liveness and `/_tre/ready` for database readiness. When a write response is lost or PostgreSQL is unavailable, check the stored result before submitting the same mutation again.
+
+To build the OCI image from the app root, set `TRE_SOURCE` to an absolute path to the Tre checkout with its Giong submodule initialized. Commit the app files first so the image records their revision:
+
+```sh
+docker build --target application --build-context tre_app=. \
+  -f "$TRE_SOURCE/docker/Dockerfile.release" \
+  --build-arg TRE_IMAGE_VERSION=0.1.0 \
+  --build-arg TRE_REVISION="$(git -C "$TRE_SOURCE" rev-parse HEAD)" \
+  --build-arg GIONG_REVISION="$(git -C "$TRE_SOURCE/Giong" rev-parse HEAD)" \
+  --build-arg TRE_APP_REVISION="$(git rev-parse HEAD)" \
+  -t tre-dots:0.1.0 "$TRE_SOURCE"
+```
+
+With `TRE_DATABASE_URL` exported and PostgreSQL reachable on a Docker network named `tre-dots-net`, apply the migration from the image, then start the same image:
+
+```sh
+docker run --rm --network tre-dots-net -e TRE_DATABASE_URL \
+  --entrypoint tre tre-dots:0.1.0 migrate --file /app/migrations/001_notes.sql
+docker run --rm --network tre-dots-net -e TRE_DATABASE_URL \
+  -p 127.0.0.1:8080:8080 tre-dots:0.1.0
+```
+
+The Chromium smoke test requires Bun, Playwright and a running app. Use a fresh label in each run because it inserts two rows. `bun test/browser.mjs http://127.0.0.1:8080 pilot-1` checks both layouts, the native and enhanced POST, the validation response, and a reload of the dynamic detail route.

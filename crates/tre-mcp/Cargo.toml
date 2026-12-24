@@ -1,0 +1,21 @@
+[package]
+name = "tre-mcp"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Unified AI Agent MCP server combining Giong runtime observability and Tre web/resumability introspection"
+
+[dependencies]
+tre-core.workspace = true
+tre-router.workspace = true
+tre-live.workspace = true
+giong.workspace = true
+giong-http.workspace = true
+giong-mcp.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+giong-http = { path = "../../Giong/giong-http", features = ["client"] }
+tre-bundler.workspace = true
+tre-compiler.workspace = true

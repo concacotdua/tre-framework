@@ -1,0 +1,51 @@
+name: tre-framework
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: tre_bench_tre
+      POSTGRES_USER: trebench
+      POSTGRES_PASSWORD: trebench
+    tmpfs:
+      - /var/lib/postgresql/data
+    volumes:
+      - ./bench-databases.sql:/docker-entrypoint-initdb.d/01-bench-databases.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U trebench -d tre_bench_qwik"]
+      interval: 2s
+      timeout: 2s
+      retries: 20
+
+  tre-linux:
+    image: tre-framework-tre-linux:latest
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    working_dir: /work
+    security_opt:
+      - seccomp=unconfined
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    volumes:
+      - ../..:/work
+      - cargo-registry:/usr/local/cargo/registry
+      - cargo-git:/usr/local/cargo/git
+      - target:/target
+      - qwik-modules:/work/bench/fixtures/qwik/node_modules
+      - qwik-city-modules:/work/bench/fixtures/qwik-city/node_modules
+    environment:
+      CARGO_TARGET_DIR: /target
+      TRE_DATABASE_URL: postgresql://trebench:trebench@postgres:5432/tre_bench_tre?sslmode=disable
+      TRE_QWIK_DATABASE_URL: postgresql://trebench:trebench@postgres:5432/tre_bench_qwik?sslmode=disable
+      TRE_TEST_DATABASE_URL: postgresql://trebench:trebench@postgres:5432/tre_verify_workers?sslmode=disable
+
+volumes:
+  cargo-registry:
+  cargo-git:
+  target:
+  qwik-modules:
+  qwik-city-modules:

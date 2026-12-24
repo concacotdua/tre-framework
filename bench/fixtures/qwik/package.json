@@ -1,0 +1,16 @@
+{
+  "name": "tre-bench-qwik",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build && vite build --ssr src/entry.ssr.tsx",
+    "start": "bun serve.mjs"
+  },
+  "dependencies": {
+    "@builder.io/qwik": "1.20.2"
+  },
+  "devDependencies": {
+    "playwright": "1.56.1",
+    "vite": "7.3.8"
+  }
+}

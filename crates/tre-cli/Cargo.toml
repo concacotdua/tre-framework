@@ -1,0 +1,26 @@
+[package]
+name = "tre-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Tre Framework CLI (dev, build, check, explain, docs, llms-txt)"
+
+[dependencies]
+tre-core.workspace = true
+tre-compiler.workspace = true
+tre-bundler.workspace = true
+tre-ssr.workspace = true
+tre-router.workspace = true
+tre-live.workspace = true
+tre-mcp.workspace = true
+giong.workspace = true
+giong-http.workspace = true
+giong-web.workspace = true
+serde_json.workspace = true
+serde.workspace = true
+libdeflater = { version = "=1.26.1", default-features = false }
+miniz_oxide = "0.9"
+oxc_sourcemap = "10.0.0"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = "0.2"

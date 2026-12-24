@@ -1,0 +1,147 @@
+use std::path::Path;
+use std::process;
+
+use tre_cli::{build_project_with_style_delivery, StyleDelivery, check_project, explain_code, generate_error_docs, run_dev_server, run_release_server};
+
+mod task_board;
+mod starter;
+
+fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    let cmd = args.get(1).map(String::as_str).unwrap_or("help");
+
+    match cmd {
+        "version" | "--version" | "-V" => println!("tre {}", env!("CARGO_PKG_VERSION")),
+        "init" => {
+            let result = match &args[2..] {
+                [dir] => starter::init_postgres(Path::new(dir)),
+                _ => Err(std::io::Error::new(std::io::ErrorKind::InvalidInput, "usage: tre init <new-app-dir>")),
+            };
+            if let Err(error) = result {
+                eprintln!("tre init failed: {error}");
+                process::exit(1);
+            }
+            println!("Created {} from the PostgreSQL starter. See its README.md to get started.", args[2]);
+        }
+        "dev" => {
+            let root = args.get(2).map(String::as_str).unwrap_or("src/routes");
+            let addr = args.get(3).map(String::as_str).unwrap_or("127.0.0.1:8080");
+            let mcp = args.get(4).map(String::as_str);
+            if let Err(e) = run_dev_server(Path::new(root), addr, mcp) {
+                eprintln!("tre dev failed: {e}");
+                process::exit(1);
+            }
+        }
+        "serve" => {
+            let out = args.get(2).map(String::as_str).unwrap_or("dist");
+            let addr = args.get(3).map(String::as_str).unwrap_or("127.0.0.1:8080");
+            let result = match args.get(4).map(String::as_str) {
+                Some("task-board") => task_board::serve(Path::new(out), addr),
+                None => run_release_server(Path::new(out), addr),
+                Some(app) => Err(std::io::Error::new(std::io::ErrorKind::InvalidInput,
+                    format!("unknown release application `{app}`"))),
+            };
+            if let Err(error) = result {
+                eprintln!("tre serve failed: {error}");
+                process::exit(1);
+            }
+        }
+        "migrate" => {
+            let result = match &args[2..] {
+                [target] if target == "task-board" => task_board::migrate(),
+                [flag, file] if flag == "--file" => migrate_file(Path::new(file)),
+                _ => Err(std::io::Error::new(std::io::ErrorKind::InvalidInput,
+                    "usage: tre migrate --file <migration.sql> (or tre migrate task-board)")),
+            };
+            if let Err(error) = result {
+                eprintln!("tre migrate failed: {error}");
+                process::exit(1);
+            }
+        }
+        "check" => {
+            let root = args.get(2).map(String::as_str).unwrap_or("src/routes");
+            match check_project(Path::new(root)) {
+                Ok(mods) => {
+                    println!("tre check: {} route module(s) verified clean", mods.len());
+                }
+                Err(errs) => {
+                    for e in errs {
+                        eprintln!("{}", e.explain());
+                    }
+                    process::exit(1);
+                }
+            }
+        }
+        "build" => {
+            let src = args.get(2).map(String::as_str).unwrap_or("src/routes");
+            let out = args.get(3).map(String::as_str).unwrap_or("dist");
+            let delivery = match args.get(4).map(String::as_str) {
+                None | Some("--css=inline-small") => StyleDelivery::InlineSmall,
+                Some("--css=external") => StyleDelivery::External,
+                _ => { eprintln!("usage: tre build <routes_dir> <out_dir> [--css=inline-small|--css=external]"); process::exit(1); }
+            };
+            if args.len() > 5 {
+                eprintln!("usage: tre build <routes_dir> <out_dir> [--css=inline-small|--css=external]");
+                process::exit(1);
+            }
+            match build_project_with_style_delivery(Path::new(src), Path::new(out), delivery) {
+                Ok(artifact) => {
+                    println!(
+                        "tre build: {} route(s), {} QRL asset(s) written to {out}",
+                        artifact.manifest.routes.len(),
+                        artifact.assets.len()
+                    );
+                }
+                Err(errs) => {
+                    for e in errs {
+                        eprintln!("{}", e.explain());
+                    }
+                    process::exit(1);
+                }
+            }
+        }
+        "explain" => {
+            let code = args.get(2).map(String::as_str).unwrap_or("");
+            match explain_code(code) {
+                Some(text) => println!("{text}"),
+                None => {
+                    eprintln!("unknown Tre code `{code}` (expected e.g. TRE-Q0101)");
+                    process::exit(1);
+                }
+            }
+        }
+        "gen-docs" => {
+            let out = args.get(2).map(String::as_str).unwrap_or("docs/errors");
+            match generate_error_docs(Path::new(out)) {
+                Ok(n) => println!("generated {n} error docs in {out}"),
+                Err(e) => {
+                    eprintln!("gen-docs failed: {e}");
+                    process::exit(1);
+                }
+            }
+        }
+        "llms-txt" => {
+            println!("{}", tre_mcp::LLMS_TXT);
+        }
+        _ => {
+            println!("Tre Framework CLI (`tre`)\nUsage:\n  tre --version\n  tre init <new-app-dir>\n  tre dev <routes_dir> [addr] [mcp_addr]\n  tre serve <out_dir> [addr] [task-board]\n  tre migrate --file <migration.sql>\n  tre migrate task-board\n  tre check <routes_dir>\n  tre build <routes_dir> <out_dir> [--css=inline-small|--css=external]\n  tre explain <TRE-Qxxxx>\n  tre gen-docs [out_dir]\n  tre llms-txt\n\nSet TRE_MCP_ADDR and TRE_MCP_TOKEN to enable the release MCP listener.");
+        }
+    }
+}
+
+fn migrate_file(path: &Path) -> std::io::Result<()> {
+    use std::io::{Error, ErrorKind};
+    use tre_router::postgres::{Client, Config};
+
+    let sql = std::fs::read_to_string(path)
+        .map_err(|error| Error::new(error.kind(), format!("{}: {error}", path.display())))?;
+    let url = std::env::var("TRE_DATABASE_URL")
+        .map_err(|_| Error::new(ErrorKind::InvalidInput, "set TRE_DATABASE_URL for migrations"))?;
+    let config = Config::from_url(&url)
+        .map_err(|_| Error::new(ErrorKind::InvalidInput, "invalid TRE_DATABASE_URL"))?;
+
+    giong::block_on(async move {
+        let client = Client::connect(&config).await?;
+        client.batch_execute(&sql).await
+    }).map_err(Error::other)
+}

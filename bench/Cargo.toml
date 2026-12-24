@@ -1,0 +1,22 @@
+[package]
+name = "tre-bench"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+giong = { path = "../Giong" }
+giong-http = { path = "../Giong/giong-http", features = ["client"] }
+giong-web = { path = "../Giong/giong-web", features = ["serde"] }
+tre-core = { path = "../crates/tre-core" }
+tre-compiler = { path = "../crates/tre-compiler" }
+tre-bundler = { path = "../crates/tre-bundler" }
+tre-ssr = { path = "../crates/tre-ssr" }
+tre-router = { path = "../crates/tre-router" }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+
+[workspace]

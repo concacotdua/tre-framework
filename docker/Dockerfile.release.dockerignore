@@ -1,0 +1,16 @@
+.git
+**/.git
+.agents
+.codex
+**/node_modules
+**/target
+target-linux
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+bench/fixtures/qwik/dist
+bench/fixtures/qwik/server
+bench/fixtures/qwik-city/dist
+bench/fixtures/qwik-city/server
+*.log

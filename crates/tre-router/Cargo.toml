@@ -1,0 +1,23 @@
+[package]
+name = "tre-router"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Per-worker lock-free Tre router, parallel loaders, progressive Form actions, and Markov preload hints on giong-web"
+
+[dependencies]
+tre-core.workspace = true
+tre-ssr.workspace = true
+giong.workspace = true
+giong-http.workspace = true
+giong-web.workspace = true
+giong-tls.workspace = true
+giong-postgres.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+giong-http = { path = "../../Giong/giong-http", features = ["client", "tls"] }
+rcgen = "0.13"
+tre-bundler.workspace = true
+tre-compiler.workspace = true

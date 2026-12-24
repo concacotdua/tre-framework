@@ -1,0 +1,14 @@
+[package]
+name = "tre-cart"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+giong.workspace = true
+giong-postgres.workspace = true
+giong-web.workspace = true
+tre-bundler.workspace = true
+tre-core.workspace = true
+tre-router.workspace = true
+tre-ssr.workspace = true

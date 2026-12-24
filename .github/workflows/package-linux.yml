@@ -1,0 +1,166 @@
+name: Linux preview
+
+on:
+  pull_request:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    if: github.event.repository.private == false
+    uses: ./.github/workflows/verification.yml
+
+  package:
+    if: github.event.repository.private == false
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: amd64
+            machine: x86_64
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+            machine: aarch64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: tre_dots
+          POSTGRES_PASSWORD: tre-dots-test
+          POSTGRES_DB: tre_dots
+        ports:
+          - 5432/tcp
+        options: --health-cmd "pg_isready -U tre_dots -d tre_dots" --health-interval 2s --health-timeout 3s --health-retries 20
+    env:
+      COMPOSE_PROJECT_NAME: tre-package-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - name: Build the Linux archive
+        env:
+          EXPECTED_MACHINE: ${{ matrix.machine }}
+        run: |
+          set -euo pipefail
+          test "$(uname -s)/$(uname -m)" = "Linux/$EXPECTED_MACHINE"
+          test "$(docker info --format '{{.OSType}}/{{.Architecture}}')" = "linux/$EXPECTED_MACHINE"
+          test "$(git -C Giong rev-parse HEAD)" = "$(git rev-parse HEAD:Giong)"
+          version="$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml","rb"))["workspace"]["package"]["version"])')"
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then test "$GITHUB_REF_NAME" = "v$version"; fi
+          mkdir -p "$RUNNER_TEMP/tre-artifacts"
+          uname -smr > "$RUNNER_TEMP/tre-artifacts/runner.txt"
+          docker build --target runtime --build-arg "TRE_IMAGE_VERSION=$version" \
+            --build-arg "TRE_REVISION=$(git rev-parse HEAD)" --build-arg "GIONG_REVISION=$(git rev-parse HEAD:Giong)" \
+            -f docker/Dockerfile.release -t local-tre-runtime .
+          id="$(docker create local-tre-runtime)"
+          trap 'docker rm "$id" >/dev/null' EXIT
+          docker cp "$id:/usr/local/bin/tre" "$RUNNER_TEMP/tre"
+          bash scripts/package-release.sh "$RUNNER_TEMP/tre" "$RUNNER_TEMP/tre-artifacts"
+      - name: Install, migrate, serve and write a Tre Dots note
+        env:
+          TRE_TEST_DATABASE_URL: postgresql://tre_dots:tre-dots-test@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/tre_dots?sslmode=disable
+        run: |
+          set -euo pipefail
+          bash scripts/smoke-preview.sh "$RUNNER_TEMP/tre-artifacts/"*.tar.gz \
+            | tee "$RUNNER_TEMP/tre-artifacts/starter-smoke.log"
+      - name: Prepare the matching Catalog load-test archive
+        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref_type == 'tag' || github.event_name == 'workflow_dispatch')
+        run: |
+          set -euo pipefail
+          docker compose -f bench/connector/compose.yml run --build --rm -T \
+            -v "$RUNNER_TEMP/tre-artifacts:/candidate" \
+            -e TRE_TEST_DATABASE_URL=postgresql://trebench:trebench@postgres:5432/tre_pilot_catalog?sslmode=disable \
+            -e TRE_PILOT_RUNTIME_DATABASE_URL=postgresql://tre_catalog_reader:tre-catalog-fixture@postgres:5432/tre_pilot_catalog?sslmode=disable \
+            -e TRE_PILOT_CLI_ARCHIVE_DIR=/candidate -e TRE_PILOT_ARTIFACT_DIR=/candidate/catalog \
+            -e TRE_PILOT_REQUIRE_CLEAN=1 \
+            tre-linux bash bench/pilot-staging.sh smoke
+      - name: Stop package verification services
+        if: always() && github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref_type == 'tag' || github.event_name == 'workflow_dispatch')
+        run: docker compose -f bench/connector/compose.yml down --volumes
+      - name: Record build provenance
+        run: python3 scripts/release-provenance.py record "$RUNNER_TEMP/tre-artifacts" "${{ matrix.arch }}"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: tre-linux-${{ matrix.arch }}
+          path: ${{ runner.temp }}/tre-artifacts/
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    if: >-
+      github.repository == 'concacotdua/tre-framework' &&
+      github.event.repository.private == false &&
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      vars.TRE_RELEASE_COMMIT == github.sha
+    needs: [macos, package, accelerated]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: tre-*
+          path: ${{ runner.temp }}/tre-release-input
+      - name: Verify release packages and publish after both soak jobs pass
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          output="$RUNNER_TEMP/tre-release"
+          python3 scripts/prepare-release.py "$RUNNER_TEMP/tre-release-input" "$output"
+          tag="$(cat "$output/tag")"
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft \
+            --title "Tre $tag" --notes-file "$output/notes.md" "$output/assets/"*
+          gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false
+
+  accelerated:
+    if: github.event.repository.private == false && github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref_type == 'tag' || github.event_name == 'workflow_dispatch')
+    needs: package
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: amd64
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 345
+    concurrency:
+      group: tre-preview-soak-${{ github.ref }}-${{ matrix.arch }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: tre-linux-${{ matrix.arch }}
+          path: ${{ runner.temp }}/tre-package
+      - name: Verify the same archive for five hours at 300 GET/s
+        timeout-minutes: 330
+        run: |
+          set -euo pipefail
+          bash bench/connector/catalog-staging/run-accelerated.sh \
+            "$RUNNER_TEMP/tre-package/catalog/"*.tar.gz "$RUNNER_TEMP/tre-package/"*.tar.gz \
+            "$RUNNER_TEMP/tre-soak"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: tre-accelerated-soak-${{ matrix.arch }}
+          path: ${{ runner.temp }}/tre-soak/
+          if-no-files-found: warn
+          retention-days: 7

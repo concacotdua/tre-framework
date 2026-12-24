@@ -1,0 +1,136 @@
+name: tre-catalog-staging
+
+x-toolchain: &toolchain
+  image: "${TRE_STAGING_TOOLCHAIN_IMAGE:-tre-framework-tre-linux:latest}"
+  pull_policy: never
+x-replica: &replica
+  <<: *toolchain
+  entrypoint: ["bash", "/work/bench/connector/catalog-staging/replica.sh"]
+  restart: unless-stopped
+  environment: &replica-env
+    TRE_DATABASE_URL: &audit-database postgresql://catalog_reader:local-reader@postgres:5432/catalog?sslmode=disable
+    TRE_REQUIRE_DATABASE: "1"
+    GIONG_DRIVER: epoll
+    TRE_WORKERS: "1"
+    TRE_DB_POOL_PER_WORKER: "1"
+  volumes:
+    - ../..:/work:ro
+    - ../../target-linux/catalog-staging:/stage:ro
+    - control:/control
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+  healthcheck:
+    test: ["CMD-SHELL", "test -f /tmp/preflight-passed && read pid ticks rss peak fds cpu uptime < /control/metrics-$$CATALOG_REPLICA && test -n \"$$uptime\" && curl -fsS --max-time 2 http://127.0.0.1:8080/_tre/ready >/dev/null"]
+    interval: 1s
+    timeout: 3s
+    retries: 25
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: catalog
+      POSTGRES_USER: catalog_owner
+      POSTGRES_PASSWORD: local-owner
+    volumes:
+      - ./catalog-staging/init.sql:/docker-entrypoint-initdb.d/01-reader.sql:ro
+      - catalog-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "catalog_owner", "-d", "catalog"]
+      interval: 1s
+      timeout: 2s
+      retries: 25
+  migrate:
+    <<: *toolchain
+    entrypoint: ["bash", "-ec", "cd /stage/candidate && sha256sum --quiet --strict -c SHA256SUMS && exec ./tre migrate --file app/migrations/001_catalog.sql"]
+    environment:
+      TRE_DATABASE_URL: postgresql://catalog_owner:local-owner@postgres:5432/catalog?sslmode=disable
+    volumes:
+      - ../../target-linux/catalog-staging:/stage:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+  previous:
+    <<: *replica
+    environment:
+      <<: *replica-env
+      CATALOG_REPLICA: previous
+      CATALOG_RELEASE: previous
+  replica-a:
+    <<: *replica
+    environment:
+      <<: *replica-env
+      CATALOG_REPLICA: replica-a
+      CATALOG_RELEASE: candidate
+  replica-b:
+    <<: *replica
+    environment:
+      <<: *replica-env
+      CATALOG_REPLICA: replica-b
+      CATALOG_RELEASE: candidate
+  assets:
+    <<: *toolchain
+    command: ["python3", "-m", "http.server", "8080", "--bind", "0.0.0.0", "--directory", "/assets"]
+    volumes:
+      - ../../target-linux/catalog-staging/assets:/assets:ro
+  ingress:
+    image: haproxy:3.0-alpine
+    user: "0:0"
+    command: ["haproxy", "-W", "-db", "-f", "/usr/local/etc/haproxy/haproxy.cfg"]
+    ulimits:
+      nofile: 8192
+    ports:
+      - "127.0.0.1:${TRE_CATALOG_STAGING_PORT:-18443}:8443"
+    volumes:
+      - ./catalog-staging/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+      - ../../target-linux/catalog-staging/tls:/tls:ro
+      - admin:/admin
+    depends_on:
+      previous:
+        condition: service_healthy
+      replica-a:
+        condition: service_healthy
+      replica-b:
+        condition: service_healthy
+      assets:
+        condition: service_started
+    restart: unless-stopped
+  tre-linux:
+    <<: *toolchain
+    entrypoint: ["bun", "/work/bench/connector/catalog-staging/verify.mjs"]
+    working_dir: /work
+    environment:
+      TRE_STAGING_EXTENDED: "${TRE_STAGING_EXTENDED:-0}"
+      TRE_STAGING_AUDIT_DATABASE_URL: *audit-database
+    volumes:
+      - ../..:/work:ro
+      - ../../target-linux/catalog-staging:/stage:ro
+      - ../../target-linux/catalog-staging/dense-results:/results
+      - control:/control
+      - admin:/admin:ro
+    depends_on:
+      ingress:
+        condition: service_started
+  tre-soak:
+    <<: *toolchain
+    entrypoint: ["bun", "/work/bench/connector/catalog-staging/verify.mjs", "--soak"]
+    working_dir: /work
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      TRE_STAGING_SOAK_SECONDS: "${TRE_STAGING_SOAK_SECONDS:-0}"
+      TRE_STAGING_REQUIRE_GZIP: "${TRE_STAGING_REQUIRE_GZIP:-0}"
+    volumes:
+      - ../..:/work:ro
+      - ../../target-linux/catalog-staging:/stage:ro
+      - ../../target-linux/catalog-staging/dense-results:/results
+      - control:/control:ro
+    depends_on:
+      ingress:
+        condition: service_started
+
+volumes:
+  admin:
+  control:
+  catalog-data:

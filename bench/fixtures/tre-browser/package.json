@@ -1,0 +1,7 @@
+{
+  "name": "tre-browser-contracts",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node browser.mjs" },
+  "devDependencies": { "playwright-core": "1.65.2" }
+}
