@@ -4,13 +4,14 @@ Tre is a community-built TypeScript and TSX framework on the Gióng runtime.
 The CLI compiles route files into a deployable app. Tre Dots is the PostgreSQL
 starter for testing file-based layouts, dynamic routes and a persistent form.
 
-## 0.1.0 developer release
+## Tre 0.2.0
 
-The preview covers the Tre CLI, native development on Apple Silicon macOS,
-TSX builds and the Tre Dots starter. Linux AMD64 and ARM64 releases are gated
-on the same archive passing installation, migration, serving and a PostgreSQL
-form write followed by a read. See the [release notes](docs/launch/RELEASE_NOTES_0.1.0.md)
-for the tested scope and current verification status.
+Tre 0.2.0 includes ten Tre UI views, the Tre Dots PostgreSQL starter and local
+MCP diagnostics for requests and compiler feedback. The Linux AMD64 and ARM64
+release gates exercise each archive through installation, migration, serving
+and the five-hour Catalog soak. Apple Silicon macOS is supported for development
+from source. [Release notes](docs/launch/RELEASE_NOTES_0.2.0.md) ·
+[Tre Docs](https://concacotdua.github.io/tre-framework/)
 
 ## Run locally
 
@@ -36,7 +37,7 @@ tre serve dist 127.0.0.1:8080
 ```
 
 Open `http://127.0.0.1:8080/notes`, save a note and open its detail route.
-For live editing use `tre dev src/routes`. macOS uses Gióng's `kqueue`
+For live editing use `tre dev --inspect`. macOS uses Gióng's `kqueue`
 driver. Linux packages use `epoll`. [Installation](docs/INSTALL.md)
 
 ## Contributing

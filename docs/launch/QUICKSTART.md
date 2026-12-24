@@ -1,6 +1,6 @@
 # Build your first Tre-framework app
 
-The first Tre-framework release targets Linux on AMD64 or ARM64. The default pilot driver is `epoll`. Use a disposable PostgreSQL database for Tre Dots and install the CLI from the matching verified archive when it is available.
+Tre publishes Linux AMD64 and ARM64 archives with `epoll` as the default driver. On Apple Silicon macOS, build from source to use `kqueue`. Use a disposable PostgreSQL database for Tre Dots and install the CLI from the verified archive for your version when available.
 
 ## Build the candidate from source
 

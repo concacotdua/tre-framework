@@ -1,4 +1,4 @@
-# Install Tre 0.1.0
+# Install Tre 0.2.0
 
 ## macOS development from source
 
@@ -28,7 +28,7 @@ button. It displays the current path, the last rebuild result and duration,
 and the Gióng worker's driver, task count and outstanding I/O.
 
 - Choose **Capture next 5s**, then reload, navigate, or submit a form. Open a
-  request to see Gióng 1.5's timing breakdown, including connection-pool wait,
+  request to see Gióng's timing breakdown, including connection-pool wait,
   database queries, and response writes. The panel retains up to 12 of the
   slowest completed app requests from the last capture. TSX routes with a
   compiled loader or action link to that handler's declaration in VS Code.
@@ -80,10 +80,11 @@ sudo apt-get install ca-certificates libgcc-s1 libssl3
 For example, to install the `linux-arm64` archive into your own account:
 
 ```sh
-sha256sum -c tre-0.1.0-linux-arm64.tar.gz.sha256
-tar -xzf tre-0.1.0-linux-arm64.tar.gz
+archive=tre-0.2.0-linux-arm64.tar.gz
+sha256sum -c "$archive.sha256"
+tar -xzf "$archive"
 install -d "$HOME/.local/bin"
-install -m 0755 tre-0.1.0-linux-arm64/tre "$HOME/.local/bin/tre"
+install -m 0755 "${archive%.tar.gz}/tre" "$HOME/.local/bin/tre"
 export PATH="$HOME/.local/bin:$PATH"
 tre --version
 ```
