@@ -28,6 +28,25 @@ fn scaffolded_apps_check_and_build_identically_from_different_paths() {
 }
 
 #[test]
+fn bundled_ui_build_omits_absent_and_false_boolean_attributes() {
+    let source = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../packages/ui/test/routes");
+    let checked = tre_cli::check_project(&source).unwrap();
+    let component = &checked[0].output.aot_components[0];
+    let controls: Vec<_> = component.ops.iter().filter_map(|op| match op {
+        tre_core::TemplateOp::OpenTag { tag, attrs, .. } if tag == "button" => Some(attrs),
+        _ => None,
+    }).collect();
+    let disabled = |index: usize| controls[index].iter().any(|(name, _)| name == "disabled");
+    assert!(!disabled(0));
+    assert!(!disabled(1));
+    assert!(disabled(2));
+    let bundle = build_project(&source, &temp_dir("bundled-ui")).unwrap();
+    assert!(bundle.assets.values().any(|bytes| {
+        String::from_utf8_lossy(bytes).contains(".tre-ui-dialog::backdrop")
+    }));
+}
+
+#[test]
 fn view_prop_contract_rejects_missing_unknown_and_wrong_literal_types() {
     let routes = temp_dir("view-props");
     fs::write(routes.join("caption.view.tsx"),

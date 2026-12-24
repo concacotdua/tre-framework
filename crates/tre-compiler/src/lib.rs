@@ -35,6 +35,8 @@ use tre_core::{AotComponent, QrlId, TreCode, TreError};
 pub use aot::emit_rust_ssr_fn;
 pub use transpile::{transpile_minified_ts_to_esm, transpile_ts_to_esm};
 
+pub const TRE_UI_VIEW: &str = "@tre/ui/ui.view.tsx";
+
 /// Category of `$()` boundary discovered by the compiler.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum BoundaryKind {

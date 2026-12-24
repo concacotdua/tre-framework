@@ -63,6 +63,7 @@ impl AotBuildContext<'_> {
 
 #[derive(Debug, Clone)]
 enum ResolvedValue {
+    Absent,
     Key(String),
     Literal(String),
     Template(Vec<TemplatePart>),
@@ -106,7 +107,7 @@ fn resolve_expr_value(
                                 truthy.clone(),
                                 falsy.clone(),
                             )),
-                            _ => Some(ResolvedValue::Literal(String::new())),
+                            _ => Some(ResolvedValue::Absent),
                         };
                     }
                     return Some(ResolvedValue::Key(format!("props.{field}")));
@@ -199,6 +200,7 @@ fn lower_template_literal(
                     }
                 }
                 ResolvedValue::Template(inner) => parts.extend(inner),
+                ResolvedValue::Absent => {}
                 ResolvedValue::Conditional(..) | ResolvedValue::Children => return None,
             }
         }
@@ -253,6 +255,7 @@ fn lower_attr_expression(
             }))
         }
         _ => match resolve_expr_value(expr, ctx)? {
+            ResolvedValue::Absent => Some(None),
             ResolvedValue::Key(key) => Some(Some(TemplateAttr::DynamicExpr(key))),
             ResolvedValue::Literal(s) => Some(Some(TemplateAttr::Literal(s))),
             ResolvedValue::Template(parts) => Some(Some(TemplateAttr::Template(parts))),
@@ -405,6 +408,7 @@ pub fn lower_expression(
             None => ctx.unsupported(tpl.span, "JSX expression"),
         },
         _ => match resolve_expr_value(expr, ctx) {
+            Some(ResolvedValue::Absent) => {}
             Some(ResolvedValue::Key(key)) => out.push(TemplateOp::DynamicText(key)),
             Some(ResolvedValue::Literal(s)) => {
                 if !s.is_empty() {

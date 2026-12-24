@@ -189,6 +189,10 @@ struct RouteSource {
     output: tre_compiler::CompileOutput,
 }
 
+const TRE_UI_SOURCE_ID: &str = "/@tre/ui/ui.view.tsx";
+const TRE_UI_SOURCE: &str = include_str!("../../../packages/ui/ui.view.tsx");
+const TRE_UI_CSS: &str = include_str!("../../../packages/ui/ui.css");
+
 fn load_css_imports(root: &Path, file: &Path, output: &mut tre_compiler::CompileOutput) -> Result<(), TreError> {
     if output.css_imports.is_empty() && output.view_css_imports.is_empty() {
         return Ok(());
@@ -202,8 +206,19 @@ fn load_css_imports(root: &Path, file: &Path, output: &mut tre_compiler::Compile
         .chain(output.css_imports.iter().map(|path| (output.module_path.as_str(), parent.to_path_buf(), path)));
     let mut stylesheets = Vec::new();
     let mut seen = std::collections::BTreeSet::new();
+    let mut seen_ui = false;
     for (module, parent, path) in imports {
         let error = |message| TreError::from_code(TreCode::Q0104, message).with_location(module);
+        if module == TRE_UI_SOURCE_ID {
+            if path != "./ui.css" {
+                return Err(error(format!("unknown bundled @tre/ui stylesheet `{path}`")));
+            }
+            if !seen_ui {
+                stylesheets.push(TRE_UI_CSS.to_owned());
+                seen_ui = true;
+            }
+            continue;
+        }
         let absolute = parent.join(path).canonicalize()
             .map_err(|e| error(format!("cannot resolve stylesheet `{path}`: {e}")))?;
         if !absolute.starts_with(root) {
@@ -242,6 +257,9 @@ fn compile_route_plan(root: &Path, source_maps: bool) -> Result<RoutePlan, Vec<T
             .with_location(source_root.to_string_lossy())]
     })?;
     let load_view = |module: &str, specifier: &str| {
+        if specifier == tre_compiler::TRE_UI_VIEW {
+            return Ok((TRE_UI_SOURCE_ID.to_owned(), TRE_UI_SOURCE.to_owned()));
+        }
         let parent = Path::new(module).parent().unwrap_or(Path::new(""));
         let file = canonical_root.join(parent).join(specifier).canonicalize()
             .map_err(|error| format!("cannot resolve view `{specifier}`: {error}"))?;

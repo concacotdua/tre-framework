@@ -114,8 +114,8 @@ impl<'a> Linker<'a, '_> {
                 continue;
             }
             let error = |message| diagnostic(path, source, decl.span, message);
-            if !(specifier.starts_with("./") || specifier.starts_with("../")) {
-                return Err(error("view imports must be relative paths".to_owned()));
+            if !(specifier.starts_with("./") || specifier.starts_with("../") || specifier == crate::TRE_UI_VIEW) {
+                return Err(error("view imports must be relative paths or the bundled @tre/ui view".to_owned()));
             }
             let Some(bindings) = &decl.specifiers else {
                 return Err(error("view imports must use named bindings".to_owned()));

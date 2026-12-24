@@ -1,4 +1,5 @@
 import type { NotesContext } from "../../context.ts";
+import { Card, Navigation } from "@tre/ui/ui.view.tsx";
 
 export async function get(ctx: NotesContext) {
   const id = Number(ctx.params.id);
@@ -13,12 +14,12 @@ export async function get(ctx: NotesContext) {
 export default function Note(props: Awaited<ReturnType<typeof get>>) {
   return (
     <main id="main-content" class="dots-main dots-detail" tabindex="-1">
-      <nav class="dots-crumb" aria-label="Breadcrumb"><a href="/notes" tre:nav>Notebook</a><span aria-hidden="true">/</span><span aria-current="page">{props.id ? `Note #${props.id}` : "Note"}</span></nav>
-      <article class="dots-panel">
+      <div class="dots-crumb"><Navigation label="Breadcrumb"><a href="/notes" tre:nav>Notebook</a><span aria-hidden="true">/</span><span aria-current="page">{props.id ? `Note #${props.id}` : "Note"}</span></Navigation></div>
+      <Card labelledBy="note-detail-title">
         <span class="dots-node" aria-hidden="true"></span>
-        <h1>{props.title}</h1>
+        <h1 id="note-detail-title">{props.title}</h1>
         <a class="dots-back" href="/notes" tre:nav><span aria-hidden="true">←</span> All notes</a>
-      </article>
+      </Card>
     </main>
   );
 }

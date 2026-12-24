@@ -2,6 +2,8 @@
 
 Run `tre init tre-dots` to scaffold the Bụi Tre notebook. The starter uses an empty PostgreSQL database and the built-in TSX `get` and `post` handlers. `/notes` uses both layouts and submits a form with or without JavaScript. `/notes/:id` reads the saved row. Run it locally or in a private test network. The example has no user accounts.
 
+Build the CLI from the same Tre checkout as this starter. It provides the bundled `@tre/ui/ui.view.tsx` views used by the notebook.
+
 With `tre` on `PATH`, set `TRE_DATABASE_URL` to the app database and run from the app root:
 
 ```sh

@@ -1,8 +1,9 @@
 import "./dots.css";
+import { AppShell } from "@tre/ui/ui.view.tsx";
 
 export default function AppLayout() {
   return (
-    <div id="app-layout" class="dots-shell">
+    <AppShell id="app-layout">
       <a class="dots-skip" href="#main-content">Skip to content</a>
       <header class="dots-top">
         <div class="dots-top-inner">
@@ -18,6 +19,6 @@ export default function AppLayout() {
         <span>Tre Dots</span>
         <a href="https://github.com/giong-run/Giong">Runtime by Gióng <span aria-hidden="true">↗</span></a>
       </footer>
-    </div>
+    </AppShell>
   );
 }
