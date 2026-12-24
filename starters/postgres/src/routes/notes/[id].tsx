@@ -3,12 +3,13 @@ import { Card, Navigation } from "@tre/ui/ui.view.tsx";
 
 export async function get(ctx: NotesContext) {
   const id = Number(ctx.params.id);
-  if (!Number.isSafeInteger(id) || id <= 0) return { id: "", title: "Note not found", body: "" };
+  if (!Number.isSafeInteger(id) || id <= 0) throw Object.assign(new Error("Note not found"), { status: 404 });
   const note = await ctx.pg.queryOne<{ id: number; title: string; body: string }>(
     "SELECT id, title, body FROM notes WHERE id = $1",
     [id],
   );
-  return note ? { id: String(note.id), title: note.title, body: note.body } : { id: "", title: "Note not found", body: "" };
+  if (!note) throw Object.assign(new Error("Note not found"), { status: 404 });
+  return { id: String(note.id), title: note.title, body: note.body };
 }
 
 export default function Note(props: Awaited<ReturnType<typeof get>>) {

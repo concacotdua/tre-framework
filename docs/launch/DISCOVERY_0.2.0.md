@@ -14,10 +14,12 @@ already-ready capture over local MCP had a p95 of 2.78 ms.
 
 ## 2. Native UI and a compiler feedback loop the agent can read
 
-The release fixture instantiates all 10 `@tre/ui` views in 1,789 HTML bytes
+The UI fixture at `fd6176a` instantiated all 10 views in 1,789 HTML bytes
 and 3,418 CSS bytes before compression. Chromium requested zero scripts
 for that fixture. Tre Dots also passed its write-and-read flow with and
-without JavaScript on Chromium, Firefox and WebKit.
+without JavaScript on Chromium, Firefox and WebKit. The next revision
+adds the SmartForm view, which opts in to Tre's shared form enhancement,
+and a server-driven DataTable that uses ordinary URLs and HTML.
 
 `tre dev --inspect --mcp 127.0.0.1:8082` exposes
 `tre_dev_build_status` to an authenticated local client. Ten cycles of

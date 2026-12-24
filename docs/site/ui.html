@@ -41,11 +41,15 @@ export default function Page() {
       <h2>Component kit</h2>
       <ul>
         <li>Layout and navigation · <code>AppShell</code>, <code>Navigation</code></li>
-        <li>Forms · <code>Button</code>, <code>Field</code>, <code>Input</code>, <code>Textarea</code></li>
-        <li>Content · <code>Card</code>, <code>Table</code></li>
-        <li>Feedback · <code>Dialog</code>, <code>Toast</code></li>
+        <li>Forms · <code>SmartForm</code>, <code>Button</code>, <code>Field</code>, <code>Input</code>, <code>Textarea</code></li>
+        <li>Content · <code>Card</code>, <code>DataTable</code></li>
+        <li>Feedback · <code>Dialog</code></li>
       </ul>
       <p>Override the <code>--tre-ui-*</code> tokens in your app stylesheet to adapt the theme. Bụi Tre uses <code>#78D69A</code> for primary actions and focus.</p>
+      <h2>Build with real data</h2>
+      <p><strong>DataTable</strong> renders the result of a route loader. Tre Dots puts search, sort and page in the URL, then passes the search text and offset as PostgreSQL parameters.</p>
+      <p><strong>SmartForm</strong> submits to a route action. The action returns 422 with the field state and draft on invalid input, or 303 after a successful write. The same form works with JavaScript disabled.</p>
+      <p><a href="https://github.com/concacotdua/tre-framework/tree/feat/tre-dots-v0.2-preview/starters/postgres/src/routes/notes">Read the Tre Dots route, loader and action →</a></p>
       <p><a href="./">Try the kit in the Tre Dots starter →</a></p>
     </main>
   </div>

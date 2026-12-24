@@ -85,4 +85,4 @@ textarea.tre-ui-control { resize: vertical; }
 .tre-ui-dialog::backdrop { background: rgb(0 0 0 / 65%); }
 .tre-ui-dialog h2 { margin-top: 0; }
 .tre-ui-dialog form[method="dialog"] { margin-top: 1rem; }
-.tre-ui-toast:not(:empty) { padding: .625rem .875rem; border: 1px solid var(--tre-ui-border); border-radius: var(--tre-ui-radius); background: var(--tre-ui-surface); color: var(--tre-ui-text); }
+.tre-ui-form[aria-busy="true"] { cursor: progress; }

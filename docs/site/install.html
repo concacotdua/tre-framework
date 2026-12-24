@@ -33,8 +33,10 @@ export PATH="$HOME/.local/bin:$PATH"
 tre --version</code></pre>
       <p>On Linux, set <code>archive</code> to the downloaded Linux filename and verify it with <code>sha256sum -c "$archive.sha256"</code>.</p>
       <h2>Build from source</h2>
-      <p>Use a Tre 0.2 source checkout with Rust and a native C toolchain. On Apple Silicon, use Xcode Command Line Tools and Bun for the asset build.</p>
-      <pre><code>git submodule update --init --recursive
+      <p>Install Rust, a native C toolchain and Bun. On Apple Silicon, use Xcode Command Line Tools.</p>
+      <pre><code>git clone --recurse-submodules --branch feat/tre-dots-v0.2-preview \
+  https://github.com/concacotdua/tre-framework.git
+cd tre-framework
 cargo build --locked --release -p tre-cli
 mkdir -p "$HOME/.local/bin"
 install -m 0755 target/release/tre-cli "$HOME/.local/bin/tre"

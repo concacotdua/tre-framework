@@ -42,8 +42,27 @@ for attempt in {1..80}; do
 done
 curl -fsS --max-time 2 "$origin/_tre/ready" -o /dev/null
 title="Preview smoke $$"
-curl -fsS --max-time 2 --data-urlencode "title=$title" -H "Origin: $origin" \
+body="Persisted by the installed Tre Dots starter"
+invalid_status="$(curl -sS --max-time 2 --data-urlencode "title= " --data-urlencode "body=$body" \
+  -H "Origin: $origin" -o "$scratch/invalid" -w '%{http_code}' "$origin/notes")"
+test "$invalid_status" = 422
+grep -Fq 'Enter a title with 1–80 characters.' "$scratch/invalid"
+grep -Fq "$body" "$scratch/invalid"
+curl -fsS --max-time 2 --data-urlencode "title=$title" --data-urlencode "body=$body" -H "Origin: $origin" \
   -D "$scratch/headers" -o /dev/null "$origin/notes"
 grep -Eq '^HTTP/[0-9.]+ 303( |$)' "$scratch/headers"
-curl -fsS --max-time 2 "$origin/notes" | grep -F "$title"
-printf 'PASS install, migrate, serve, and persisted PostgreSQL form write\n'
+curl -fsS --max-time 2 -G --data-urlencode "q=$title" --data-urlencode "sort=oldest" "$origin/notes" > "$scratch/filtered"
+grep -Fq "$title" "$scratch/filtered"
+detail="$(python3 - "$scratch/filtered" <<'PY'
+import re
+import sys
+from pathlib import Path
+
+links = re.findall(r'href="(/notes/[0-9]+)"', Path(sys.argv[1]).read_text())
+assert len(links) == 1, "DataTable did not return exactly the filtered note"
+print(links[0])
+PY
+)"
+curl -fsS --max-time 2 "$origin$detail" | grep -Fq "$body"
+test "$(curl -sS --max-time 2 -o /dev/null -w '%{http_code}' "$origin/notes/0")" = 404
+printf 'PASS install, migrate, serve, PostgreSQL write, DataTable filter, SmartForm draft recovery and route 404\n'

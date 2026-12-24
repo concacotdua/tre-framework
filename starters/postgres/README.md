@@ -4,6 +4,10 @@ Run `tre init tre-dots` to scaffold the Bụi Tre notebook. The starter uses an 
 
 Build the CLI from the same Tre checkout as this starter. It provides the bundled `@tre/ui/ui.view.tsx` views used by the notebook.
 
+- **DataTable** renders PostgreSQL rows. Search, sort order and page live in the URL so the same view works on reload, with shared links and with JavaScript disabled.
+- **SmartForm** posts to the route action. A validation failure returns 422 with the submitted draft and field state. A successful write redirects back to the notebook.
+- The dynamic detail route reads the stored row by ID and returns HTTP 404 when it is absent.
+
 With `tre` on `PATH`, set `TRE_DATABASE_URL` to the app database and run from the app root:
 
 ```sh
@@ -41,4 +45,4 @@ docker run --rm --network tre-dots-net -e TRE_DATABASE_URL \
   -p 127.0.0.1:8080:8080 tre-dots:0.2.0-preview.1
 ```
 
-The Chromium smoke test requires Bun, Playwright and a running app. Use a fresh label in each run because it inserts two rows. `bun test/browser.mjs http://127.0.0.1:8080 pilot-1` checks both layouts, the native and enhanced POST, the validation response, and a reload of the dynamic detail route.
+The Chromium smoke test requires Bun, Playwright and a running app. Use a fresh label in each run because it inserts two rows. `bun test/browser.mjs http://127.0.0.1:8080 pilot-1` checks draft recovery, the native and enhanced POST, a filtered DataTable, the dynamic route's 404 and the persisted note after reload.

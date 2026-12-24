@@ -23,23 +23,23 @@ export function Field(props: { id: string; label: string; children?: unknown }) 
 
 export function Input(props: {
   id: string; name: string; placeholder?: string; required?: boolean; maxLength?: number;
-  describedBy?: string; invalid?: "true" | "false";
+  describedBy?: string; invalid?: "true" | "false"; value?: string;
 }) {
   return (
     <input class="tre-ui-control" id={props.id} name={props.name} placeholder={props.placeholder}
       required={props.required} maxlength={props.maxLength} aria-describedby={props.describedBy}
-      aria-invalid={props.invalid} />
+      aria-invalid={props.invalid} value={props.value} />
   );
 }
 
 export function Textarea(props: {
   id: string; name: string; placeholder?: string; required?: boolean; maxLength?: number;
-  describedBy?: string; invalid?: "true" | "false"; rows?: number;
+  describedBy?: string; invalid?: "true" | "false"; rows?: number; value?: string;
 }) {
   return (
     <textarea class="tre-ui-control" id={props.id} name={props.name} placeholder={props.placeholder}
       required={props.required} maxlength={props.maxLength} rows={props.rows}
-      aria-describedby={props.describedBy} aria-invalid={props.invalid}></textarea>
+      aria-describedby={props.describedBy} aria-invalid={props.invalid}>{props.value}</textarea>
   );
 }
 
@@ -47,7 +47,7 @@ export function Card(props: { labelledBy: string; children?: unknown }) {
   return <section class="tre-ui-card" aria-labelledby={props.labelledBy}><Slot /></section>;
 }
 
-export function Table(props: { caption: string; children?: unknown }) {
+export function DataTable(props: { caption: string; children?: unknown }) {
   return (
     <div class="tre-ui-table-wrap" role="region" aria-label={props.caption} tabindex="0">
       <table class="tre-ui-table"><caption>{props.caption}</caption><Slot /></table>
@@ -67,6 +67,6 @@ export function Dialog(props: { id: string; title: string; closeLabel: string; c
   );
 }
 
-export function Toast(props: { children?: unknown }) {
-  return <div class="tre-ui-toast" role="status"><Slot /></div>;
+export function SmartForm(props: { action: string; labelledBy: string; children?: unknown }) {
+  return <form class="tre-ui-form" method="post" action={props.action} aria-labelledby={props.labelledBy} tre:enhance><Slot /></form>;
 }

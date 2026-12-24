@@ -1,7 +1,8 @@
 // The subset of Tre's route context used by this starter.
 export interface NotesContext {
   params: Record<string, string>;
-  form: { text(name: string, bounds: { min: number; max: number }): string };
+  query: Record<string, string>;
+  form: { all(): Record<string, string> };
   pg: {
     query<Row>(sql: string, params?: unknown[]): Promise<Row[]>;
     queryOne<Row>(sql: string, params?: unknown[]): Promise<Row | null>;

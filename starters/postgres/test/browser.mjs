@@ -16,13 +16,14 @@ try {
       assert.equal(response.status(), 200);
       await page.locator("#app-layout #notes-layout h1").filter({ hasText: /^Tre Dots$/ }).waitFor();
 
-      if (!javaScriptEnabled) {
-        await page.getByLabel("Title").fill("   ");
-        const invalid = page.waitForResponse((res) => res.url() === notesUrl && res.request().method() === "POST");
-        await page.getByRole("button", { name: "Save note" }).click();
-        assert.equal((await invalid).status(), 422);
-        await page.getByRole("alert").waitFor();
-      }
+      await page.getByLabel("Title").fill("   ");
+      await page.getByLabel("Note (optional)", { exact: true }).fill(body);
+      const invalid = page.waitForResponse((res) => res.url() === notesUrl && res.request().method() === "POST");
+      await page.getByRole("button", { name: "Save note" }).click();
+      assert.equal((await invalid).status(), 422);
+      await page.getByRole("alert").getByText("Enter a title with 1–80 characters.").waitFor();
+      assert.equal(await page.getByLabel("Title").getAttribute("aria-invalid"), "true");
+      assert.equal(await page.getByLabel("Note (optional)", { exact: true }).inputValue(), body);
 
       await page.getByLabel("Title").fill(title);
       await page.getByLabel("Note (optional)", { exact: true }).fill(body);
@@ -31,7 +32,13 @@ try {
       const post = (await submitted).request();
       assert.equal(post.headers()["x-tre-partial"], javaScriptEnabled ? "1" : undefined);
 
-      const note = page.getByRole("link", { name: title, exact: true });
+      const table = page.getByRole("table", { name: "Notes", exact: true });
+      await table.getByRole("link", { name: title, exact: true }).waitFor();
+      await page.getByLabel("Search titles").fill(title);
+      await page.getByLabel("Sort notes").selectOption("oldest");
+      await page.getByRole("button", { name: "Apply", exact: true }).click();
+      await page.waitForURL((url) => url.searchParams.get("q") === title && url.searchParams.get("sort") === "oldest");
+      const note = table.getByRole("link", { name: title, exact: true });
       const href = await note.getAttribute("href");
       assert.match(href, /^\/notes\/\d+$/);
       assert.equal(await note.count(), 1);
@@ -42,7 +49,8 @@ try {
       await page.reload();
       await page.getByRole("heading", { name: title, exact: true }).waitFor();
       await page.getByText(body, { exact: true }).waitFor();
-      console.log(`${label}: ${javaScriptEnabled ? "enhanced" : "native"} form, nested layouts and persisted detail passed`);
+      assert.equal((await page.request.get(new URL("/notes/0", origin).href)).status(), 404);
+      console.log(`${label}: ${javaScriptEnabled ? "enhanced" : "native"} form, draft recovery, server filter and persisted detail passed`);
     } finally {
       await page.close();
     }
