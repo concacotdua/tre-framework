@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tre Docs · Quickstart</title>
+  <link rel="stylesheet" href="./ui.css">
+  <link rel="stylesheet" href="./docs.css">
+</head>
+<body class="tre-ui-shell">
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="site-header"><div class="wrap">
+    <a class="brand" href="./"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>tre docs</a>
+    <nav aria-label="Project"><a href="https://github.com/concacotdua/tre-framework">GitHub ↗</a></nav>
+  </div></header>
+  <div class="wrap docs">
+    <nav class="side-nav" aria-label="Documentation">
+      <a href="./install.html">Install Tre</a>
+      <a href="./" aria-current="page">Quickstart</a>
+      <a href="./ui.html">Tre UI</a>
+    </nav>
+    <main id="content" tabindex="-1">
+      <h1>Your first Tre Dot</h1>
+      <p class="lead">Start a local notebook, save a note to PostgreSQL, and open it again.</p>
+      <h2>1. Prepare your tools</h2>
+      <p><a href="./install.html">Install the CLI</a> and create an empty local PostgreSQL database. The five-minute quickstart starts with a matching CLI archive and a reachable database.</p>
+      <h2>2. Start Tre Dots</h2>
+      <p>Export your disposable database URL, then run these commands from the directory where you want the app.</p>
+      <pre><code>export TRE_DATABASE_URL='postgresql://USER:PASSWORD@127.0.0.1:5432/tre_dots'
+tre init tre-dots
+cd tre-dots
+tre migrate --file migrations/001_notes.sql
+tre dev --inspect</code></pre>
+      <h2>3. Save your first note</h2>
+      <p>Open <a href="http://127.0.0.1:8080/notes">the local notebook</a>, give the note a title, and choose <strong>Save note</strong>. Select the new row and reload the detail page to see the stored note.</p>
+      <p>To diagnose a request, open Tre Dev, click <strong>Capture next 5s</strong>, and save or open a note. Open the trace to see database timing and the handler's TSX location.</p>
+      <p><a href="./ui.html">Use the same controls in your own routes →</a></p>
+    </main>
+  </div>
+  <footer class="site-footer"><div class="wrap"><span>Tre Framework · MIT</span><a href="https://github.com/giong-run/Giong">Runtime by Gióng ↗</a></div></footer>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tre Docs · Tre UI</title>
+  <link rel="stylesheet" href="./ui.css">
+  <link rel="stylesheet" href="./docs.css">
+</head>
+<body class="tre-ui-shell">
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="site-header"><div class="wrap">
+    <a class="brand" href="./"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>tre docs</a>
+    <nav aria-label="Project"><a href="https://github.com/concacotdua/tre-framework">GitHub ↗</a></nav>
+  </div></header>
+  <div class="wrap docs">
+    <nav class="side-nav" aria-label="Documentation">
+      <a href="./install.html">Install Tre</a>
+      <a href="./">Quickstart</a>
+      <a href="./ui.html" aria-current="page">Tre UI</a>
+    </nav>
+    <main id="content" tabindex="-1">
+      <h1>Tre UI</h1>
+      <p class="lead">Bụi Tre views and tokens for Tre's ahead-of-time TSX compiler.</p>
+      <h2>Import a view</h2>
+      <p>The CLI includes the matching <code>@tre/ui</code> package. Use named imports in a route or layout. Tre emits native HTML and CSS.</p>
+      <pre><code>import { AppShell, Button, Card } from "@tre/ui/ui.view.tsx";
+
+export default function Page() {
+  return (
+    &lt;AppShell id="app"&gt;
+      &lt;Card labelledBy="intro"&gt;
+        &lt;h1 id="intro"&gt;My notebook&lt;/h1&gt;
+        &lt;form action="/notes"&gt;
+          &lt;Button type="submit"&gt;Open notes&lt;/Button&gt;
+        &lt;/form&gt;
+      &lt;/Card&gt;
+    &lt;/AppShell&gt;
+  );
+}</code></pre>
+      <h2>Component kit</h2>
+      <ul>
+        <li>Layout and navigation · <code>AppShell</code>, <code>Navigation</code></li>
+        <li>Forms · <code>Button</code>, <code>Field</code>, <code>Input</code>, <code>Textarea</code></li>
+        <li>Content · <code>Card</code>, <code>Table</code></li>
+        <li>Feedback · <code>Dialog</code>, <code>Toast</code></li>
+      </ul>
+      <p>Override the <code>--tre-ui-*</code> tokens in your app stylesheet to adapt the theme. Bụi Tre uses <code>#78D69A</code> for primary actions and focus.</p>
+      <p><a href="./">Try the kit in the Tre Dots starter →</a></p>
+    </main>
+  </div>
+  <footer class="site-footer"><div class="wrap"><span>Tre Framework · MIT</span><a href="https://github.com/giong-run/Giong">Runtime by Gióng ↗</a></div></footer>
+</body>
+</html>
