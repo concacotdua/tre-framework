@@ -1,0 +1,47 @@
+name: Linux io_uring idle comparison
+
+on:
+  push:
+    branches: [feat/tre-dots-v0.2-preview]
+    paths:
+      - Giong
+      - bench/giong-idle/**
+      - .github/workflows/io-uring-idle.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  idle:
+    if: github.event.repository.private == false
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            machine: x86_64
+            arch: amd64
+          - runner: ubuntu-24.04-arm
+            machine: aarch64
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - name: Compare the first real request after 36 idle seconds
+        env:
+          EXPECTED_MACHINE: ${{ matrix.machine }}
+        run: |
+          set -euo pipefail
+          test "$(uname -sm)" = "Linux $EXPECTED_MACHINE"
+          bash bench/giong-idle/run.sh "$RUNNER_TEMP/io-uring-idle"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: io-uring-idle-${{ matrix.arch }}
+          path: ${{ runner.temp }}/io-uring-idle/
+          if-no-files-found: warn
