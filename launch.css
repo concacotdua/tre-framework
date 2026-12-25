@@ -86,6 +86,41 @@
 .arch-code .tok-f { color: #e9eeed; font-weight: 600; }
 .footer-links { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.35rem; font-size: .84rem; }
 
+.legend { padding-block: clamp(3rem, 6vw, 5.25rem); }
+.legend-card {
+  display: grid;
+  grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  padding: clamp(1.5rem, 3.5vw, 2.75rem);
+  border: 1px solid #284035;
+  border-radius: var(--tre-ui-radius-panel);
+  background: linear-gradient(135deg, rgba(120, 214, 154, .06) 0%, #0e1415 55%, #0c0f10 100%);
+  overflow: clip;
+}
+.legend-copy h2 { margin: .55rem 0 1rem; font-size: clamp(1.9rem, 3.5vw, 3rem); line-height: 1.05; letter-spacing: -.045em; }
+.legend-copy .lead { font-size: .98rem; }
+.legend-pillars { list-style: none; padding: 0; margin: 1.35rem 0 0; display: grid; gap: .85rem; }
+.legend-pillars li {
+  position: relative;
+  padding-left: 1rem;
+  font-size: .9rem;
+  color: var(--launch-muted);
+}
+.legend-pillars li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: .25rem;
+  bottom: .25rem;
+  width: .18rem;
+  border-radius: 2px;
+  background: linear-gradient(var(--tre-ui-accent) 44%, transparent 44% 56%, var(--tre-ui-accent) 56%);
+}
+.legend-pillars strong { color: var(--tre-ui-text); }
+.legend-art { margin: 0; border: 1px solid var(--launch-line); border-radius: var(--tre-ui-radius); overflow: clip; background: var(--tre-ui-bg); }
+.legend-art img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+
 .feature { display: grid; grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr); align-items: start; gap: clamp(2rem, 5vw, 5rem); padding-block: clamp(3.5rem, 7vw, 6.5rem); scroll-margin-top: 1rem; }
 .feature h2, .evidence h2, .benchmark-body h2 { margin: 0; font-size: clamp(2rem, 4.4vw, 4rem); line-height: 1.04; }
 .feature h2 { font-size: clamp(2rem, 3.7vw, 3.5rem); }
@@ -141,7 +176,7 @@
 @media (max-width: 58rem) {
   .hero { gap: 2rem; }
   .hero h1 { font-size: clamp(2.75rem, 6.6vw, 4.5rem); }
-  .feature, .arch-header, .arch-grid { grid-template-columns: 1fr; }
+  .feature, .arch-header, .arch-grid, .legend-card { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 43rem) {
