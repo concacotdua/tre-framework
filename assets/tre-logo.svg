@@ -1,11 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 56" fill="none" role="img" aria-label="Tre Framework">
-  <g fill="#78d69a">
-    <rect x="8" y="20" width="8" height="12" rx="1.5"/>
-    <rect x="8" y="34" width="8" height="14" rx="1.5"/>
-    <rect x="20" y="8" width="8" height="16" rx="1.5"/>
-    <rect x="20" y="26" width="8" height="22" rx="1.5"/>
-    <rect x="32" y="26" width="8" height="9" rx="1.5"/>
-    <rect x="32" y="37" width="8" height="11" rx="1.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 64" fill="none" role="img" aria-label="Tre Framework">
+  <g transform="translate(4,4) scale(0.109375)">
+    <rect width="512" height="512" rx="96" fill="#0A0C10"/>
+    <polygon points="154,376 256,436 358,376 332,354 256,396 180,354" fill="#2D6B48"/>
+    <polygon points="148,202 186,192 214,344 176,354" fill="#49A870"/>
+    <polygon points="132,126 172,118 184,178 146,188" fill="#78D69A"/>
+    <polygon points="326,192 364,202 336,354 298,344" fill="#49A870"/>
+    <polygon points="340,118 380,126 366,188 328,178" fill="#78D69A"/>
+    <path fill-rule="evenodd" fill="#E9EDF2" d="M226,90 L286,90 L282,216 L230,216 Z M248,116 L264,116 L262,194 L250,194 Z"/>
+    <path fill-rule="evenodd" fill="#E9EDF2" d="M230,234 L282,234 L278,366 L234,366 Z M250,256 L262,256 L260,344 L252,344 Z"/>
+    <polygon points="142,164 78,136 110,192 146,192" fill="#78D69A"/>
+    <polygon points="370,164 434,136 402,192 366,192" fill="#78D69A"/>
+    <polygon points="256,54 290,94 256,82 222,94" fill="#A6F4C5"/>
   </g>
-  <text x="54" y="42" fill="#e9eeed" font-family="system-ui, -apple-system, sans-serif" font-size="38" font-weight="750" letter-spacing="-1.8">tre</text>
+  <text x="74" y="45" fill="#E9EDF2" font-family="Space Grotesk, system-ui, -apple-system, sans-serif" font-size="38" font-weight="700" letter-spacing="-1.6">tre</text>
 </svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Tre Framework Bụi Tre Emblem">
+  <rect width="512" height="512" rx="96" fill="#0A0C10"/>
+  <!-- Unified forged chevron base -->
+  <polygon points="154,376 256,436 358,376 332,354 256,396 180,354" fill="#2D6B48"/>
+  <!-- Left outward-angled emerald bamboo stalk -->
+  <polygon points="148,202 186,192 214,344 176,354" fill="#49A870"/>
+  <polygon points="132,126 172,118 184,178 146,188" fill="#78D69A"/>
+  <!-- Right outward-angled emerald bamboo stalk -->
+  <polygon points="326,192 364,202 336,354 298,344" fill="#49A870"/>
+  <polygon points="340,118 380,126 366,188 328,178" fill="#78D69A"/>
+  <!-- Center tallest forged off-white hollow-core bamboo stalk -->
+  <path fill-rule="evenodd" fill="#E9EDF2" d="M226,90 L286,90 L282,216 L230,216 Z M248,116 L264,116 L262,194 L250,194 Z"/>
+  <path fill-rule="evenodd" fill="#E9EDF2" d="M230,234 L282,234 L278,366 L234,366 Z M250,256 L262,256 L260,344 L252,344 Z"/>
+  <!-- Three razor-sharp faceted bamboo leaves -->
+  <polygon points="142,164 78,136 110,192 146,192" fill="#78D69A"/>
+  <polygon points="370,164 434,136 402,192 366,192" fill="#78D69A"/>
+  <polygon points="256,54 290,94 256,82 222,94" fill="#A6F4C5"/>
+</svg>

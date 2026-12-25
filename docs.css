@@ -18,6 +18,8 @@ a { color: var(--tre-ui-accent); text-underline-offset: .22em; }
 }
 .site-header .wrap { display: flex; min-height: 4rem; align-items: center; justify-content: space-between; gap: .75rem; }
 .brand { display: inline-flex; gap: .625rem; align-items: center; color: inherit; font-size: 1.125rem; font-weight: 750; text-decoration: none; }
+.brand-mark { display: block; width: 1.85rem; height: 1.85rem; border-radius: .42rem; border: 1px solid rgba(120, 214, 154, .28); box-shadow: 0 2px 10px rgba(0, 0, 0, .4); transition: transform .15s ease, border-color .15s ease; }
+.brand:hover .brand-mark { transform: translateY(-1px); border-color: var(--tre-ui-accent); }
 .mark { display: flex; gap: .12rem; align-items: end; color: var(--tre-ui-accent); }
 .mark i { width: .25rem; height: .7rem; border-radius: .125rem .125rem 0 0 / .06rem .06rem 0 0; background: linear-gradient(currentColor 47%, transparent 47% 58%, currentColor 58%); }
 .mark i:nth-child(2) { height: .95rem; }
