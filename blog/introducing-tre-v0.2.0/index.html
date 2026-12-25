@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Introducing Tre v0.2.0 · Tre Framework</title>
+  <meta name="description" content="Meet Tre v0.2.0, a compiler-driven TSX framework powered by Gióng. Run Tre Dots, try Tre UI, and inspect the release measurements.">
+  <meta name="theme-color" content="#0c0f10">
+  <link rel="canonical" href="https://concacotdua.github.io/tre-framework/blog/introducing-tre-v0.2.0/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Introducing Tre v0.2.0">
+  <meta property="og:description" content="Build in TSX. Run on Gióng. Meet Tre UI and the PostgreSQL-backed Tre Dots starter.">
+  <meta property="og:url" content="https://concacotdua.github.io/tre-framework/blog/introducing-tre-v0.2.0/">
+  <meta property="og:image" content="https://concacotdua.github.io/tre-framework/assets/tre-dots-poster.png">
+  <meta property="og:image:width" content="1440">
+  <meta property="og:image:height" content="900">
+  <meta property="og:image:alt" content="Tre Dots showing a filterable notebook and a form to save a note.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" href="../../assets/favicon.png">
+  <link rel="stylesheet" href="../../ui.css">
+  <link rel="stylesheet" href="../../docs.css">
+  <link rel="stylesheet" href="../../launch.css">
+</head>
+<body class="tre-ui-shell launch">
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="site-header"><div class="wrap">
+    <a class="brand" href="../../" aria-label="Tre home"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>tre</a>
+    <nav class="launch-nav" aria-label="Primary">
+      <a href="../../quickstart.html">Docs</a>
+      <a href="../../benchmarks.html">Benchmarks</a>
+      <a href="https://github.com/concacotdua/tre-framework">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div></header>
+  <main id="content" class="article" tabindex="-1">
+    <article>
+      <header>
+        <p class="article-version">Release · <time datetime="2026-12-25">December 25, 2026</time></p>
+        <h1>Introducing Tre v0.2.0</h1>
+        <p class="lead">Build in TSX. Run on Gióng. Tre v0.2.0 brings ten UI components, a PostgreSQL starter, and a development inspector that takes you from a request trace to its TSX handler.</p>
+      </header>
+      <figure>
+        <img src="../../assets/tre-dots-poster.png" width="1440" height="900" alt="Tre Dots with a filtered list of notes and a draft in the new note form.">
+        <figcaption>Tre Dots pairs DataTable and SmartForm in the same notebook. <a href="../../#demo">Watch the demo</a>.</figcaption>
+      </figure>
+
+      <h2>Start with an app that writes to PostgreSQL</h2>
+      <p>Tre Dots is a small notebook with nested layouts, dynamic detail routes, and a PostgreSQL migration. The DataTable keeps search, sort and pagination in the URL. SmartForm submits a native POST. Invalid input returns <code>422</code> and preserves the draft, a successful write returns <code>303</code>, and a missing note returns <code>404</code>.</p>
+      <p>We tested this flow in Chromium, Firefox and WebKit with JavaScript on and off. The same routes and starter work with the bundled <a href="../../ui.html">Tre UI components</a>.</p>
+
+      <h2>Go from a slow request to the handler</h2>
+      <p>In local development, Tre Dev can capture Gióng’s request timings and open the mapped TSX handler. A loopback MCP session with a token can read the same capture and the last compiler diagnostic. Try it with <code>tre dev src/routes --inspect</code> from Tre Dots.</p>
+
+      <h2>Read the measurements behind the release</h2>
+      <p>In the repeat native Linux <code>io_uring</code> fixture, Gióng 1.6.36 reduced the tracked kernel wait-cache delta by roughly 70%, about 579–580 bytes per idle connection, while first-request p99 stayed close to baseline. The initial run’s tracked counters were nearly flat. The benchmark page has both runs and their raw CSVs.</p>
+      <p>For the separate Catalog soak, each locked Linux package passed all 600 windows over five hours at 300 GET/s. Both AMD64 and ARM64 handled 5.4 million requests without errors or drops. Worst-window p99 was 2.792 ms and 2.071 ms respectively. The <a href="../../benchmarks.html">benchmark page</a> includes the methodology, archive checks and per-window JSONL.</p>
+
+      <h2>Try Tre v0.2.0</h2>
+      <p>Install a verified archive for Linux AMD64, Linux ARM64 or Apple Silicon macOS. Then use the quickstart to save your first note in a disposable PostgreSQL database. Tre is MIT-licensed and the site, starter and benchmark harness run with free tooling.</p>
+      <div class="actions">
+        <a class="tre-ui-button" href="../../quickstart.html">Run the Quickstart <span aria-hidden="true">↗</span></a>
+        <a class="button-quiet" href="https://github.com/concacotdua/tre-framework/releases/tag/v0.2.0">GitHub release <span aria-hidden="true">↗</span></a>
+      </div>
+    </article>
+  </main>
+  <footer class="site-footer"><div class="wrap">
+    <span><strong>Tre Framework</strong> · MIT</span>
+    <a href="https://github.com/giong-run/Giong">Runtime by Gióng <span aria-hidden="true">↗</span></a>
+  </div></footer>
+</body>
+</html>

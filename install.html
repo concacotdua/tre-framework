@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tre Docs · Install Tre</title>
+  <link rel="icon" type="image/png" href="./assets/favicon.png">
   <link rel="stylesheet" href="./ui.css">
   <link rel="stylesheet" href="./docs.css">
 </head>
@@ -16,25 +17,28 @@
   <div class="wrap docs">
     <nav class="side-nav" aria-label="Documentation">
       <a href="./install.html" aria-current="page">Install Tre</a>
-      <a href="./">Quickstart</a>
+      <a href="./quickstart.html">Quickstart</a>
+      <a href="./postgres.html">Loaders &amp; actions</a>
       <a href="./ui.html">Tre UI</a>
+      <a href="./benchmarks.html">Benchmarks</a>
     </nav>
     <main id="content" tabindex="-1">
       <h1>Install Tre</h1>
       <p class="lead">Use an archive with the same Tre version as the app you want to run.</p>
       <h2>Install from an archive</h2>
-      <p>On <a href="https://github.com/concacotdua/tre-framework/releases">GitHub Releases</a>, select an available archive for your platform and its matching <code>.sha256</code> file. This guide uses the Tre 0.2 development features. Use a 0.2 archive when available, or build it from source below.</p>
-      <pre><code>archive=tre-0.2.0-preview.1-darwin-arm64.tar.gz
-shasum -a 256 -c "$archive.sha256"
+      <p>On <a href="https://github.com/concacotdua/tre-framework/releases">GitHub Releases</a>, select the Tre 0.2.0 archive for Linux AMD64, Linux ARM64, or Apple Silicon macOS and its matching <code>.sha256</code> file. A <a href="./install-tre.sh" download>version-pinned installer</a> is also available.</p>
+      <pre><code>archive=tre-0.2.0-linux-arm64.tar.gz
+sha256sum -c "$archive.sha256"
 tar -xzf "$archive"
 mkdir -p "$HOME/.local/bin"
 install -m 0755 "${archive%.tar.gz}/tre" "$HOME/.local/bin/tre"
 export PATH="$HOME/.local/bin:$PATH"
 tre --version</code></pre>
-      <p>On Linux, set <code>archive</code> to the downloaded Linux filename and verify it with <code>sha256sum -c "$archive.sha256"</code>.</p>
+      <p>On Linux AMD64, use <code>tre-0.2.0-linux-amd64.tar.gz</code>. On Apple Silicon, use <code>tre-0.2.0-darwin-arm64.tar.gz</code> and run <code>shasum -a 256 -c "$archive.sha256"</code> for the checksum step.</p>
+      <p>Use a glibc Linux distribution compatible with Debian 12 and install the system OpenSSL 3 libraries. <a href="https://github.com/concacotdua/tre-framework/blob/v0.2.0/docs/INSTALL.md">Linux installation details</a></p>
       <h2>Build from source</h2>
       <p>Install Rust, a native C toolchain and Bun. On Apple Silicon, use Xcode Command Line Tools.</p>
-      <pre><code>git clone --recurse-submodules --branch feat/tre-dots-v0.2-preview \
+      <pre><code>git clone --recurse-submodules --branch v0.2.0 \
   https://github.com/concacotdua/tre-framework.git
 cd tre-framework
 cargo build --locked --release -p tre-cli
@@ -42,7 +46,7 @@ mkdir -p "$HOME/.local/bin"
 install -m 0755 target/release/tre-cli "$HOME/.local/bin/tre"
 export PATH="$HOME/.local/bin:$PATH"
 tre --version</code></pre>
-      <p><a href="./">Run Tre Dots with PostgreSQL →</a></p>
+      <p><a href="./quickstart.html">Run Tre Dots with PostgreSQL →</a></p>
     </main>
   </div>
   <footer class="site-footer"><div class="wrap"><span>Tre Framework · MIT</span><a href="https://github.com/giong-run/Giong">Runtime by Gióng ↗</a></div></footer>

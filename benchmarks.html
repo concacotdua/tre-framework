@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Tre v0.2.0 benchmarks with raw Gióng io_uring data, native Linux soak windows and measurement methodology.">
+  <meta name="theme-color" content="#0c0f10">
+  <title>Benchmarks · Tre Framework</title>
+  <link rel="icon" type="image/png" href="./assets/favicon.png">
+  <link rel="stylesheet" href="./ui.css">
+  <link rel="stylesheet" href="./docs.css">
+  <link rel="stylesheet" href="./launch.css">
+</head>
+<body class="tre-ui-shell launch">
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="site-header"><div class="wrap">
+    <a class="brand" href="./" aria-label="Tre home"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>tre</a>
+    <nav class="launch-nav" aria-label="Primary">
+      <a href="./quickstart.html">Docs</a>
+      <a href="./benchmarks.html" aria-current="page">Benchmarks</a>
+      <a href="https://github.com/concacotdua/tre-framework">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div></header>
+
+  <main id="content" class="wrap benchmark-body" tabindex="-1">
+    <header class="benchmark-intro">
+      <p class="technical">Tre v0.2.0</p>
+      <h1>Benchmarks</h1>
+      <p class="lead">Native Linux measurements for Gióng’s idle TCP connections and the five-hour Tre Catalog soak. The downloads include both runtime comparison runs and every soak window.</p>
+      <nav class="benchmark-jumps" aria-label="On this page">
+        <a href="#idle">Idle connection cost ↓</a>
+        <a href="#soak">Five-hour soak ↓</a>
+      </nav>
+    </header>
+
+    <section class="benchmark-section" id="idle" aria-labelledby="idle-heading">
+      <p class="technical">Gióng 1.6.35 → 1.6.36 · io_uring</p>
+      <h2 id="idle-heading">Idle connection cost</h2>
+      <p class="lead">About 70% less tracked kernel wait cache in the repeat run, equivalent to 579–580 bytes per idle TCP connection.</p>
+      <figure class="chart">
+        <figcaption><strong>Tracked kernel wait-cache delta</strong><span>Native Linux repeat run · MiB · identical scale across architectures</span></figcaption>
+        <div class="chart-groups">
+          <div class="chart-group">
+            <h3>Linux AMD64</h3>
+            <div class="chart-line"><span>1.6.35</span><span class="chart-track" aria-hidden="true"><i></i></span><strong>6.317 MiB</strong></div>
+            <div class="chart-line chart-after chart-after-amd64"><span>1.6.36</span><span class="chart-track" aria-hidden="true"><i></i></span><strong>1.895 MiB</strong></div>
+          </div>
+          <div class="chart-group">
+            <h3>Linux ARM64</h3>
+            <div class="chart-line"><span>1.6.35</span><span class="chart-track" aria-hidden="true"><i></i></span><strong>6.317 MiB</strong></div>
+            <div class="chart-line chart-after chart-after-arm64"><span>1.6.36</span><span class="chart-track" aria-hidden="true"><i></i></span><strong>1.900 MiB</strong></div>
+          </div>
+        </div>
+      </figure>
+      <div class="data-table" tabindex="0" role="region" aria-label="Repeat run latency and process memory table">
+        <table>
+          <caption>Repeat run latency and process RSS</caption>
+          <thead><tr><th scope="col">Linux</th><th scope="col">Idle process RSS</th><th scope="col">First-request p99</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">AMD64</th><td>8.070 → 8.203 MiB</td><td>51.547 → 51.155 µs</td></tr>
+            <tr><th scope="row">ARM64</th><td>7.316 → 7.434 MiB</td><td>43.477 → 42.150 µs</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The fixture holds 8,000 raw TCP connections idle for 36 seconds and times the first request on each connection. Figures are medians of three runs per version and architecture on Linux 7.0. The memory comparison tracks selected kernel slab counters. The table reports process RSS separately.</p>
+      <p class="scope-note">In the first CI run the same kernel counters were nearly flat, about 1.89 MiB on both versions. The repeat run supplied the 70% figure. The raw bundle includes both runs and their per-request CSVs so the difference is visible.</p>
+      <ul class="download-list">
+        <li><a href="./assets/giong-idle-raw.zip" download>Download raw CSVs + JSON</a></li>
+        <li><a href="https://github.com/concacotdua/tre-framework/actions/runs/51615839426">Repeat run on GitHub ↗</a></li>
+        <li><a href="https://github.com/concacotdua/tre-framework/tree/v0.2.0/bench/giong-idle">Benchmark source ↗</a></li>
+      </ul>
+    </section>
+
+    <section class="benchmark-section" id="soak" aria-labelledby="soak-heading">
+      <p class="technical">Tre Catalog · epoll · PostgreSQL</p>
+      <h2 id="soak-heading">Five-hour accelerated soak</h2>
+      <p class="lead">Both native Linux targets completed 600 of 600 windows at 300 GET/s with gzip enabled.</p>
+      <div class="data-table" tabindex="0" role="region" aria-label="Soak results table">
+        <table>
+          <caption>Results per packaged Linux target</caption>
+          <thead><tr><th scope="col">Linux</th><th scope="col">GETs</th><th scope="col">Errors</th><th scope="col">Dropped</th><th scope="col">Worst-window p99</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">AMD64</th><td>5,400,000</td><td>0</td><td>0</td><td>2.792 ms</td></tr>
+            <tr><th scope="row">ARM64</th><td>5,400,000</td><td>0</td><td>0</td><td>2.071 ms</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The fixture sends PostgreSQL-backed Catalog reads through HAProxy TLS to two Tre replicas. p99 is the highest value across the 30-second windows on each architecture. These figures describe the read fixture over five continuous hours. The release’s separate Tre Dots smoke covers writes.</p>
+      <ul class="download-list">
+        <li><a href="./assets/tre-soak-raw.zip" download>Download per-window JSONL</a></li>
+        <li><a href="https://github.com/concacotdua/tre-framework/releases/download/v0.2.0/soak-amd64.json">AMD64 release proof ↗</a></li>
+        <li><a href="https://github.com/concacotdua/tre-framework/releases/download/v0.2.0/soak-arm64.json">ARM64 release proof ↗</a></li>
+        <li><a href="https://github.com/concacotdua/tre-framework/actions/runs/51620619228">Native CI run ↗</a></li>
+      </ul>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="wrap">
+    <span><strong>Tre Framework</strong> · MIT</span>
+    <a href="https://github.com/giong-run/Giong">Runtime by Gióng <span aria-hidden="true">↗</span></a>
+  </div></footer>
+</body>
+</html>

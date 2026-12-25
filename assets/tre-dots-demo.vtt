@@ -1,0 +1,16 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:05.000
+JavaScript on · Search and filter the DataTable.
+
+00:00:05.000 --> 00:00:12.300
+Enter a note, save it and open the stored row.
+
+00:00:12.350 --> 00:00:17.200
+JavaScript off · Submit the form with a blank title.
+
+00:00:17.200 --> 00:00:21.100
+Validation returns 422 and preserves the note body.
+
+00:00:21.100 --> 00:00:24.550
+Enter a title. The POST returns 303 and opens the saved note.
