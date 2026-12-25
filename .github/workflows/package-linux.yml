@@ -12,11 +12,17 @@ permissions:
 
 jobs:
   macos:
-    if: github.event.repository.private == false
+    if: >-
+      github.event.repository.private == false &&
+      (github.event_name != 'push' || vars.TRE_RELEASE_COMMIT != github.sha)
     uses: ./.github/workflows/verification.yml
 
   package:
-    if: github.event.repository.private == false
+    if: >-
+      github.event.repository.private == false &&
+      (github.event_name != 'push' || vars.TRE_RELEASE_COMMIT != github.sha)
+    outputs:
+      version: ${{ steps.build.outputs.version }}
     strategy:
       fail-fast: false
       matrix:
@@ -47,6 +53,7 @@ jobs:
           submodules: recursive
           persist-credentials: false
       - name: Build the Linux archive
+        id: build
         env:
           EXPECTED_MACHINE: ${{ matrix.machine }}
         run: |
@@ -55,6 +62,7 @@ jobs:
           test "$(docker info --format '{{.OSType}}/{{.Architecture}}')" = "linux/$EXPECTED_MACHINE"
           test "$(git -C Giong rev-parse HEAD)" = "$(git rev-parse HEAD:Giong)"
           version="$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml","rb"))["workspace"]["package"]["version"])')"
+          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then test "$GITHUB_REF_NAME" = "v$version"; fi
           mkdir -p "$RUNNER_TEMP/tre-artifacts"
           uname -smr > "$RUNNER_TEMP/tre-artifacts/runner.txt"
@@ -65,6 +73,21 @@ jobs:
           trap 'docker rm "$id" >/dev/null' EXIT
           docker cp "$id:/usr/local/bin/tre" "$RUNNER_TEMP/tre"
           bash scripts/package-release.sh "$RUNNER_TEMP/tre" "$RUNNER_TEMP/tre-artifacts"
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        if: github.event_name == 'workflow_dispatch' && steps.build.outputs.version == '0.3.0' && vars.TRE_RELEASE_COMMIT == github.sha
+        with:
+          bun-version: 1.4.3
+      - name: Run the release workspace tests
+        if: github.event_name == 'workflow_dispatch' && steps.build.outputs.version == '0.3.0' && vars.TRE_RELEASE_COMMIT == github.sha
+        env:
+          GIONG_DRIVER: epoll
+          TRE_TEST_DATABASE_URL: postgresql://tre_dots:tre-dots-test@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/tre_workspace?sslmode=disable
+          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          docker exec "$POSTGRES_CONTAINER" createdb -U tre_dots tre_workspace
+          ./scripts/test-local.sh full 2>&1 | tee "$RUNNER_TEMP/tre-artifacts/workspace-tests.log"
+          printf 'PASS cargo test --locked --workspace and bun test ./packages\n' >> "$RUNNER_TEMP/tre-artifacts/workspace-tests.log"
       - name: Install, migrate, serve and write a Tre Dots note
         env:
           TRE_TEST_DATABASE_URL: postgresql://tre_dots:tre-dots-test@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/tre_dots?sslmode=disable
@@ -97,13 +120,77 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  live-regions:
+    if: >-
+      github.event.repository.private == false &&
+      github.event_name == 'workflow_dispatch' &&
+      vars.TRE_RELEASE_COMMIT == github.sha &&
+      needs.package.outputs.version == '0.3.0'
+    needs: package
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: tre_live
+          POSTGRES_PASSWORD: tre-live-test
+          POSTGRES_DB: tre_live
+        ports:
+          - 5432/tcp
+        options: --health-cmd "pg_isready -U tre_live -d tre_live" --health-interval 2s --health-timeout 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: tre-linux-arm64
+          path: ${{ runner.temp }}/tre-package
+      - name: Verify 50,000 SSE clients with the exact ARM64 release archive
+        env:
+          TRE_DATABASE_URL: postgresql://tre_live:tre-live-test@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/tre_live?sslmode=disable
+          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          test "$(uname -sm)" = 'Linux aarch64'
+          work="$RUNNER_TEMP/tre-package"
+          proof="$RUNNER_TEMP/tre-live-regions"
+          mkdir -p "$proof"
+          archive=tre-0.3.0-linux-arm64.tar.gz
+          (cd "$work" && sha256sum -c "$archive.sha256")
+          cp "$work/$archive.sha256" "$proof/archive.sha256"
+          tar -xzf "$work/$archive" -C "$work"
+          export TRE_BINARY="$work/tre-0.3.0-linux-arm64/tre"
+          "$TRE_BINARY" migrate --file examples/tre-live-board/migrations/001_tasks.sql
+          docker exec "$POSTGRES_CONTAINER" psql -v ON_ERROR_STOP=1 -U tre_live -d tre_live \
+            -c "INSERT INTO live_board_tasks(title) SELECT repeat('x', 80) FROM generate_series(1, 40)"
+          ulimit -n 131072
+          bash bench/live-regions/run-linux.sh "$proof" | tee "$proof/harness.log"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: tre-live-regions-arm64
+          path: |
+            ${{ runner.temp }}/tre-live-regions/*.json
+            ${{ runner.temp }}/tre-live-regions/*.log
+            ${{ runner.temp }}/tre-live-regions/*.txt
+            ${{ runner.temp }}/tre-live-regions/*.sha256
+          if-no-files-found: warn
+          retention-days: 7
+
   release-draft:
     if: >-
+      always() &&
       github.repository == 'concacotdua/tre-framework' &&
       github.event.repository.private == false &&
       github.event_name == 'workflow_dispatch' &&
-      vars.TRE_RELEASE_COMMIT == github.sha
-    needs: [package, accelerated, macos]
+      vars.TRE_RELEASE_COMMIT == github.sha &&
+      needs.package.result == 'success' &&
+      needs.accelerated.result == 'success' &&
+      needs.macos.result == 'success' &&
+      (needs.package.outputs.version != '0.3.0' || needs.live-regions.result == 'success')
+    needs: [package, accelerated, macos, live-regions]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -119,20 +206,33 @@ jobs:
         with:
           pattern: tre-*
           path: ${{ runner.temp }}/tre-release-input
-      - name: Prepare the release draft after both soak jobs and macOS pass
+      - name: Assemble the verified release files
+        run: python3 scripts/prepare-release.py "$RUNNER_TEMP/tre-release-input" "$RUNNER_TEMP/tre-release"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: needs.package.outputs.version == '0.3.0'
+        with:
+          name: tre-verified-release
+          path: ${{ runner.temp }}/tre-release/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Prepare the GitHub draft for earlier releases
+        if: needs.package.outputs.version != '0.3.0'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           output="$RUNNER_TEMP/tre-release"
-          python3 scripts/prepare-release.py "$RUNNER_TEMP/tre-release-input" "$output"
           tag="$(cat "$output/tag")"
           draft="$(gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft \
             --title "Tre $tag" --notes-file "$output/notes.md" "$output/assets/"*)"
           printf 'Release draft ready for review: %s\n' "$draft" | tee -a "$GITHUB_STEP_SUMMARY"
 
   accelerated:
-    if: github.event.repository.private == false && github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref_type == 'tag' || github.event_name == 'workflow_dispatch')
+    if: >-
+      github.event.repository.private == false &&
+      github.event_name != 'pull_request' &&
+      (github.event_name != 'push' || vars.TRE_RELEASE_COMMIT != github.sha) &&
+      (github.ref == 'refs/heads/main' || github.ref_type == 'tag' || github.event_name == 'workflow_dispatch')
     needs: package
     strategy:
       fail-fast: false

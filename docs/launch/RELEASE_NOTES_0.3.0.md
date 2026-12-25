@@ -24,7 +24,8 @@ notifications, applies jittered backoff on reconnect, and reports subscriber,
 pruning, oversize, reconnect, and resync counters in Tre Dev.
 
 Tre holds one shared payload per update. Gióng can write that allocation
-directly to each HTTP/1 TCP stream. The release candidate depends on
+directly to each HTTP/1 TCP stream. Retry and keepalive frames also reuse
+shared immutable bytes. The release candidate depends on
 [Gióng shared streaming](https://github.com/giong-run/Giong/pull/1184) and
 [listener retry control](https://github.com/giong-run/Giong/pull/1183).
 
