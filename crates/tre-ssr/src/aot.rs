@@ -37,6 +37,17 @@ pub fn render_deferred_panel(comp: &AotComponent, slot: u32, ctx: &AotRenderCont
     Ok(writer.into_string())
 }
 
+/// Renders the body of a public region using the same HTML escaping as the page.
+pub fn render_live_region(comp: &AotComponent, id: &str, ctx: &AotRenderContext) -> Result<String, TreError> {
+    let children = comp.ops.iter().find_map(|op| match op {
+        TemplateOp::LiveRegion { id: region, children, .. } if region == id => Some(children),
+        _ => None,
+    }).ok_or_else(|| TreError::from_code(TreCode::Q0401, "live region not found"))?;
+    let mut writer = HtmlWriter::new();
+    render_ops(children, comp, ctx, &[], &mut writer)?;
+    Ok(writer.into_string())
+}
+
 /// Renders an [`AotComponent`] compiled from `.tsx` directly into resumable HTML + binary `TRES`
 /// snapshot without starting any JS VM (Track A fast-path).
 pub fn render_aot_component(
@@ -93,7 +104,7 @@ fn render_ops(
     ops: &[TemplateOp],
     comp: &AotComponent,
     ctx: &AotRenderContext,
-    scopes: &[(&str, &BTreeMap<String, String>)],
+    scopes: &[(&str, &BTreeMap<String, String>, usize)],
     w: &mut HtmlWriter,
 ) -> Result<(), TreError> {
     for op in ops {
@@ -178,11 +189,19 @@ fn render_ops(
                     .ok_or_else(|| missing_prop(list_key))?;
                 let mut next_scopes = Vec::with_capacity(scopes.len() + 1);
                 next_scopes.extend_from_slice(scopes);
-                for item in items {
-                    next_scopes.push((item_var.as_str(), item));
+                for (index, item) in items.iter().enumerate() {
+                    next_scopes.push((item_var.as_str(), item, index));
                     render_ops(body, comp, ctx, &next_scopes, w)?;
                     next_scopes.pop();
                 }
+            }
+            TemplateOp::LiveRegion { id, topic, children, .. } => {
+                w.push_raw("<section");
+                push_escaped_attr(w, "id", id);
+                push_escaped_attr(w, "data-tre-live-region", topic);
+                w.push_raw(">");
+                render_ops(children, comp, ctx, scopes, w)?;
+                w.push_raw("</section>");
             }
             TemplateOp::Slot => {}
             TemplateOp::Suspense {
@@ -213,7 +232,7 @@ fn emit_attr<'a>(
     val: &'a TemplateAttr,
     comp: &AotComponent,
     ctx: &'a AotRenderContext,
-    scopes: &[(&str, &'a BTreeMap<String, String>)],
+    scopes: &[(&str, &'a BTreeMap<String, String>, usize)],
     bindings: &mut Vec<(&'a str, QrlRef)>,
 ) -> Result<(), TreError> {
     match val {
@@ -297,9 +316,36 @@ fn push_escaped_attr(w: &mut HtmlWriter, name: &str, value: &str) {
 fn resolve_dynamic<'a>(
     expr: &str,
     ctx: &'a AotRenderContext,
-    scopes: &[(&str, &'a BTreeMap<String, String>)],
+    scopes: &[(&str, &'a BTreeMap<String, String>, usize)],
 ) -> Option<Cow<'a, str>> {
-    for (item_var, fields) in scopes.iter().rev() {
+    let row_suffix = |depth| {
+        use std::fmt::Write;
+        let mut suffix = String::new();
+        for (_, _, index) in scopes.iter().take(depth) {
+            let _ = write!(suffix, "-{index}");
+        }
+        suffix
+    };
+    if let Some(depth) = expr.strip_prefix("@tre-rows:") {
+        return Some(Cow::Owned(row_suffix(depth.parse().ok()?)));
+    }
+    if let Some(key) = expr.strip_prefix("@tre-form-key:") {
+        return form_key_suffix(resolve_dynamic(key, ctx, scopes)?.as_ref()).map(Cow::Owned);
+    }
+    if let Some(binding) = expr.strip_prefix("@tre-keyed-form:") {
+        let (id, rest) = binding.split_once(':')?;
+        let (key, field) = rest.split_once(':')?;
+        let suffix = form_key_suffix(resolve_dynamic(key, ctx, scopes)?.as_ref())?;
+        return ctx.dynamics.get(&format!("form.{id}{suffix}.{field}"))
+            .map(|value| Cow::Borrowed(value.as_str()));
+    }
+    if let Some(binding) = expr.strip_prefix("@tre-form:") {
+        let (id, rest) = binding.split_once(':')?;
+        let (depth, field) = rest.split_once(':')?;
+        let key = format!("form.{id}{}.{field}", row_suffix(depth.parse().ok()?));
+        return ctx.dynamics.get(&key).map(|value| Cow::Borrowed(value.as_str()));
+    }
+    for (item_var, fields, _) in scopes.iter().rev() {
         if expr == *item_var {
             if let Some(val) = fields.get("") {
                 return Some(Cow::Borrowed(val.as_str()));
@@ -322,10 +368,18 @@ fn resolve_dynamic<'a>(
     None
 }
 
+fn form_key_suffix(key: &str) -> Option<String> {
+    if key.is_empty() {
+        return None;
+    }
+    let hash = QrlId::from_symbol("form-key", key);
+    Some(format!("-r{}", &hash.as_str()[2..]))
+}
+
 fn eval_cond(
     expr: &str,
     ctx: &AotRenderContext,
-    scopes: &[(&str, &BTreeMap<String, String>)],
+    scopes: &[(&str, &BTreeMap<String, String>, usize)],
 ) -> bool {
     if let Some(inner) = expr.strip_prefix('!') {
         return !eval_cond(inner, ctx, scopes);

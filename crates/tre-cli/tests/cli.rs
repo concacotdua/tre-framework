@@ -917,3 +917,103 @@ fn inline_style_delivery_is_compiled_versioned_bounded_and_validated() {
     assert!(String::from_utf8_lossy(&output.stderr).contains("invalid inline stylesheet plan"));
     fs::remove_dir_all(base).unwrap();
 }
+
+#[test]
+fn bundled_form_sugar_wires_accessibility_and_keeps_repeated_drafts_with_their_row() {
+    use std::collections::BTreeMap;
+    use tre_core::{ContainerId, QrlId};
+    use tre_ssr::{render_aot_component, AotRenderContext, HtmlWriter};
+
+    let routes = temp_dir("form-sugar");
+    let path = routes.join("index.tsx");
+    let source = r#"
+import { Card as Panel, Form, Field, Button } from "@tre/ui";
+export async function get() { return { rows: [{ id: "b" }, { id: "a" }] }; }
+export async function post() { return { status: 422 }; }
+export default function Page(props) {
+  return <Panel title="Write a note">
+    <Button>Outside</Button>
+    {props.rows.map(row => <Form formKey={row.id}>
+      <Field name="title" label="Title" required />
+      <Field name="body" label="Body" as="textarea" />
+      <Button>Save</Button>
+    </Form>)}
+  </Panel>;
+}
+"#;
+    fs::write(&path, source).unwrap();
+    let compiled = tre_cli::check_project(&routes).unwrap();
+    let page = &compiled[0].output.aot_components[0];
+    let mut ctx = AotRenderContext::default();
+    ctx.lists.insert("props.rows".into(), ["b", "a"].into_iter().map(|id| {
+        BTreeMap::from([("id".into(), id.into())])
+    }).collect());
+    let row = QrlId::from_symbol("form-key", "a");
+    let form = format!("tre-{}-2-r{}", page.qrl_id, &row.as_str()[2..]);
+    ctx.dynamics.insert(format!("form.{form}.draft.title"), "<draft & safe>".into());
+    ctx.dynamics.insert(format!("form.{form}.draft.body"), "0".into());
+    ctx.dynamics.insert(format!("form.{form}.errors.title"), "Enter a title".into());
+    let mut writer = HtmlWriter::new();
+    render_aot_component(page, &ContainerId::new("notes"), &ctx, &mut writer).unwrap();
+    let html = String::from_utf8(writer.into_bytes()).unwrap();
+    let (before, own) = html.split_once(&format!("<form class=\"tre-ui-form\" id=\"{form}\"")).unwrap();
+    assert!(!before.contains("draft &amp; safe"));
+    assert!(before.contains("type=\"button\">Outside"));
+    assert!(before.contains("type=\"submit\">Save"));
+    assert!(own.contains("value=\"&lt;draft &amp; safe&gt;\""));
+    assert!(own.contains("aria-invalid=\"true\""));
+    assert!(own.contains(">0</textarea>"));
+    assert!(own.contains(">Enter a title</p>"));
+    let heading = format!("tre-{}-1", page.qrl_id);
+    assert!(before.contains(&format!("<h2 id=\"{heading}\">Write a note")));
+    assert!(own.contains(&format!("aria-labelledby=\"{heading}\"")));
+
+    fs::write(&path, source.replace(" formKey={row.id}", "")).unwrap();
+    let errors = tre_cli::check_project(&routes).unwrap_err();
+    assert!(errors.iter().any(|error| error.what.contains("provide a stable formKey")));
+}
+
+#[test]
+fn doctor_no_js_requires_a_native_post_destination() {
+    let routes = temp_dir("doctor");
+    fs::write(routes.join("index.tsx"), r#"
+import { Form, Button } from "@tre/ui";
+export default function Page() { return <Form><Button>Save</Button></Form>; }
+"#).unwrap();
+    let output = std::process::Command::new(env!("CARGO_BIN_EXE_tre-cli"))
+        .args(["doctor", "--no-js"]).arg(routes).output().unwrap();
+    assert!(!output.status.success());
+    assert!(String::from_utf8_lossy(&output.stderr).contains("same-route POST requires an exported post handler"));
+}
+
+#[test]
+fn headless_routes_ship_a_small_optional_enhancer_and_no_theme() {
+    let source = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../packages/headless/test/routes");
+    let bundle = build_project(&source, &temp_dir("headless-assets")).unwrap();
+    let (_, enhancement) = bundle.assets.iter().find(|(path, _)| path.ends_with("/headless.js")).unwrap();
+    assert!(!enhancement.is_empty());
+    assert!(tre_bundler::gzip_bytes(enhancement).len() < 1500);
+    assert!(!bundle.assets.keys().any(|path| path.ends_with(".css")));
+}
+
+#[test]
+fn live_region_manifest_and_browser_asset_are_validated() {
+    let routes = temp_dir("live-regions");
+    let path = routes.join("index.tsx");
+    fs::write(&path, r#"
+import { LiveRegion } from "@tre/live";
+export default function Page() {
+    return <main><LiveRegion id="tasks" topic="board:main" fallbackRefresh={30}><p>Ready</p></LiveRegion></main>;
+}
+"#).unwrap();
+    let release = build_project(&routes, &temp_dir("live-region-output")).unwrap();
+    let region = &release.manifest.live_regions[0];
+    assert_eq!((&*region.id, &*region.topic, &*region.route, region.fallback_refresh),
+        ("tasks", "board:main", "/", Some(30)));
+    let (_, asset) = release.assets.iter().find(|(path, _)| path.ends_with("/regions.js")).unwrap();
+    assert!(!asset.is_empty() && tre_bundler::gzip_bytes(asset).len() < 1000);
+
+    let content = fs::read_to_string(&path).unwrap().replace("<p>Ready</p>", "<form method='post' />");
+    fs::write(&path, content).unwrap();
+    assert!(tre_cli::check_project(&routes).unwrap_err().iter().any(|e| e.what.contains("read-only")));
+}

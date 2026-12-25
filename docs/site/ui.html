@@ -4,53 +4,132 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tre Docs · Tre UI</title>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Tre Framework">
+  <meta property="og:title" content="Tre Docs · Tre UI">
+  <meta property="og:description" content="Tre is a compiler-driven TSX framework with native HTML forms and Gióng’s Rust runtime.">
+  <meta property="og:url" content="https://concacotdua.github.io/tre-framework/ui.html">
+  <meta property="og:image" content="https://concacotdua.github.io/tre-framework/assets/tre-social.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Tre Framework’s green bamboo emblem beside Build in TSX. Run on Gióng.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://concacotdua.github.io/tre-framework/assets/tre-social.png">
+  <meta name="twitter:image:alt" content="Tre Framework’s green bamboo emblem beside Build in TSX. Run on Gióng.">
+  <link rel="icon" type="image/png" sizes="48x48" href="./assets/favicon.png">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="./assets/favicon.svg">
   <link rel="stylesheet" href="./ui.css">
   <link rel="stylesheet" href="./docs.css">
 </head>
 <body class="tre-ui-shell">
   <a class="skip" href="#content">Skip to content</a>
   <header class="site-header"><div class="wrap">
-    <a class="brand" href="./"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>tre docs</a>
+    <a class="brand" href="./"><img class="brand-mark" src="./assets/tre-logo.svg" alt="" width="36" height="36">tre docs</a>
     <nav aria-label="Project"><a href="https://github.com/concacotdua/tre-framework">GitHub ↗</a></nav>
   </div></header>
   <div class="wrap docs">
     <nav class="side-nav" aria-label="Documentation">
       <a href="./install.html">Install Tre</a>
-      <a href="./">Quickstart</a>
+      <a href="./quickstart.html">Quickstart</a>
+      <a href="./postgres.html">Loaders &amp; actions</a>
       <a href="./ui.html" aria-current="page">Tre UI</a>
+      <a href="./benchmarks.html">Benchmarks</a>
     </nav>
     <main id="content" tabindex="-1">
       <h1>Tre UI</h1>
-      <p class="lead">Bụi Tre views and tokens for Tre's ahead-of-time TSX compiler.</p>
-      <h2>Import a view</h2>
-      <p>The CLI includes the matching <code>@tre/ui</code> package. Use named imports in a route or layout. Tre emits native HTML and CSS.</p>
-      <pre><code>import { AppShell, Button, Card } from "@tre/ui/ui.view.tsx";
-
-export default function Page() {
-  return (
-    &lt;AppShell id="app"&gt;
-      &lt;Card labelledBy="intro"&gt;
-        &lt;h1 id="intro"&gt;My notebook&lt;/h1&gt;
-        &lt;form action="/notes"&gt;
-          &lt;Button type="submit"&gt;Open notes&lt;/Button&gt;
-        &lt;/form&gt;
-      &lt;/Card&gt;
-    &lt;/AppShell&gt;
-  );
+      <p class="lead">Ten Bụi Tre components for Tre’s ahead-of-time TSX compiler.</p>
+      <p>The Tre v0.2.0 CLI includes the matching <code>@tre/ui</code> views and CSS. Use named imports from <code>@tre/ui/ui.view.tsx</code> in a route or layout.</p>
+      <pre><code>import { Card, DataTable, SmartForm } from "@tre/ui/ui.view.tsx";</code></pre>
+      <p>The snippets below fit inside a Tre route or layout. Read the <a href="./postgres.html">PostgreSQL guide</a> for the loader and action props, or <a href="./assets/tre-ui-example.tsx" download>download a complete gallery route</a> and open it in a Tre app.</p>
+      <nav class="docs-on-page" aria-label="Component index">
+        <a href="#appshell">AppShell</a>
+        <a href="#navigation">Navigation</a>
+        <a href="#card">Card</a>
+        <a href="#button">Button</a>
+        <a href="#field">Field</a>
+        <a href="#input">Input</a>
+        <a href="#textarea">Textarea</a>
+        <a href="#datatable">DataTable</a>
+        <a href="#smartform">SmartForm</a>
+        <a href="#dialog">Dialog</a>
+      </nav>
+      <h2 id="appshell">AppShell</h2>
+      <p>Wrap the root layout in the Tre color, type and focus styles. Keep the shell ID unique.</p>
+      <p class="doc-props"><strong>Props</strong> <code>id</code></p>
+      <pre><code>&lt;AppShell id="notes-app"&gt;&lt;Slot /&gt;&lt;/AppShell&gt;</code></pre>
+      <h2 id="navigation">Navigation</h2>
+      <p>Group normal links in a labelled navigation landmark. Mark the current page on its anchor.</p>
+      <p class="doc-props"><strong>Props</strong> <code>label</code></p>
+      <pre><code>&lt;Navigation label="Notebook"&gt;
+  &lt;a href="/notes" aria-current="page"&gt;All notes&lt;/a&gt;
+  &lt;a href="/notes/new"&gt;New note&lt;/a&gt;
+&lt;/Navigation&gt;</code></pre>
+      <h2 id="card">Card</h2>
+      <p>Supply the ID of a heading inside the card to give the section an accessible name.</p>
+      <p class="doc-props"><strong>Props</strong> <code>labelledBy</code></p>
+      <pre><code>&lt;Card labelledBy="note-heading"&gt;
+  &lt;h2 id="note-heading"&gt;Note details&lt;/h2&gt;
+  &lt;p&gt;Stored in PostgreSQL.&lt;/p&gt;
+&lt;/Card&gt;</code></pre>
+      <h2 id="button">Button</h2>
+      <p>Use an explicit type. Form submit buttons use <code>type="submit"</code>. Other buttons can use <code>button</code> or <code>reset</code>.</p>
+      <p class="doc-props"><strong>Props</strong> <code>type</code>, optional <code>disabled</code></p>
+      <pre><code>&lt;Button type="submit"&gt;Save note&lt;/Button&gt;</code></pre>
+      <h2 id="field">Field</h2>
+      <p>Pair the visible label with the matching control ID. A control can reference adjacent help text through <code>describedBy</code>.</p>
+      <p class="doc-props"><strong>Props</strong> <code>id</code>, <code>label</code></p>
+      <pre><code>&lt;Field id="title" label="Title"&gt;
+  &lt;Input id="title" name="title" describedBy="title-hint" /&gt;
+  &lt;p id="title-hint"&gt;Use up to 80 characters.&lt;/p&gt;
+&lt;/Field&gt;</code></pre>
+      <h2 id="input">Input</h2>
+      <p>Use the <code>name</code> as the POST field key. After validation, set <code>value</code> to the submitted draft and <code>invalid="true"</code> for the affected field.</p>
+      <p class="doc-props"><strong>Props</strong> <code>id</code>, <code>name</code>. Optional <code>value</code>, <code>required</code>, <code>maxLength</code>, <code>placeholder</code>, <code>describedBy</code>, <code>invalid</code></p>
+      <pre><code>&lt;Input id="note-title" name="title" required={true} maxLength={80}
+  value={props.draftTitle} invalid={props.titleInvalid} /&gt;</code></pre>
+      <h2 id="textarea">Textarea</h2>
+      <p>Use for multi-line content. Restore the body with <code>value</code> when the action returns the draft.</p>
+      <p class="doc-props"><strong>Props</strong> The same field props as <code>Input</code>, plus optional <code>rows</code></p>
+      <pre><code>&lt;Textarea id="note-body" name="body" rows={3} maxLength={240}
+  value={props.draftBody} /&gt;</code></pre>
+      <h2 id="datatable">DataTable</h2>
+      <p>Pass native <code>thead</code> and <code>tbody</code> elements. In Tre Dots the loader supplies <code>props.notes</code>, and a separate GET form puts the filter, sort order and page state in the URL.</p>
+      <p class="doc-props"><strong>Props</strong> <code>caption</code></p>
+      <pre><code>&lt;DataTable caption="Notes"&gt;
+  &lt;thead&gt;&lt;tr&gt;&lt;th scope="col"&gt;Title&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+  &lt;tbody&gt;
+    {props.notes.map((note) =&gt; (
+      &lt;tr key={note.id}&gt;
+        &lt;td&gt;&lt;a href={`/notes/${note.id}`} tre:nav&gt;{note.title}&lt;/a&gt;&lt;/td&gt;
+      &lt;/tr&gt;
+    ))}
+  &lt;/tbody&gt;
+&lt;/DataTable&gt;</code></pre>
+      <h2 id="smartform">SmartForm</h2>
+      <p>The form renders as a native POST and Tre can enhance it in the browser. The <a href="./postgres.html#action">route action</a> supplies error and draft state on <code>422</code> or redirects with <code>303</code> after saving.</p>
+      <p class="doc-props"><strong>Props</strong> <code>action</code>, <code>labelledBy</code></p>
+      <pre><code>&lt;SmartForm action="/notes" labelledBy="write-note"&gt;
+  &lt;h2 id="write-note"&gt;Write a note&lt;/h2&gt;
+  &lt;Field id="note-title" label="Title"&gt;
+    &lt;Input id="note-title" name="title" required={true} maxLength={80}
+      value={props.draftTitle} invalid={props.titleInvalid} /&gt;
+  &lt;/Field&gt;
+  &lt;Button type="submit"&gt;Save note&lt;/Button&gt;
+&lt;/SmartForm&gt;</code></pre>
+      <h2 id="dialog">Dialog</h2>
+      <p>Use the browser’s declarative dialog controls on a native button. Its <code>commandfor</code> must match the dialog ID. Include a regular link for essential content so visitors can reach it in older browsers.</p>
+      <p class="doc-props"><strong>Props</strong> <code>id</code>, <code>title</code>, <code>closeLabel</code></p>
+      <pre><code>&lt;button type="button" commandfor="help" command="show-modal"&gt;Help&lt;/button&gt;
+&lt;Dialog id="help" title="Help" closeLabel="Close"&gt;
+  &lt;p&gt;Choose a note to open its detail.&lt;/p&gt;
+&lt;/Dialog&gt;</code></pre>
+      <h2 id="theme">Theme the kit</h2>
+      <p>Override <code>--tre-ui-*</code> custom properties in app CSS. Bụi Tre uses <code>#78D69A</code> for primary actions and visible focus.</p>
+      <pre><code>:root {
+  --tre-ui-accent: #78D69A;
 }</code></pre>
-      <h2>Component kit</h2>
-      <ul>
-        <li>Layout and navigation · <code>AppShell</code>, <code>Navigation</code></li>
-        <li>Forms · <code>SmartForm</code>, <code>Button</code>, <code>Field</code>, <code>Input</code>, <code>Textarea</code></li>
-        <li>Content · <code>Card</code>, <code>DataTable</code></li>
-        <li>Feedback · <code>Dialog</code></li>
-      </ul>
-      <p>Override the <code>--tre-ui-*</code> tokens in your app stylesheet to adapt the theme. Bụi Tre uses <code>#78D69A</code> for primary actions and focus.</p>
-      <h2>Build with real data</h2>
-      <p><strong>DataTable</strong> renders the result of a route loader. Tre Dots puts search, sort and page in the URL, then passes the search text and offset as PostgreSQL parameters.</p>
-      <p><strong>SmartForm</strong> submits to a route action. The action returns 422 with the field state and draft on invalid input, or 303 after a successful write. The same form works with JavaScript disabled.</p>
-      <p><a href="https://github.com/concacotdua/tre-framework/tree/feat/tre-dots-v0.2-preview/starters/postgres/src/routes/notes">Read the Tre Dots route, loader and action →</a></p>
-      <p><a href="./">Try the kit in the Tre Dots starter →</a></p>
+      <p><a href="https://github.com/concacotdua/tre-framework/blob/v0.2.0/packages/ui/ui.view.tsx">Read the v0.2.0 component source ↗</a>.</p>
     </main>
   </div>
   <footer class="site-footer"><div class="wrap"><span>Tre Framework · MIT</span><a href="https://github.com/giong-run/Giong">Runtime by Gióng ↗</a></div></footer>

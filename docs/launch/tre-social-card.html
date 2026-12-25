@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Tre Framework social card</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --canvas: #0a0e12;
+      --text: #e8ebf2;
+      --muted: #a6b5b0;
+      --accent: #78d69a;
+      --line: #283530;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      width: 1200px;
+      height: 630px;
+      margin: 0;
+      background: var(--canvas);
+      color: var(--text);
+      font: 500 24px/1.4 system-ui, -apple-system, sans-serif;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: 640px 1fr;
+      align-items: center;
+      height: 100%;
+      padding: 76px 80px;
+      border-top: 6px solid var(--accent);
+    }
+
+    .name {
+      margin: 0 0 36px;
+      color: var(--muted);
+      font: 600 21px/1.35 ui-monospace, SFMono-Regular, monospace;
+      letter-spacing: .07em;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 82px;
+      font-weight: 750;
+      line-height: 1.02;
+      letter-spacing: -.06em;
+    }
+
+    h1 span { display: block; color: var(--accent); }
+
+    .summary {
+      margin: 38px 0 0;
+      padding-top: 22px;
+      border-top: 1px solid var(--line);
+      width: 480px;
+      color: var(--muted);
+    }
+
+    img {
+      display: block;
+      width: 100%;
+      height: auto;
+      justify-self: end;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div>
+      <p class="name">Tre Framework</p>
+      <h1>Build in TSX.<span>Run on Gióng.</span></h1>
+      <p class="summary">Native HTML on a Rust runtime.</p>
+    </div>
+    <img src="../../assets/tre-logo.svg" width="512" height="512" alt="">
+  </main>
+</body>
+</html>

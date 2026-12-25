@@ -1,14 +1,17 @@
 {
   "name": "@tre/ui",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Bụi Tre UI primitives for Tre's ahead-of-time TSX compiler",
   "license": "MIT",
   "type": "module",
   "files": [
+    "index.ts",
     "ui.view.tsx",
     "ui.css"
   ],
+  "dependencies": { "@tre/headless": "0.3.0" },
   "exports": {
+    ".": "./index.ts",
     "./ui.view.tsx": "./ui.view.tsx",
     "./ui.css": "./ui.css"
   }

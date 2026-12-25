@@ -1,5 +1,5 @@
 import type { NotesContext } from "../../context.ts";
-import { Card, Navigation } from "@tre/ui/ui.view.tsx";
+import { Card, Navigation } from "@tre/ui";
 
 export async function get(ctx: NotesContext) {
   const id = Number(ctx.params.id);

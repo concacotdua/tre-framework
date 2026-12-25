@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Use Tre route loaders and actions with PostgreSQL, URL filters, native form validation, and real HTTP statuses.">
+  <title>PostgreSQL loaders and actions · Tre Docs</title>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Tre Framework">
+  <meta property="og:title" content="PostgreSQL loaders and actions · Tre Docs">
+  <meta property="og:description" content="Use Tre route loaders and actions with PostgreSQL, URL filters, native form validation, and real HTTP statuses.">
+  <meta property="og:url" content="https://concacotdua.github.io/tre-framework/postgres.html">
+  <meta property="og:image" content="https://concacotdua.github.io/tre-framework/assets/tre-social.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Tre Framework’s green bamboo emblem beside Build in TSX. Run on Gióng.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://concacotdua.github.io/tre-framework/assets/tre-social.png">
+  <meta name="twitter:image:alt" content="Tre Framework’s green bamboo emblem beside Build in TSX. Run on Gióng.">
+  <link rel="icon" type="image/png" sizes="48x48" href="./assets/favicon.png">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="./assets/favicon.svg">
+  <link rel="stylesheet" href="./ui.css">
+  <link rel="stylesheet" href="./docs.css">
+</head>
+<body class="tre-ui-shell">
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="site-header"><div class="wrap">
+    <a class="brand" href="./"><img class="brand-mark" src="./assets/tre-logo.svg" alt="" width="36" height="36">tre docs</a>
+    <nav aria-label="Project"><a href="https://github.com/concacotdua/tre-framework">GitHub ↗</a></nav>
+  </div></header>
+  <div class="wrap docs">
+    <nav class="side-nav" aria-label="Documentation">
+      <a href="./install.html">Install Tre</a>
+      <a href="./quickstart.html">Quickstart</a>
+      <a href="./postgres.html" aria-current="page">Loaders &amp; actions</a>
+      <a href="./ui.html">Tre UI</a>
+      <a href="./benchmarks.html">Benchmarks</a>
+    </nav>
+    <main id="content" tabindex="-1">
+      <h1>PostgreSQL loaders and actions</h1>
+      <p class="lead">Read data with <code>get</code>, submit writes with <code>post</code>, and render the resulting state in the route’s default TSX view.</p>
+      <p>Use the <a href="./quickstart.html">Tre Dots quickstart</a> to create the database table and export <code>TRE_DATABASE_URL</code>. The examples below are excerpts from its pinned v0.2.0 routes.</p>
+      <nav class="docs-on-page" aria-label="On this page">
+        <a href="#loader">Read with a loader</a> <a href="#action">Write with an action</a> <a href="#statuses">Check the responses</a>
+      </nav>
+
+      <h2 id="loader">Read with a loader</h2>
+      <p><code>src/routes/notes/index.tsx</code> owns <code>/notes</code>. Read query parameters from <code>ctx.query</code> and pass search and offset through PostgreSQL placeholders. The <code>sort</code> parameter selects a fixed SQL direction. The first 10 rows are shown in <a href="./ui.html#datatable">DataTable</a>, and the extra row determines whether there is another page.</p>
+      <pre><code>const search = (ctx.query.q ?? "").trim().slice(0, 80);
+const oldest = ctx.query.sort === "oldest";
+const pageNumber = Number(ctx.query.page ?? 1);
+const page = Number.isSafeInteger(pageNumber) &amp;&amp; pageNumber &gt;= 1 &amp;&amp; pageNumber &lt;= 100
+  ? pageNumber : 1;
+const direction = oldest ? "ASC" : "DESC";
+const rows = await ctx.pg.query&lt;{ id: number; title: string }&gt;(
+  `SELECT id, title FROM notes
+   WHERE strpos(lower(title), lower($1::text)) &gt; 0 OR $1::text = ''
+   ORDER BY id ${direction} LIMIT 11 OFFSET $2::bigint`,
+  [search, (page - 1) * 10],
+);</code></pre>
+      <p>A GET form writes <code>q</code> and <code>sort</code> into the URL. Pagination links keep those parameters. The dynamic route <code>src/routes/notes/[id].tsx</code> reads <code>ctx.params.id</code>, validates it, and uses <code>ctx.pg.queryOne</code>. An invalid ID or a missing row produces HTTP <code>404</code>.</p>
+      <p><a href="https://github.com/concacotdua/tre-framework/blob/v0.2.0/starters/postgres/src/routes/notes/index.tsx#L4-L25">See the complete list loader ↗</a> · <a href="https://github.com/concacotdua/tre-framework/blob/v0.2.0/starters/postgres/src/routes/notes/%5Bid%5D.tsx">See the dynamic detail route ↗</a></p>
+
+      <h2 id="action">Write with an action</h2>
+      <p><a href="./ui.html#smartform">SmartForm</a> submits a native POST to the route. Read the raw fields with <code>ctx.form.all()</code>. Keep the raw draft for re-rendering and trim the values sent to PostgreSQL.</p>
+      <pre><code>const fields = ctx.form.all();
+const draftTitle = fields.title ?? "";
+const draftBody = fields.body ?? "";
+const title = draftTitle.trim();
+const body = draftBody.trim();
+const titleInvalid = !title || title.length &gt; 80;
+const bodyInvalid = body.length &gt; 240;
+
+if (titleInvalid || bodyInvalid) {
+  return {
+    status: 422, draftTitle, draftBody,
+    error: titleInvalid
+      ? "Enter a title with 1–80 characters."
+      : "Keep the note body to 240 characters.",
+    titleInvalid: titleInvalid ? "true" : "false",
+    bodyInvalid: bodyInvalid ? "true" : "false",
+  };
+}
+await ctx.pg.execute("INSERT INTO notes (title, body) VALUES ($1, $2)", [title, body]);
+return ctx.redirect("/notes");</code></pre>
+      <p>On <code>422</code>, render the returned draft with <code>value</code> and pair the error with the affected controls through <code>invalid</code> and <code>describedBy</code>. On success, the <code>303</code> redirects to a GET of the notebook. Tre's dev indicator can inspect the request and show its TSX handler.</p>
+      <p><a href="https://github.com/concacotdua/tre-framework/blob/v0.2.0/starters/postgres/src/routes/notes/index.tsx#L27-L44">See the complete POST action ↗</a></p>
+
+      <h2 id="statuses">Check the responses</h2>
+      <ol>
+        <li>With devtools open, disable JavaScript and load <code>/notes</code>. Use <strong>Apply</strong> to verify URL filtering.</li>
+        <li>Enter a title containing only spaces and a note body, then submit. Check for <code>422</code> and the retained body.</li>
+        <li>Fix the title and submit again. Look for <code>303</code>, then open the note and reload its detail.</li>
+        <li>Visit <code>/notes/0</code> to verify the <code>404</code> response. Re-enable JavaScript and repeat to compare navigation.</li>
+      </ol>
+      <p>Use a disposable database for this exercise. Before serving personal notes, add authentication and authorization to the application. Keep the database URL in the environment.</p>
+    </main>
+  </div>
+  <footer class="site-footer"><div class="wrap"><span>Tre Framework · MIT</span><a href="https://github.com/giong-run/Giong">Runtime by Gióng ↗</a></div></footer>
+</body>
+</html>

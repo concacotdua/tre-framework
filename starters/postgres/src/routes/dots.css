@@ -64,8 +64,8 @@ body { margin: 0; background: var(--tre-ui-bg); }
 .dots-empty { padding: 1.25rem; color: var(--dots-muted); }
 
 .dots-compose { grid-area: compose; min-width: 0; }
-.dots-compose .tre-ui-card { padding: 1.25rem; }
-.dots-compose-icon { display: grid; place-items: center; width: 2rem; height: 2rem; margin-bottom: .875rem; color: var(--dots-accent); border: 1px solid #3d5949; border-radius: .375rem; background: #162d23; font-size: 1.25rem; line-height: 1; }
+.dots-compose .tre-ui-card { display: flex; flex-direction: column; padding: 1.25rem; }
+.dots-compose-icon { order: -1; display: grid; place-items: center; width: 2rem; height: 2rem; margin-bottom: .875rem; color: var(--dots-accent); border: 1px solid #3d5949; border-radius: .375rem; background: #162d23; font-size: 1.25rem; line-height: 1; }
 .dots-compose form { display: grid; gap: 1rem; margin-top: 1rem; }
 #app-layout .dots-home-link { margin-top: 1.25rem; color: var(--tre-ui-ink); }
 .dots-detail .tre-ui-card { padding: clamp(1.25rem, 5vw, 3rem); }

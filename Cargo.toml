@@ -16,7 +16,7 @@ members = [
 exclude = ["Giong", "bench"]
 
 [workspace.package]
-version = "0.2.0"
+version = "0.3.0"
 edition = "2021"
 license = "MIT"
 
@@ -26,7 +26,7 @@ giong-http = { path = "Giong/giong-http" }
 giong-web = { path = "Giong/giong-web", features = ["serde", "tls"] }
 giong-tls = { path = "Giong/giong-tls" }
 giong-redis = { path = "Giong/giong-redis" }
-giong-postgres = { path = "Giong/giong-postgres" }
+giong-postgres = { path = "Giong/giong-postgres", features = ["listen"] }
 giong-mcp = { path = "Giong/giong-mcp" }
 
 serde = { version = "1.0.200", features = ["derive"] }

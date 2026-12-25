@@ -1,0 +1,9 @@
+{
+  "name": "@tre/headless",
+  "version": "0.3.0",
+  "description": "HTML-first primitives for the Tre compiler",
+  "license": "MIT",
+  "type": "module",
+  "exports": { ".": "./index.ts" },
+  "files": ["index.ts", "primitives.view.tsx", "enhance.ts", "LICENSE", "README.md"]
+}

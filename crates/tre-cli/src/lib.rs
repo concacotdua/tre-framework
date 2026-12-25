@@ -6,6 +6,9 @@ mod loader_slots;
 mod route_profile;
 mod dev_indicator;
 mod gzip_head;
+mod flash;
+mod live_regions;
+mod form_state;
 mod native_read;
 
 use std::borrow::Cow;
@@ -26,13 +29,13 @@ use serde_json::{json, Value};
 pub use tre_bundler::style_delivery::StyleDelivery;
 use tre_bundler::style_delivery::{inline_css_text, plan_inline_styles, validate_inline_styles};
 use tre_bundler::{
-    aot_uses_enhance, bundle_routes, gzip_bytes, version_release_assets_for_routes, BundleArtifact, BundleOptions,
+    aot_uses_enhance, aot_uses_flash, aot_uses_headless, bundle_routes, gzip_bytes, version_release_assets_for_routes, BundleArtifact, BundleOptions,
     CompiledRouteModule, PAGE_QRL_REGISTRY_ID,
 };
 use tre_compiler::compile_module_with_source_maps;
 use tre_compiler::loader_plan::{NativeRead, ReadLoaderPlan, ReadProjection};
 use tre_core::{AotComponent, ContainerId, SnapshotValue, TreCode, TreError};
-use tre_live::{LiveBroker, LiveHub};
+use tre_live::{LiveBroker, LiveHub, RegionHub};
 use tre_mcp::{is_valid_route_tool_name, RouteToolDef, TreMcpConfig};
 use tre_router::{tre_error_response, BrowserTelemetrySnapshot, TreTelemetryHub};
 use tre_ssr::{
@@ -257,7 +260,15 @@ fn compile_route_plan(root: &Path, source_maps: bool) -> Result<RoutePlan, Vec<T
             .with_location(source_root.to_string_lossy())]
     })?;
     let load_view = |module: &str, specifier: &str| {
-        if specifier == tre_compiler::TRE_UI_VIEW {
+        if specifier == tre_compiler::TRE_LIVE {
+            return Ok((tre_compiler::TRE_LIVE_MODULE.to_owned(),
+                include_str!("../../../packages/live/region.view.tsx").to_owned()));
+        }
+        if specifier == tre_compiler::TRE_HEADLESS {
+            return Ok((tre_compiler::TRE_HEADLESS_MODULE.to_owned(),
+                include_str!("../../../packages/headless/primitives.view.tsx").to_owned()));
+        }
+        if matches!(specifier, tre_compiler::TRE_UI | tre_compiler::TRE_UI_VIEW) {
             return Ok((TRE_UI_SOURCE_ID.to_owned(), TRE_UI_SOURCE.to_owned()));
         }
         let parent = Path::new(module).parent().unwrap_or(Path::new(""));
@@ -379,7 +390,14 @@ fn compile_route_plan(root: &Path, source_maps: bool) -> Result<RoutePlan, Vec<T
             output,
         });
     }
-    if all_errors.is_empty() { Ok(RoutePlan { routes: modules, dev_handlers }) } else { Err(all_errors) }
+    if all_errors.is_empty() {
+        live_regions::metadata(modules.iter().filter_map(|route| {
+            Some((route.route_pattern.as_str(), route.output.aot_components.first()?))
+        })).map_err(|error| vec![error])?;
+        Ok(RoutePlan { routes: modules, dev_handlers })
+    } else {
+        Err(all_errors)
+    }
 }
 
 /// Compiles, bundles, and writes `tre-manifest.json` + `/_tre/*.js` into `out_dir`.
@@ -511,6 +529,7 @@ struct PageOptions {
     render_capacity: usize,
     link: String,
     interactive: bool,
+    uses_flash: bool,
     deferred_slots: BTreeMap<String, u32>,
     static_body: Option<Vec<u8>>,
     static_gzip: Option<Vec<u8>>,
@@ -546,6 +565,9 @@ struct ProjectGeneration {
 impl ProjectGeneration {
     fn prepare(plan: &RoutePlan, version_assets: bool, delivery: StyleDelivery, indicator: bool) -> Result<Self, Vec<TreError>> {
         let mut bundle = bundle_routes(&plan.routes, BundleOptions::default());
+        bundle.manifest.live_regions = live_regions::metadata(plan.routes.iter().filter_map(|route| {
+            Some((route.route_pattern.as_str(), route.output.aot_components.first()?))
+        })).map_err(|error| vec![error])?;
         if version_assets {
             plan_inline_styles(&mut bundle, delivery);
         }
@@ -554,6 +576,12 @@ impl ProjectGeneration {
         }
         if bundle.assets.get("/_tre/enhance.js").is_some_and(Vec::is_empty) {
             return Err(vec![TreError::from_code(TreCode::Q0104, "browser enhancement failed to compile")]);
+        }
+        if bundle.assets.get("/_tre/regions.js").is_some_and(Vec::is_empty) {
+            return Err(vec![TreError::from_code(TreCode::Q0401, "live region browser script failed to compile")]);
+        }
+        if bundle.assets.get("/_tre/headless.js").is_some_and(Vec::is_empty) {
+            return Err(vec![TreError::from_code(TreCode::Q0104, "headless enhancement failed to compile")]);
         }
         let kernel_path = if version_assets {
             version_release_assets_for_routes(&mut bundle).map_err(|error| vec![error])?
@@ -665,6 +693,22 @@ impl ProjectGeneration {
                     ));
                 }
             }
+            if page.is_some_and(|page| aot_uses_headless(std::slice::from_ref(page))) {
+                let headless_url = self.kernel_sibling("headless.js").ok_or_else(|| {
+                    TreError::from_code(TreCode::Q0104, format!("release route `{pattern}` is missing the headless asset"))
+                })?;
+                head_extra.push_str(&format!(r#"<script type="module" data-tre-headless-runtime src="{headless_url}"></script>"#));
+            }
+            let mut regions = self.bundle.manifest.live_regions.iter().filter(|region| region.route == *pattern).peekable();
+            if regions.peek().is_some() {
+                let url = self.kernel_sibling("regions.js").ok_or_else(|| {
+                    TreError::from_code(TreCode::Q0401, format!("release route `{pattern}` is missing the live region asset"))
+                })?;
+                head_extra.push_str(&format!(r#"<script type="module" data-tre-live-runtime src="{url}"></script>"#));
+                if let Some(refresh) = regions.filter_map(|region| region.fallback_refresh).min() {
+                    head_extra.push_str(&format!(r#"<noscript><meta http-equiv="refresh" content="{refresh}"></noscript>"#));
+                }
+            }
             let mut inline_bytes = 0;
             for stylesheet in &route.stylesheets {
                 if route.inline_styles.iter().any(|item| &item.path == stylesheet) {
@@ -685,7 +729,9 @@ impl ProjectGeneration {
                 .collect::<Vec<_>>().join(", ");
             let head_gzip = (route.has_loader && !route.has_action && deferred_slots.is_empty() && inline_bytes != 0)
                 .then(|| gzip_head::prepare(head.as_str())).flatten();
-            Ok((pattern.clone(), PageOptions { head: head.as_str().to_owned(), head_gzip, render_capacity: 4096 + inline_bytes, link, interactive, deferred_slots, ..Default::default() }))
+            Ok((pattern.clone(), PageOptions { head: head.as_str().to_owned(), head_gzip, render_capacity: 4096 + inline_bytes, link, interactive, deferred_slots,
+                uses_flash: page.is_some_and(|page| aot_uses_flash(std::slice::from_ref(page))),
+                ..Default::default() }))
         }).collect::<Result<_, TreError>>()?;
         Ok(())
     }
@@ -693,7 +739,7 @@ impl ProjectGeneration {
     fn prepare_static_pages(&mut self) -> Result<(), TreError> {
         const MIN_GZIP_HTML_BYTES: usize = 1400;
         for (pattern, route) in &self.bundle.manifest.routes {
-            if route.has_loader || route.has_action || self.js_stream_loaders.contains_key(pattern) {
+            if route.has_loader || route.has_action || self.js_stream_loaders.contains_key(pattern) || self.uses_flash(pattern) {
                 continue;
             }
             let bytes = self.render(pattern, &AotRenderContext::default(), 200)?.body_bytes().to_vec();
@@ -708,6 +754,10 @@ impl ProjectGeneration {
             opts.static_body = Some(bytes);
         }
         Ok(())
+    }
+
+    fn uses_flash(&self, pattern: &str) -> bool {
+        self.options.get(pattern).is_some_and(|options| options.uses_flash)
     }
 
     fn render(&self, pattern: &str, context: &AotRenderContext, status: u16) -> Result<Response, TreError> {
@@ -736,7 +786,7 @@ impl ProjectGeneration {
         let page = self.pages.get(pattern).ok_or_else(missing)?;
         let options = self.options.get(pattern).ok_or_else(missing)?;
         let route = &self.bundle.manifest.routes[pattern];
-        let cache = if route.has_loader || route.has_action || !options.deferred_slots.is_empty() { "no-store" } else { "no-cache" };
+        let cache = if route.has_loader || route.has_action || !options.deferred_slots.is_empty() || self.uses_flash(pattern) { "no-store" } else { "no-cache" };
         if options.static_body.is_some() {
             return Ok(static_page_response(options, status, if_none_match, accepts_gzip));
         }
@@ -913,6 +963,13 @@ pub trait ReleaseApp: Sized + 'static {
     }
 
     #[doc(hidden)]
+    fn load_public_region(
+        &self, _route: &str, _live: &LiveBroker,
+    ) -> impl std::future::Future<Output = Result<AotRenderContext, TreError>> {
+        async { Ok(AotRenderContext::default()) }
+    }
+
+    #[doc(hidden)]
     fn load_deferred(
         &self, _key: &str, _context: &str, _live: &LiveBroker,
     ) -> impl std::future::Future<Output = Result<AotRenderContext, TreError>> {
@@ -1049,6 +1106,15 @@ fn run_release_server_inner<A: ReleaseApp>(
     if release.bundle.manifest.routes.len() != release.pages.len() {
         return Err(invalid("release pages and manifest routes differ".to_owned()));
     }
+    let regions = live_regions::metadata(release.pages.iter().filter_map(|(path, page)| {
+        Some((path.as_str(), page.as_ref()?))
+    })).map_err(|error| invalid(error.explain()))?;
+    if regions != release.bundle.manifest.live_regions {
+        return Err(invalid("release live region metadata differs from the compiled pages".to_owned()));
+    }
+    let (region_limit, pg_bridge) = live_regions::configuration()?;
+    let (region_hub, region_rx) = RegionHub::new(region_limit, &regions);
+    let region_rx = Mutex::new(Some(region_rx));
     release.prepare_page_options(false).map_err(|error| invalid(error.explain()))?;
     release.prepare_static_pages().map_err(|error| invalid(error.explain()))?;
     let release = Arc::new(release);
@@ -1113,11 +1179,22 @@ fn run_release_server_inner<A: ReleaseApp>(
         let app = Rc::new(new_worker_app());
         let addr = addr.clone();
         let hub = live_hub.clone();
+        let regions = region_hub.clone();
+        let region_rx = if worker == 0 { region_rx.lock().unwrap().take() } else { None };
+        let pg_bridge = pg_bridge.clone();
         let mcp_rx = mcp_rxs.get(worker).and_then(|slot| slot.lock().unwrap().take());
         async move {
             let rx = hub.register_worker(64);
-            let live = LiveBroker::new(hub);
+            let live = LiveBroker::new(hub).with_regions(regions.clone());
             live.spawn_hub_pump(rx);
+            if let Some(rx) = region_rx {
+                let release = release.clone();
+                let app = app.clone();
+                if !release.bundle.manifest.live_regions.is_empty() {
+                    live_regions::listen(regions.clone(), pg_bridge);
+                    live_regions::render_pump(move || Ok((release.clone(), app.clone())), live.clone(), regions, rx);
+                }
+            }
             if let Some(rx) = mcp_rx {
                 drop(giong::spawn(giong::until_shutdown(serve_release_mcp(rx, app.clone(), live.clone()))));
             }
@@ -1126,6 +1203,7 @@ fn run_release_server_inner<A: ReleaseApp>(
                 .get("/_tre/health", release_health::<A>)
                 .get("/_tre/ready", release_ready::<A>)
                 .get("/_tre/live", release_live_sse::<A>)
+                .get("/_tre/live-region", release_live_region::<A>)
                 .get("/_tre/{*path}", release_asset::<A>);
             let app = project_routes(router, &release)
                 .layer(giong_web::middleware::RequestId::new())
@@ -1133,7 +1211,7 @@ fn run_release_server_inner<A: ReleaseApp>(
                 .build(ReleaseState { release, asset_root, live, app, profile_routes });
             let listener = TcpListener::bind(&addr).expect("bind tre serve");
             eprintln!("[tre serve] worker={worker} driver={} listening on http://{addr} spin_us={spin_us}", giong::driver_kind());
-            Server::new().serve(listener, app).await;
+            Server::new().max_connections(10_000usize.max(region_limit + 1024)).serve(listener, app).await;
         }
     })
 }
@@ -1396,6 +1474,16 @@ async fn release_live_sse<A: ReleaseApp>(req: Req<ReleaseState<A>>) -> Result<Re
     }
 }
 
+fn live_region_response<S>(req: &Req<S>, live: &LiveBroker) -> Result<Response, GiongWebError> {
+    let topic = req.query_param::<String>("topic")?.unwrap_or_default();
+    let id = req.query_param::<String>("id")?.unwrap_or_default();
+    Ok(live.regions().map_or_else(|| Response::new(404), |regions| regions.subscribe(&topic, &id)))
+}
+
+async fn release_live_region<A: ReleaseApp>(req: Req<ReleaseState<A>>) -> Result<Response, GiongWebError> {
+    live_region_response(&req, &req.state().live)
+}
+
 async fn release_page<A: ReleaseApp>(req: Req<ReleaseState<A>>) -> Result<Response, GiongWebError> {
     let state = req.state();
     let route = req.route().unwrap_or(req.path());
@@ -1409,9 +1497,13 @@ async fn release_page<A: ReleaseApp>(req: Req<ReleaseState<A>>) -> Result<Respon
         } else {
             AotRenderContext::default()
         };
+        let flash = state.release.uses_flash(route).then(|| flash::read(&req)).flatten();
+        if let Some(message) = &flash {
+            context.dynamics.insert("@tre-flash".into(), message.clone());
+        }
         if has_panels {
             let tasks = deferred_tasks(&req, route)?;
-            if !full {
+            if !full && flash.is_none() {
                 let full_url = full_render_url(req.query_string().unwrap_or_default());
                 return route_profile::measure(profile.map(|p| &p.render), async {
                     state.release.render_stream(route, &context, &full_url, tasks)
@@ -1420,7 +1512,8 @@ async fn release_page<A: ReleaseApp>(req: Req<ReleaseState<A>>) -> Result<Respon
             context.deferred_html = collect_deferred_panels(tasks).await;
         }
         route_profile::measure(profile.map(|p| &p.render), async {
-            state.release.render_for_request(&req, route, &context, 200)
+            let response = state.release.render_for_request(&req, route, &context, 200)?;
+            Ok(if flash.is_some() { flash::clear(&req, response) } else { response })
         }).await
     }).await;
     Ok(result.unwrap_or_else(|error| tre_error_response(&error)))
@@ -1613,6 +1706,7 @@ function __treBuildCtx(ctx, call) {
     all: function() { return fields; }
   };
   ctx.redirect = function(url, status) { return { redirect: String(url), status: status || 303 }; };
+  ctx.flash = function(url, message) { return { redirect: String(url), status: 303, __treFlash: String(message) }; };
   ctx.json = function(data, status) { return { __treJson: data, status: status || 200 }; };
   ctx.fail = function(status, error) { return { status: status || 422, error: String(error || "Validation failed") }; };
   ctx.pg = {
@@ -1621,6 +1715,7 @@ function __treBuildCtx(ctx, call) {
     execute: function(sql, params) { return __treQueueOp(call, "pg_exec", { sql: String(sql), params: params || [] }); }
   };
   ctx.live = {
+    invalidate: function(topic) { return __treQueueOp(call, "live_invalidate", { topic: String(topic) }); },
     publish: function(topic, value) { return __treQueueOp(call, "live_pub", { topic: String(topic), value: value == null ? "" : String(value) }); }
   };
   return ctx;
@@ -1809,6 +1904,7 @@ impl<'a> DynSqlParam<'a> {
 
 enum JsHandler<'a> {
     Loader,
+    PublicRegion,
     Action,
     Deferred,
     Tool(&'a Value),
@@ -2045,8 +2141,9 @@ async fn run_js_route_fn(
     let db_deadline = postgres_deadline();
     let quickjs = profile.map(|p| &p.quickjs);
     let bridge = profile.map(|p| &p.bridge);
+    let read_only = matches!(&handler, JsHandler::PublicRegion);
     let (kind, args) = match handler {
-        JsHandler::Loader => ("loader", None),
+        JsHandler::Loader | JsHandler::PublicRegion => ("loader", None),
         JsHandler::Action => ("action", None),
         JsHandler::Deferred => ("deferred", None),
         JsHandler::Tool(args) => ("tool", Some(args.to_string())),
@@ -2089,6 +2186,9 @@ async fn run_js_route_fn(
                     let res: Result<Vec<u8>, HostOpError> = match kind {
                         "pg_query" | "pg_one" =>
                             execute_pg_read(db, db_deadline, payload, kind == "pg_one", profile).await,
+                        "pg_exec" | "live_pub" | "live_invalidate" if read_only => {
+                            Err(HostOpError::internal("public live region loaders are read-only"))
+                        }
                         "pg_exec" => match db {
                             None => Err(HostOpError::internal("Database is not configured")),
                             Some(pool) => {
@@ -2105,6 +2205,10 @@ async fn run_js_route_fn(
                                 }
                             }
                         },
+                        "live_invalidate" => {
+                            live.invalidate_region(payload.topic.as_ref());
+                            Ok(b"true".to_vec())
+                        }
                         "live_pub" => {
                             let _ = live.publish(payload.topic.as_ref(), SnapshotValue::String(payload.value.to_string())).await;
                             Ok(b"true".to_vec())
@@ -2257,6 +2361,16 @@ impl ReleaseApp for JsReleaseApp {
         }
     }
 
+    async fn load_public_region(&self, route: &str, live: &LiveBroker) -> Result<AotRenderContext, TreError> {
+        if !self.has_loaders.contains(route) {
+            return Ok(AotRenderContext::default());
+        }
+        let ctx = json!({ "route": route, "path": route, "params": {}, "query": {} });
+        let output = run_js_route_fn(self.isolate.as_ref().expect("public region isolate"),
+            JsHandler::PublicRegion, route, ctx.to_string().into_bytes(), self.db.as_ref(), live, None).await?;
+        json_to_aot_context(&output)
+    }
+
     async fn load_deferred(
         &self, key: &str, context: &str, live: &LiveBroker,
     ) -> Result<AotRenderContext, TreError> {
@@ -2337,6 +2451,8 @@ impl ReleaseApp for JsReleaseApp {
             if !has_action {
                 return Err(TreError::from_code(TreCode::Q0301, format!("no action for `{route_owned}`")));
             }
+            let mut fields = fields;
+            let form = form_state::take_id(&mut fields);
             let ctx_json = build_js_req_ctx(req, &route_owned, Some(&fields))?;
             let json_out = match run_js_route_fn(
                 self.isolate.as_ref().expect("action isolate"),
@@ -2348,8 +2464,11 @@ impl ReleaseApp for JsReleaseApp {
             )
             .await {
                 Ok(out) => out,
-                Err(err) if err.status == 422 && wants_html && has_loader => {
+                Err(err) if err.status == 422 && wants_html && (has_loader || form.is_some()) => {
                     let mut ctx = self.load(req, &route_owned).await?;
+                    if let Some(id) = form.as_deref() {
+                        form_state::apply(&mut ctx, id, &fields, Some(&err.what), None);
+                    }
                     ctx.dynamics.insert("props.error".to_owned(), err.what);
                     ctx.deferred_html = collect_deferred_panels(deferred_tasks(req, &route_owned)?).await;
                     return req.state().release.render_for_request(req, &route_owned, &ctx, 422);
@@ -2360,9 +2479,14 @@ impl ReleaseApp for JsReleaseApp {
                 .map_err(|e| TreError::from_code(TreCode::Q0202, format!("invalid action JSON: {e}")))?;
             if let Some(redirect) = parsed.get("redirect").and_then(|v| v.as_str()) {
                 let status = parsed.get("status").and_then(|v| v.as_u64()).unwrap_or(303) as u16;
-                return Ok(Response::new(status)
-                    .header("location", redirect)
-                    .header("cache-control", "no-store"));
+                let response = Response::new(status).try_header("location", redirect)
+                    .map_err(|_| TreError::from_code(TreCode::Q0303, "invalid redirect target"))?
+                    .header("cache-control", "no-store");
+                let message = parsed.get("__treFlash").and_then(Value::as_str);
+                return Ok(match message {
+                    Some(message) if status == 303 => flash::write(&req, response, redirect, message)?,
+                    _ => response,
+                });
             }
             if let Some(json_payload) = parsed.get("__treJson") {
                 let status = parsed.get("status").and_then(|v| v.as_u64()).unwrap_or(200) as u16;
@@ -2379,6 +2503,13 @@ impl ReleaseApp for JsReleaseApp {
             } else {
                 AotRenderContext::default()
             };
+            if status == 422 && wants_html {
+                if let Some(id) = form.as_deref() {
+                    let error = parsed.get("error").and_then(Value::as_str);
+                    let errors = parsed.get("errors").and_then(Value::as_object);
+                    form_state::apply(&mut ctx, id, &fields, error, errors);
+                }
+            }
             if let Value::Object(obj) = parsed {
                 populate_props_map("props", obj, &mut ctx, 0);
             }
@@ -2539,6 +2670,9 @@ pub fn run_dev_server_with_inspect(
     })?;
     let initial = ProjectGeneration::prepare(&initial_plan, false, StyleDelivery::External, indicator)
         .map_err(|errs| std::io::Error::other(errs.into_iter().map(|e| e.explain()).collect::<Vec<_>>().join("\n")))?;
+    let (region_limit, pg_bridge) = live_regions::configuration()?;
+    let (region_hub, region_rx) = RegionHub::new(region_limit, &initial.bundle.manifest.live_regions);
+    let region_rx = Mutex::new(Some(region_rx));
     let build_status = indicator
         .then(|| Arc::new(Mutex::new(dev_indicator::BuildStatus::initial(started.elapsed()))));
     let telemetry = TreTelemetryHub::new();
@@ -2586,6 +2720,7 @@ pub fn run_dev_server_with_inspect(
     let watch_generation = generation.clone();
     let watch_tel = telemetry.clone();
     let watch_hub = live_hub.clone();
+    let watch_regions = region_hub.clone();
     let watch_build_status = build_status.clone();
     let watch_diagnostics_root = indicator.then(|| route_source_directory(src_root).canonicalize()).transpose()?;
     let trace_root = watch_diagnostics_root.clone();
@@ -2604,7 +2739,9 @@ pub fn run_dev_server_with_inspect(
                 }) {
                     Ok(next) => {
                         watch_tel.set_manifest(next.bundle.manifest.clone());
-                        *watch_generation.lock().unwrap() = Arc::new(next);
+                        let mut current = watch_generation.lock().unwrap();
+                        watch_regions.configure(&next.bundle.manifest.live_regions);
+                        *current = Arc::new(next);
                         if let Some(status) = &watch_build_status {
                             status.lock().unwrap().finish(started.elapsed(), Vec::new(), 0);
                         }
@@ -2630,7 +2767,23 @@ pub fn run_dev_server_with_inspect(
     let source_root = Arc::new(src_root.to_path_buf());
     rt.run(move |_worker| {
         let rx = live_hub.register_worker(32);
-        let broker = LiveBroker::new(live_hub.clone());
+        let broker = LiveBroker::new(live_hub.clone()).with_regions(region_hub.clone());
+        if let Some(rx) = region_rx.lock().unwrap().take() {
+            let generation = generation.clone();
+            let mut cached: Option<(Arc<ProjectGeneration>, Rc<JsReleaseApp>)> = None;
+            live_regions::render_pump(move || {
+                let release = generation.lock().unwrap().clone();
+                if let Some((previous, app)) = &cached {
+                    if Arc::ptr_eq(previous, &release) {
+                        return Ok((release, app.clone()));
+                    }
+                }
+                let app = Rc::new(JsReleaseApp::try_new(&release)?);
+                cached = Some((release.clone(), app.clone()));
+                Ok((release, app))
+            }, broker.clone(), region_hub.clone(), rx);
+            live_regions::listen(region_hub.clone(), pg_bridge.clone());
+        }
         broker.register_topic("tre-hmr", SnapshotValue::String("ready".into()));
         broker.spawn_hub_pump(rx);
         let trace = trace_root.clone().map(|root| dev_indicator::TraceCapture::new(dev_runtime.clone(), root));
@@ -2656,6 +2809,7 @@ pub fn run_dev_server_with_inspect(
         let app = router
             .post("/_tre/dev-telemetry", dev_telemetry)
             .get("/_tre/dev-events", dev_hmr_sse)
+            .get("/_tre/live-region", dev_live_region)
             .get("/_tre/{*path}", dev_asset)
             .get("/", dev_aot_page)
             .get("/{*path}", dev_aot_page)
@@ -2697,6 +2851,7 @@ async fn dev_status(req: Req<DevState>) -> Result<Response, GiongWebError> {
         "driver": giong::driver_kind().to_string(),
         "tasks": runtime.tasks,
         "inflight": runtime.inflight,
+        "live_regions": state.live.regions().map(RegionHub::metrics),
     })).map(|response| response.header("cache-control", "no-store"))
 }
 
@@ -2743,6 +2898,10 @@ async fn dev_hmr_sse(req: Req<DevState>) -> Result<Response, GiongWebError> {
         Ok(r) => Ok(r),
         Err(e) => Ok(tre_error_response(&e)),
     }
+}
+
+async fn dev_live_region(req: Req<DevState>) -> Result<Response, GiongWebError> {
+    live_region_response(&req, &req.state().live)
 }
 
 async fn dev_aot_page(req: Req<DevState>) -> Result<Response, GiongWebError> {

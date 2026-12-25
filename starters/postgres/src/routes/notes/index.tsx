@@ -1,5 +1,5 @@
 import type { NotesContext } from "../../context.ts";
-import { Button, Card, DataTable, Field, Input, Navigation, SmartForm, Textarea } from "@tre/ui/ui.view.tsx";
+import { Button, Card, DataTable, Field, Form, Input, Navigation, Toast } from "@tre/ui";
 
 export async function get(ctx: NotesContext) {
   const search = (ctx.query.q ?? "").trim().slice(0, 80);
@@ -20,28 +20,23 @@ export async function get(ctx: NotesContext) {
   return {
     notes: rows.slice(0, pageSize), search, oldest, page, previous, next,
     paginated: Boolean(previous || next),
-    error: "", draftTitle: "", draftBody: "", titleInvalid: "false", bodyInvalid: "false",
   };
 }
 
 export async function post(ctx: NotesContext) {
   const fields = ctx.form.all();
-  const draftTitle = fields.title ?? "";
-  const draftBody = fields.body ?? "";
-  const title = draftTitle.trim();
-  const body = draftBody.trim();
+  const title = (fields.title ?? "").trim();
+  const body = (fields.body ?? "").trim();
   const titleInvalid = !title || title.length > 80;
   const bodyInvalid = body.length > 240;
   if (titleInvalid || bodyInvalid) {
-    return {
-      status: 422, draftTitle, draftBody,
-      error: titleInvalid ? "Enter a title with 1–80 characters." : "Keep the note body to 240 characters.",
-      titleInvalid: titleInvalid ? "true" : "false",
-      bodyInvalid: bodyInvalid ? "true" : "false",
-    };
+    return { status: 422, errors: {
+      ...(titleInvalid ? { title: "Enter a title with 1–80 characters." } : {}),
+      ...(bodyInvalid ? { body: "Keep the note body to 240 characters." } : {}),
+    } };
   }
   await ctx.pg.execute("INSERT INTO notes (title, body) VALUES ($1, $2)", [title, body]);
-  return ctx.redirect("/notes");
+  return ctx.flash("/notes", "Note saved.");
 }
 
 export default function Notes(props: Awaited<ReturnType<typeof get>>) {
@@ -55,25 +50,17 @@ export default function Notes(props: Awaited<ReturnType<typeof get>>) {
         </div>
         <div class="dots-grove" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
       </div>
+      <Toast duration={8000} />
       <div class="dots-grid">
         <div class="dots-compose">
-          <Card labelledBy="new-note-title">
+          <Card title="New note">
             <div class="dots-compose-icon" aria-hidden="true">+</div>
-            <h2 id="new-note-title">New note</h2>
-            <SmartForm action="/notes" labelledBy="new-note-title">
-              <Field id="note-title" label="Title">
-                <Input id="note-title" name="title" required={true} maxLength={80}
-                  placeholder="What’s on your mind?" value={props.draftTitle} invalid={props.titleInvalid}
-                  describedBy={props.error ? "note-error" : undefined} />
-              </Field>
-              <Field id="note-body" label="Note (optional)">
-                <Textarea id="note-body" name="body" rows={3} maxLength={240}
-                  placeholder="Add a little context" value={props.draftBody} invalid={props.bodyInvalid}
-                  describedBy={props.error ? "note-error" : undefined} />
-              </Field>
-              {props.error && <p class="tre-ui-field-error" id="note-error" role="alert">{props.error}</p>}
-              <Button type="submit">Save note <span aria-hidden="true">→</span></Button>
-            </SmartForm>
+            <Form>
+              <Field name="title" label="Title" required maxLength={80} placeholder="What’s on your mind?" />
+              <Field name="body" label="Note (optional)" as="textarea" rows={3} maxLength={240}
+                placeholder="Add a little context" />
+              <Button>Save note <span aria-hidden="true">→</span></Button>
+            </Form>
           </Card>
         </div>
         <div class="dots-notebook">

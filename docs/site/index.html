@@ -3,40 +3,128 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Tre Docs · Quickstart</title>
+  <meta name="description" content="Tre is a compiler-driven TSX framework with native HTML forms and Gióng’s Rust runtime.">
+  <meta name="theme-color" content="#0c0f10">
+  <title>Tre Framework · Build in TSX. Run on Gióng.</title>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Tre Framework">
+  <meta property="og:title" content="Tre Framework · Build in TSX. Run on Gióng.">
+  <meta property="og:description" content="Tre is a compiler-driven TSX framework with native HTML forms and Gióng’s Rust runtime.">
+  <meta property="og:url" content="https://concacotdua.github.io/tre-framework/">
+  <meta property="og:image" content="https://concacotdua.github.io/tre-framework/assets/tre-social.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Tre Framework’s green bamboo emblem beside Build in TSX. Run on Gióng.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://concacotdua.github.io/tre-framework/assets/tre-social.png">
+  <meta name="twitter:image:alt" content="Tre Framework’s green bamboo emblem beside Build in TSX. Run on Gióng.">
+  <link rel="icon" type="image/png" sizes="48x48" href="./assets/favicon.png">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="./assets/favicon.svg">
   <link rel="stylesheet" href="./ui.css">
   <link rel="stylesheet" href="./docs.css">
+  <link rel="stylesheet" href="./launch.css">
+  <script src="./launch.js" defer></script>
 </head>
-<body class="tre-ui-shell">
+<body class="tre-ui-shell launch">
   <a class="skip" href="#content">Skip to content</a>
   <header class="site-header"><div class="wrap">
-    <a class="brand" href="./"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>tre docs</a>
-    <nav aria-label="Project"><a href="https://github.com/concacotdua/tre-framework">GitHub ↗</a></nav>
-  </div></header>
-  <div class="wrap docs">
-    <nav class="side-nav" aria-label="Documentation">
-      <a href="./install.html">Install Tre</a>
-      <a href="./" aria-current="page">Quickstart</a>
-      <a href="./ui.html">Tre UI</a>
+    <a class="brand" href="./" aria-label="Tre home"><img class="brand-mark" src="./assets/tre-logo.svg" alt="" width="36" height="36">tre</a>
+    <nav class="launch-nav" aria-label="Primary">
+      <a href="./quickstart.html">Docs</a>
+      <a href="./benchmarks.html">Benchmarks</a>
+      <a href="https://github.com/concacotdua/tre-framework">GitHub <span aria-hidden="true">↗</span></a>
     </nav>
-    <main id="content" tabindex="-1">
-      <h1>Your first Tre Dot</h1>
-      <p class="lead">Start a local notebook, save a note to PostgreSQL, and open it again.</p>
-      <h2>1. Prepare your tools</h2>
-      <p><a href="./install.html">Install the CLI</a> and create an empty local PostgreSQL database. The five-minute quickstart starts with a matching CLI archive and a reachable database.</p>
-      <h2>2. Start Tre Dots</h2>
-      <p>Export your disposable database URL, then run these commands from the directory where you want the app.</p>
-      <pre><code>export TRE_DATABASE_URL='postgresql://USER:PASSWORD@127.0.0.1:5432/tre_dots'
-tre init tre-dots
-cd tre-dots
-tre migrate --file migrations/001_notes.sql
-tre dev --inspect</code></pre>
-      <h2>3. Save your first note</h2>
-      <p>Open <a href="http://127.0.0.1:8080/notes">the local notebook</a>, give the note a title, and choose <strong>Save note</strong>. Select the new row and reload the detail page to see the stored note.</p>
-      <p>To diagnose a request, open Tre Dev, click <strong>Capture next 5s</strong>, and save or open a note. Open the trace to see database timing and the handler's TSX location.</p>
-      <p><a href="./ui.html">Use the same controls in your own routes →</a></p>
-    </main>
-  </div>
-  <footer class="site-footer"><div class="wrap"><span>Tre Framework · MIT</span><a href="https://github.com/giong-run/Giong">Runtime by Gióng ↗</a></div></footer>
+  </div></header>
+
+  <main id="content" tabindex="-1">
+    <section class="hero wrap" aria-labelledby="hero-heading">
+      <div class="hero-copy">
+        <a class="release-link" href="./blog/introducing-tre-v0.2.0/"><span>v0.2.0</span> Introducing Tre <span aria-hidden="true">↗</span></a>
+        <h1 id="hero-heading">Build in TSX.<br><em>Run on Gióng.</em></h1>
+        <p class="lead">A compiler-driven web framework with server-rendered routes, native HTML forms, and a Rust runtime.</p>
+        <div class="actions">
+          <a class="tre-ui-button" href="./quickstart.html">Get started <span aria-hidden="true">↗</span></a>
+          <a class="button-quiet" href="#demo">Watch Tre Dots</a>
+        </div>
+        <div class="install" aria-label="Install the Tre CLI">
+          <code id="install-command">sh ./install-tre.sh</code>
+          <button id="copy-install" type="button" hidden>Copy</button>
+        </div>
+        <div class="install-details">
+          <a href="./install-tre.sh" download>Download installer</a>
+          <span>Linux AMD64 / ARM64 · macOS Apple Silicon</span>
+        </div>
+        <span class="sr-only" id="copy-status" role="status"></span>
+      </div>
+      <figure class="hero-product">
+        <div class="product-chrome">
+          <span><i aria-hidden="true"></i> Tre Dots</span>
+          <code>/notes?q=Launch</code>
+        </div>
+        <img src="./assets/tre-dots-poster.png" width="1440" height="900" fetchpriority="high" alt="Tre Dots notebook showing a PostgreSQL-backed notes table and the SmartForm editor.">
+        <figcaption><span>DataTable + SmartForm</span><a href="#demo">See the workflow <span aria-hidden="true">↘</span></a></figcaption>
+      </figure>
+    </section>
+
+    <section class="metric-band" aria-label="Release highlights">
+      <div class="wrap metric-grid">
+        <div><strong>3 browsers</strong><span>Tre Dots checked with JS on and off</span></div>
+        <div><strong>~70%</strong><span>Lower tracked kernel cache in the repeat run</span></div>
+        <div><strong>5.4M GETs</strong><span>Per Linux target, zero errors or drops</span></div>
+      </div>
+    </section>
+
+    <section id="demo" class="wrap feature" aria-labelledby="demo-heading">
+      <div class="feature-copy">
+        <h2 id="demo-heading">Same app.<br>JavaScript optional.</h2>
+        <p class="lead">One Tre Dots starter with real PostgreSQL reads and writes, checked on Chromium, Firefox, and WebKit with JavaScript enabled and disabled.</p>
+        <dl class="response-list">
+          <div><dt>URL</dt><dd>DataTable keeps search, sorting and pagination in the address bar.</dd></div>
+          <div><dt>404</dt><dd>A missing note returns a real Not Found response.</dd></div>
+          <div><dt>422</dt><dd>SmartForm preserves the draft when validation fails.</dd></div>
+          <div><dt>303</dt><dd>A successful write redirects to the saved note.</dd></div>
+        </dl>
+        <a href="./ui.html">Explore Tre UI <span aria-hidden="true">↗</span></a>
+      </div>
+      <figure class="demo-player">
+        <video controls playsinline preload="none" width="1440" height="900" poster="./assets/tre-dots-js-off.png" aria-label="Tre Dots demo with JavaScript on and off" aria-describedby="demo-caption">
+          <source src="./assets/tre-dots-demo.mp4" type="video/mp4">
+          <track kind="captions" src="./assets/tre-dots-demo.vtt" srclang="en" label="English">
+          <a href="./assets/tre-dots-demo.mp4">Download the Tre Dots demo video</a>.
+        </video>
+        <figcaption id="demo-caption">Recorded on Tre v0.2.0 · 25 seconds · <a href="./assets/tre-dots-demo.mp4" download>Download MP4</a></figcaption>
+        <details>
+          <summary>Read the demo transcript</summary>
+          <p>With JavaScript on, a note is saved, opened and found through the DataTable search URL. With JavaScript off, a blank title returns 422 and preserves the draft body. After a valid title is entered, the POST returns 303 and the saved note opens.</p>
+        </details>
+      </figure>
+    </section>
+
+    <section class="evidence" aria-labelledby="evidence-heading">
+      <div class="wrap">
+        <h2 id="evidence-heading">Release evidence</h2>
+        <div class="evidence-grid">
+          <article>
+            <p class="technical">Gióng 1.6.35 → 1.6.36 · io_uring</p>
+            <h3>Less kernel cache at idle.</h3>
+            <p>In the native Linux repeat run, the tracked wait-cache delta fell by roughly 579–580 bytes per idle connection. First-request p99 stayed close to baseline on both architectures.</p>
+            <a href="./benchmarks.html#idle">See the paired runs <span aria-hidden="true">↗</span></a>
+          </article>
+          <article>
+            <p class="technical">Tre v0.2.0 · accelerated soak</p>
+            <h3>Five hours at target load.</h3>
+            <p>Linux AMD64 and ARM64 each passed all 600 windows at 300 GET/s. Worst-window p99 was 2.792 ms on AMD64 and 2.071 ms on ARM64.</p>
+            <a href="./benchmarks.html#soak">See the window data <span aria-hidden="true">↗</span></a>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><div class="wrap">
+    <span><strong>Tre Framework</strong> · MIT</span>
+    <a href="https://github.com/giong-run/Giong">Runtime by Gióng <span aria-hidden="true">↗</span></a>
+  </div></footer>
 </body>
 </html>

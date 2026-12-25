@@ -11,6 +11,8 @@ use tre_core::{TreCode, TreError};
 
 use crate::aot::{LocalBody, LocalComponent};
 
+pub(crate) const BUNDLED_UI_MODULE: &str = "/@tre/ui/ui.view.tsx";
+
 pub(crate) type ViewImports = BTreeMap<String, ViewReference>;
 type LoadView<'a> = dyn Fn(&str, &str) -> Result<(String, String), String> + 'a;
 
@@ -62,7 +64,7 @@ pub(crate) struct ViewGraph<'a> {
 }
 
 pub(crate) fn is_view_path(path: &str) -> bool {
-    path.ends_with(".view.tsx")
+    path.ends_with(".view.tsx") || matches!(path, crate::TRE_UI | crate::TRE_HEADLESS | crate::TRE_LIVE)
 }
 
 pub(crate) fn diagnostic(path: &str, source: &str, span: Span, message: impl Into<String>) -> TreError {
@@ -114,8 +116,8 @@ impl<'a> Linker<'a, '_> {
                 continue;
             }
             let error = |message| diagnostic(path, source, decl.span, message);
-            if !(specifier.starts_with("./") || specifier.starts_with("../") || specifier == crate::TRE_UI_VIEW) {
-                return Err(error("view imports must be relative paths or the bundled @tre/ui view".to_owned()));
+            if !(specifier.starts_with("./") || specifier.starts_with("../") || matches!(specifier, crate::TRE_UI | crate::TRE_UI_VIEW | crate::TRE_HEADLESS | crate::TRE_LIVE)) {
+                return Err(error("view imports must be relative paths or a bundled Tre package".to_owned()));
             }
             let Some(bindings) = &decl.specifiers else {
                 return Err(error("view imports must use named bindings".to_owned()));

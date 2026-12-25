@@ -68,6 +68,13 @@ pub enum TemplateOp {
     },
     /// Layout or local component children insertion point (`<Slot />`).
     Slot,
+    /// Public SSR fragment subscribed to independently of the page shell.
+    LiveRegion {
+        id: String,
+        topic: String,
+        fallback_refresh: Option<u16>,
+        children: Vec<TemplateOp>,
+    },
     /// Async `<Suspense>` streaming boundary.
     Suspense {
         slot_id: u32,

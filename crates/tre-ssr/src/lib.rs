@@ -8,7 +8,7 @@ pub mod html;
 pub mod isolate;
 pub mod stream;
 
-pub use aot::{render_aot_component, render_deferred_panel, stream_aot_page, AotRenderContext};
+pub use aot::{render_aot_component, render_deferred_panel, render_live_region, stream_aot_page, AotRenderContext};
 pub use html::{escape_attr, escape_html, HtmlWriter, INLINE_SWAP_SCRIPT};
 pub use isolate::WorkerJsIsolate;
 pub use stream::{collect_deferred_panels, render_deferred_response, render_streaming_response, SsrPageSpec, SuspenseResult, SuspenseTask};

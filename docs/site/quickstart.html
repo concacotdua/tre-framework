@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Install Tre, start a PostgreSQL-backed Tre Dots app, and save your first note.">
+  <title>Quickstart · Tre Docs</title>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Tre Framework">
+  <meta property="og:title" content="Quickstart · Tre Docs">
+  <meta property="og:description" content="Install Tre, start a PostgreSQL-backed Tre Dots app, and save your first note.">
+  <meta property="og:url" content="https://concacotdua.github.io/tre-framework/quickstart.html">
+  <meta property="og:image" content="https://concacotdua.github.io/tre-framework/assets/tre-social.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Tre Framework’s green bamboo emblem beside Build in TSX. Run on Gióng.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://concacotdua.github.io/tre-framework/assets/tre-social.png">
+  <meta name="twitter:image:alt" content="Tre Framework’s green bamboo emblem beside Build in TSX. Run on Gióng.">
+  <link rel="icon" type="image/png" sizes="48x48" href="./assets/favicon.png">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="./assets/favicon.svg">
+  <link rel="stylesheet" href="./ui.css">
+  <link rel="stylesheet" href="./docs.css">
+</head>
+<body class="tre-ui-shell">
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="site-header"><div class="wrap">
+    <a class="brand" href="./"><img class="brand-mark" src="./assets/tre-logo.svg" alt="" width="36" height="36">tre docs</a>
+    <nav aria-label="Project"><a href="https://github.com/concacotdua/tre-framework">GitHub ↗</a></nav>
+  </div></header>
+  <div class="wrap docs">
+    <nav class="side-nav" aria-label="Documentation">
+      <a href="./install.html">Install Tre</a>
+      <a href="./quickstart.html" aria-current="page">Quickstart</a>
+      <a href="./postgres.html">Loaders &amp; actions</a>
+      <a href="./ui.html">Tre UI</a>
+      <a href="./benchmarks.html">Benchmarks</a>
+    </nav>
+    <main id="content" tabindex="-1">
+      <h1>Your first Tre Dot</h1>
+      <p class="lead">Save your first PostgreSQL-backed note in under five minutes once an empty database and its connection URL are ready.</p>
+      <p>Use Linux AMD64 or ARM64 with glibc and OpenSSL 3, or Apple Silicon macOS. The database role needs permission to create tables and read and write rows in the starter database. Use an empty database you can discard.</p>
+
+      <h2 id="install">1. Install Tre v0.2.0</h2>
+      <p>From a terminal with <code>curl</code>, download and run the installer. It selects the matching archive, checks its SHA-256, and installs the binary into <code>~/.local/bin</code>.</p>
+      <pre><code>curl -fsSLO https://concacotdua.github.io/tre-framework/install-tre.sh &amp;&amp; sh ./install-tre.sh
+export PATH="$HOME/.local/bin:$PATH"
+tre --version</code></pre>
+      <p>Expected output is <code>tre 0.2.0</code>. See <a href="./install.html">manual installation</a> for archive and platform details.</p>
+
+      <h2 id="run">2. Create and run the app</h2>
+      <p>Replace the sample database URL below with your own. Run this from a directory where <code>tre-dots</code> can be created.</p>
+      <pre><code>export TRE_DATABASE_URL='postgresql://USER:PASSWORD@127.0.0.1:5432/tre_dots'
+tre init tre-dots
+cd tre-dots
+tre migrate --file migrations/001_notes.sql
+TRE_REQUIRE_DATABASE=1 tre dev src/routes</code></pre>
+      <p>The dev server watches the TSX routes and uses the platform's default Gióng driver. If startup reports a database error, check the URL and the role's permissions. If migration hasn't run successfully, fix that before starting the dev server.</p>
+
+      <h2 id="save">3. Save and verify a note</h2>
+      <ol>
+        <li>Open <a href="http://127.0.0.1:8080/notes">the local notebook</a>, enter <kbd>First Tre Dot</kbd>, and choose <strong>Save note</strong>.</li>
+        <li>Open the new row and reload the note detail. Seeing the title again confirms the row can be loaded from PostgreSQL.</li>
+        <li>Return to the notebook and search for <kbd>First Tre Dot</kbd>. The filter appears in the URL so the result can be reopened directly.</li>
+      </ol>
+
+      <h2 id="next">Next steps</h2>
+      <ul>
+        <li><a href="./postgres.html">Follow the loader and form action into PostgreSQL</a>.</li>
+        <li><a href="./ui.html">Build a route with Tre UI</a>.</li>
+        <li>Restart dev with <code>tre dev src/routes --inspect</code> to capture request timing and find the TSX handler from Tre Dev.</li>
+      </ul>
+    </main>
+  </div>
+  <footer class="site-footer"><div class="wrap"><span>Tre Framework · MIT</span><a href="https://github.com/giong-run/Giong">Runtime by Gióng ↗</a></div></footer>
+</body>
+</html>

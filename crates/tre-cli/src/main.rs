@@ -3,6 +3,7 @@ use std::process;
 
 use tre_cli::{build_project_with_style_delivery, StyleDelivery, check_project, explain_code, generate_error_docs, run_dev_server_with_inspect, run_release_server};
 
+mod doctor;
 mod task_board;
 mod starter;
 
@@ -58,6 +59,12 @@ fn main() {
         "dev" => {
             if let Err(e) = dev(&args[2..]) {
                 eprintln!("tre dev failed: {e}");
+                process::exit(1);
+            }
+        }
+        "doctor" => {
+            if let Err(error) = doctor::run(&args[2..]) {
+                eprintln!("tre doctor: {error}");
                 process::exit(1);
             }
         }
@@ -153,7 +160,7 @@ fn main() {
             println!("{}", tre_mcp::LLMS_TXT);
         }
         _ => {
-            println!("Tre Framework CLI (`tre`)\nUsage:\n  tre --version\n  tre init <new-app-dir>\n  tre dev [--inspect] [--mcp <addr>] [routes_dir] [addr]\n  tre serve <out_dir> [addr] [task-board]\n  tre migrate --file <migration.sql>\n  tre migrate task-board\n  tre check <routes_dir>\n  tre build <routes_dir> <out_dir> [--css=inline-small|--css=external]\n  tre explain <TRE-Qxxxx>\n  tre gen-docs [out_dir]\n  tre llms-txt\n\nSet TRE_MCP_ADDR and TRE_MCP_TOKEN to enable the release MCP listener.");
+            println!("Tre Framework CLI (`tre`)\nUsage:\n  tre --version\n  tre init <new-app-dir>\n  tre dev [--inspect] [--mcp <addr>] [routes_dir] [addr]\n  tre serve <out_dir> [addr] [task-board]\n  tre migrate --file <migration.sql>\n  tre migrate task-board\n  tre check <routes_dir>\n  tre doctor --no-js [routes_dir]\n  tre build <routes_dir> <out_dir> [--css=inline-small|--css=external]\n  tre explain <TRE-Qxxxx>\n  tre gen-docs [out_dir]\n  tre llms-txt\n\nSet TRE_MCP_ADDR and TRE_MCP_TOKEN to enable the release MCP listener.");
         }
     }
 }

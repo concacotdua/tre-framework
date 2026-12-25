@@ -8,5 +8,6 @@ export interface NotesContext {
     queryOne<Row>(sql: string, params?: unknown[]): Promise<Row | null>;
     execute(sql: string, params?: unknown[]): Promise<number>;
   };
+  flash(location: string, message: string): { redirect: string; status: number };
   redirect(location: string): { redirect: string; status: number };
 }

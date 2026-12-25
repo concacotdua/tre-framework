@@ -1,5 +1,5 @@
 import "./dots.css";
-import { AppShell } from "@tre/ui/ui.view.tsx";
+import { AppShell } from "@tre/ui";
 
 export default function AppLayout() {
   return (

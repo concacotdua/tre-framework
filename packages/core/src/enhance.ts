@@ -70,6 +70,11 @@ async function swapHtml(
   if (!release || release !== nextDoc.querySelector(RELEASE)?.getAttribute("content") || !nextRoot || !curRoot) {
     return false;
   }
+  for (const runtime of ["script[data-tre-headless-runtime]", "script[data-tre-live-runtime]"]) {
+    if (document.querySelector(runtime)?.getAttribute("src") !== nextDoc.querySelector(runtime)?.getAttribute("src")) {
+      return false;
+    }
+  }
   const currentStyles = [...document.head.querySelectorAll("link[data-tre-style], style[data-tre-style]")];
   const nextStyles = [...nextDoc.head.querySelectorAll("link[data-tre-style], style[data-tre-style]")];
   const inline = (element: Element) => element.tagName === "STYLE";
@@ -83,6 +88,9 @@ async function swapHtml(
   // inline CSS under the old document's policy; unchanged shared styles
   // can be reused. POST redirects fall back to GET, never replay the POST.
   if (!sameStyles && [...currentStyles, ...nextStyles].some(inline)) return false;
+  const invalidDialog = res.status === 422
+    ? curRoot.querySelector<HTMLDialogElement>("dialog[open][data-tre-headless]")?.id
+    : undefined;
   const apply = () => {
     if (!isCurrent()) return;
     if (url && url.href !== location.href) history.pushState(null, "", url.href);
@@ -98,6 +106,13 @@ async function swapHtml(
     else if (nextRegistry) document.head.append(nextRegistry);
     else registry?.remove();
     curRoot.replaceWith(nextRoot);
+    if (invalidDialog) {
+      const dialog = document.getElementById(invalidDialog);
+      if (dialog instanceof HTMLDialogElement && !dialog.open) {
+        dialog.showModal();
+        dialog.dataset.state = "open";
+      }
+    }
     if (url) {
       const focus = nextRoot.querySelector<HTMLElement>("main, h1") ?? (nextRoot as HTMLElement);
       if (!focus.hasAttribute("tabindex")) focus.setAttribute("tabindex", "-1");
@@ -255,6 +270,14 @@ export async function handleEnhancedSubmit(form: HTMLFormElement, ev: SubmitEven
   pendingForms.add(form);
   const previousBusy = form.getAttribute("aria-busy");
   form.setAttribute("aria-busy", "true");
+  const pending = [form, submitter].flatMap(el => {
+    if (!el?.setAttribute) return [];
+    const previous = el.getAttribute("data-tre-pending");
+    const state = el.getAttribute("data-state");
+    el.setAttribute("data-tre-pending", "");
+    el.setAttribute("data-state", "pending");
+    return [{ el, previous, state }];
+  });
   form.querySelector("[data-tre-form-notice]")?.remove();
   const region = form.closest(REGION);
   const regionScope = region?.closest(REGION_SCOPE) ?? null;
@@ -304,6 +327,12 @@ export async function handleEnhancedSubmit(form: HTMLFormElement, ev: SubmitEven
   } finally {
     clearTimeout(timer);
     pendingForms.delete(form);
+    for (const { el, previous, state } of pending) {
+      if (previous === null) el.removeAttribute("data-tre-pending");
+      else el.setAttribute("data-tre-pending", previous);
+      if (state === null) el.removeAttribute("data-state");
+      else el.setAttribute("data-state", state);
+    }
     if (previousBusy === null) form.removeAttribute("aria-busy");
     else form.setAttribute("aria-busy", previousBusy);
   }

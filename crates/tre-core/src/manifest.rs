@@ -56,6 +56,15 @@ pub struct EarlyHintEdge {
     pub weight: f64,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LiveRegionMeta {
+    pub id: String,
+    pub topic: String,
+    pub route: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fallback_refresh: Option<u16>,
+}
+
 /// Build-time manifest emitted by `tre-compiler` / `tre-bundler` and read by `tre-router` + `tre-mcp`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct TreManifest {
@@ -66,6 +75,8 @@ pub struct TreManifest {
     pub chunks: BTreeMap<String, ChunkMeta>,
     #[serde(default)]
     pub early_hints: Vec<EarlyHintEdge>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub live_regions: Vec<LiveRegionMeta>,
 }
 
 impl Default for TreManifest {
@@ -75,6 +86,7 @@ impl Default for TreManifest {
             routes: BTreeMap::new(),
             chunks: BTreeMap::new(),
             early_hints: Vec::new(),
+            live_regions: Vec::new(),
         }
     }
 }

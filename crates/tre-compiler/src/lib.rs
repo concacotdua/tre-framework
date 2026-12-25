@@ -35,6 +35,11 @@ use tre_core::{AotComponent, QrlId, TreCode, TreError};
 pub use aot::emit_rust_ssr_fn;
 pub use transpile::{transpile_minified_ts_to_esm, transpile_ts_to_esm};
 
+pub const TRE_LIVE: &str = "@tre/live";
+pub const TRE_LIVE_MODULE: &str = "/@tre/live/region.view.tsx";
+pub const TRE_HEADLESS: &str = "@tre/headless";
+pub const TRE_HEADLESS_MODULE: &str = "/@tre/headless/primitives.view.tsx";
+pub const TRE_UI: &str = "@tre/ui";
 pub const TRE_UI_VIEW: &str = "@tre/ui/ui.view.tsx";
 
 /// Category of `$()` boundary discovered by the compiler.
@@ -528,6 +533,10 @@ pub fn compile_module_with_source_maps(
             loop_vars: Vec::new(),
             loop_scope_start: 0,
             inlined_frames: Vec::new(),
+            automatic_id_prefix: comp_qrl_id.as_str(),
+            automatic_id_count: 0,
+            ui_form: None,
+            ui_label: None,
         };
         for node in semantic.nodes().iter() {
             match node.kind() {

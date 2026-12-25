@@ -219,6 +219,18 @@ pub fn bundle_routes(modules: &[CompiledRouteModule], opts: BundleOptions) -> Bu
     if modules.iter().any(|rm| !rm.output.live_topics.is_empty() || aot_uses_enhance(&rm.output.aot_components)) {
         assets.insert("/_tre/enhance.js".to_string(), build_enhance_asset());
     }
+    if modules.iter().any(|route| aot_uses_headless(&route.output.aot_components)) {
+        let source = include_str!("../../../packages/headless/enhance.ts");
+        let script = tre_compiler::transpile_minified_ts_to_esm("headless.ts", source).unwrap_or_default();
+        assets.insert("/_tre/headless.js".into(), script.into_bytes());
+    }
+    if modules.iter().any(|route| route.output.aot_components.iter().any(|component| {
+        component.ops.iter().any(|op| matches!(op, tre_core::TemplateOp::LiveRegion { .. }))
+    })) {
+        let source = include_str!("../../../packages/live/regions.ts");
+        let script = tre_compiler::transpile_minified_ts_to_esm("regions.ts", source).unwrap_or_default();
+        assets.insert("/_tre/regions.js".into(), script.into_bytes());
+    }
     if modules.iter().any(|route| !route.output.js_stream_loaders.is_empty()) {
         assets.insert("/_tre/stream.js".to_string(), include_bytes!("../../../packages/core/src/stream.js").to_vec());
     }
@@ -437,22 +449,34 @@ fn crc32_ieee(bytes: &[u8]) -> u32 {
 }
 
 pub fn aot_uses_enhance(components: &[tre_core::AotComponent]) -> bool {
-    fn ops_use_enhance(ops: &[tre_core::TemplateOp]) -> bool {
+    components_use_attr(components, &["tre:nav", "tre:enhance"])
+}
+
+pub fn aot_uses_headless(components: &[tre_core::AotComponent]) -> bool {
+    components_use_attr(components, &["data-tre-headless"])
+}
+
+pub fn aot_uses_flash(components: &[tre_core::AotComponent]) -> bool {
+    components_use_attr(components, &["data-tre-flash"])
+}
+
+fn components_use_attr(components: &[tre_core::AotComponent], names: &[&str]) -> bool {
+    fn uses(ops: &[tre_core::TemplateOp], names: &[&str]) -> bool {
         ops.iter().any(|op| match op {
             tre_core::TemplateOp::OpenTag { attrs, .. } => {
-                attrs.iter().any(|(k, _)| matches!(k.as_str(), "tre:nav" | "tre:enhance"))
+                attrs.iter().any(|(key, _)| names.contains(&key.as_str()))
             }
             tre_core::TemplateOp::Conditional { truthy, falsy, .. } => {
-                ops_use_enhance(truthy) || ops_use_enhance(falsy)
+                uses(truthy, names) || uses(falsy, names)
             }
-            tre_core::TemplateOp::Each { body, .. } => ops_use_enhance(body),
+            tre_core::TemplateOp::Each { body, .. } | tre_core::TemplateOp::LiveRegion { children: body, .. } => uses(body, names),
             tre_core::TemplateOp::Suspense { fallback, children, .. } => {
-                ops_use_enhance(fallback) || ops_use_enhance(children)
+                uses(fallback, names) || uses(children, names)
             }
             _ => false,
         })
     }
-    components.iter().any(|c| ops_use_enhance(&c.ops))
+    components.iter().any(|component| uses(&component.ops, names))
 }
 
 /// Compiles the browser enhancement module. Serve it beside the bundle's `kernel.js`.

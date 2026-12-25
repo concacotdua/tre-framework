@@ -38,6 +38,11 @@
             <dt>Generation</dt><dd data-field="generation">—</dd>
             <dt>Worker tasks</dt><dd data-field="tasks">—</dd>
             <dt>I/O in flight</dt><dd data-field="inflight">—</dd>
+            <dt>Live subscribers</dt><dd data-field="live-active">—</dd>
+            <dt>Slow clients pruned</dt><dd data-field="live-pruned">—</dd>
+            <dt>Oversized updates</dt><dd data-field="live-oversize">—</dd>
+            <dt>PG reconnects</dt><dd data-field="live-pg">—</dd>
+            <dt>PG notification resyncs</dt><dd data-field="live-pg-resyncs">—</dd>
           </dl>
         </details>
       </div>
@@ -220,12 +225,17 @@
         cache: "no-store", signal: AbortSignal.timeout(2000),
       });
       if (!response.ok) throw new Error("Dev status unavailable");
-      const { build, driver, tasks, inflight, trace } = await response.json();
+      const { build, driver, tasks, inflight, trace, live_regions } = await response.json();
       fields.generation.textContent = build.generation;
       fields.duration.textContent = `${build.duration_ms} ms`;
       fields.driver.textContent = driver;
       fields.tasks.textContent = tasks;
       fields.inflight.textContent = inflight;
+      fields["live-active"].textContent = live_regions?.active_subscribers ?? "—";
+      fields["live-pruned"].textContent = live_regions?.pruned_slow_clients ?? "—";
+      fields["live-oversize"].textContent = live_regions?.oversize_drops ?? "—";
+      fields["live-pg"].textContent = live_regions?.pg_reconnects ?? "—";
+      fields["live-pg-resyncs"].textContent = live_regions?.pg_resyncs ?? "—";
       if (build.errors) {
         const label = build.errors === 1 ? "error" : "errors";
         setStatus(`Rebuild failed · ${build.errors} ${label}. Serving the last good build.`, "error");

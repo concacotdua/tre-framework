@@ -7,6 +7,9 @@
 //! - Cross-worker [`LiveHub`] for broadcasting signal mutations across all Gióng workers.
 //! - Exposes atomic [`LiveMetricsSnapshot`] for `tre-mcp`'s `live_streams` tool.
 
+mod regions;
+pub use regions::RegionHub;
+
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::rc::Rc;
@@ -137,6 +140,7 @@ struct BrokerInner {
 /// Per-worker lock-free Live Signal broker (`Rc<RefCell<...>>`).
 #[derive(Clone)]
 pub struct LiveBroker {
+    regions: Option<RegionHub>,
     inner: Rc<RefCell<BrokerInner>>,
 }
 
@@ -145,6 +149,7 @@ impl LiveBroker {
         let timestamp = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_nanos();
         let instance = NEXT_BROKER_ID.fetch_add(1, Ordering::Relaxed);
         Self {
+            regions: None,
             inner: Rc::new(RefCell::new(BrokerInner {
                 epoch: format!("{:x}-{timestamp:x}-{instance:x}", std::process::id()),
                 cursor: 0,
@@ -154,6 +159,21 @@ impl LiveBroker {
                 subscribers: Vec::new(),
                 hub,
             })),
+        }
+    }
+
+    pub fn with_regions(mut self, regions: RegionHub) -> Self {
+        self.regions = Some(regions);
+        self
+    }
+
+    pub fn regions(&self) -> Option<&RegionHub> {
+        self.regions.as_ref()
+    }
+
+    pub fn invalidate_region(&self, topic: &str) {
+        if let Some(regions) = &self.regions {
+            regions.invalidate(topic);
         }
     }
 
@@ -218,6 +238,7 @@ impl LiveBroker {
                 .fetch_add(pruned, Ordering::Relaxed);
         }
         Self::sync_counters(&inner);
+        self.invalidate_region(topic);
         Ok(delivered)
     }
 

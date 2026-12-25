@@ -4,26 +4,43 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tre Docs · Install Tre</title>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Tre Framework">
+  <meta property="og:title" content="Tre Docs · Install Tre">
+  <meta property="og:description" content="Tre is a compiler-driven TSX framework with native HTML forms and Gióng’s Rust runtime.">
+  <meta property="og:url" content="https://concacotdua.github.io/tre-framework/install.html">
+  <meta property="og:image" content="https://concacotdua.github.io/tre-framework/assets/tre-social.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Tre Framework’s green bamboo emblem beside Build in TSX. Run on Gióng.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://concacotdua.github.io/tre-framework/assets/tre-social.png">
+  <meta name="twitter:image:alt" content="Tre Framework’s green bamboo emblem beside Build in TSX. Run on Gióng.">
+  <link rel="icon" type="image/png" sizes="48x48" href="./assets/favicon.png">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="./assets/favicon.svg">
   <link rel="stylesheet" href="./ui.css">
   <link rel="stylesheet" href="./docs.css">
 </head>
 <body class="tre-ui-shell">
   <a class="skip" href="#content">Skip to content</a>
   <header class="site-header"><div class="wrap">
-    <a class="brand" href="./"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>tre docs</a>
+    <a class="brand" href="./"><img class="brand-mark" src="./assets/tre-logo.svg" alt="" width="36" height="36">tre docs</a>
     <nav aria-label="Project"><a href="https://github.com/concacotdua/tre-framework">GitHub ↗</a></nav>
   </div></header>
   <div class="wrap docs">
     <nav class="side-nav" aria-label="Documentation">
       <a href="./install.html" aria-current="page">Install Tre</a>
-      <a href="./">Quickstart</a>
+      <a href="./quickstart.html">Quickstart</a>
+      <a href="./postgres.html">Loaders &amp; actions</a>
       <a href="./ui.html">Tre UI</a>
+      <a href="./benchmarks.html">Benchmarks</a>
     </nav>
     <main id="content" tabindex="-1">
       <h1>Install Tre</h1>
       <p class="lead">Use an archive with the same Tre version as the app you want to run.</p>
       <h2>Install from an archive</h2>
-      <p>On <a href="https://github.com/concacotdua/tre-framework/releases">GitHub Releases</a>, select the Tre 0.2 Linux archive for AMD64 or ARM64 and its matching <code>.sha256</code> file. Use the source instructions on macOS or while the 0.2 archive is pending.</p>
+      <p>On <a href="https://github.com/concacotdua/tre-framework/releases">GitHub Releases</a>, select the Tre 0.2.0 archive for Linux AMD64, Linux ARM64, or Apple Silicon macOS and its matching <code>.sha256</code> file. A <a href="./install-tre.sh" download>version-pinned installer</a> is also available.</p>
       <pre><code>archive=tre-0.2.0-linux-arm64.tar.gz
 sha256sum -c "$archive.sha256"
 tar -xzf "$archive"
@@ -31,11 +48,11 @@ mkdir -p "$HOME/.local/bin"
 install -m 0755 "${archive%.tar.gz}/tre" "$HOME/.local/bin/tre"
 export PATH="$HOME/.local/bin:$PATH"
 tre --version</code></pre>
-      <p>On Linux AMD64, set <code>archive</code> to <code>tre-0.2.0-linux-amd64.tar.gz</code>.</p>
-      <p>Use a glibc Linux distribution compatible with Debian 12 and install the system OpenSSL 3 libraries. <a href="https://github.com/concacotdua/tre-framework/blob/feat/tre-dots-v0.2-preview/docs/INSTALL.md">Linux installation details</a></p>
+      <p>On Linux AMD64, use <code>tre-0.2.0-linux-amd64.tar.gz</code>. On Apple Silicon, use <code>tre-0.2.0-darwin-arm64.tar.gz</code> and run <code>shasum -a 256 -c "$archive.sha256"</code> for the checksum step.</p>
+      <p>Use a glibc Linux distribution compatible with Debian 12 and install the system OpenSSL 3 libraries. <a href="https://github.com/concacotdua/tre-framework/blob/v0.2.0/docs/INSTALL.md">Linux installation details</a></p>
       <h2>Build from source</h2>
       <p>Install Rust, a native C toolchain and Bun. On Apple Silicon, use Xcode Command Line Tools.</p>
-      <pre><code>git clone --recurse-submodules --branch feat/tre-dots-v0.2-preview \
+      <pre><code>git clone --recurse-submodules --branch v0.2.0 \
   https://github.com/concacotdua/tre-framework.git
 cd tre-framework
 cargo build --locked --release -p tre-cli
@@ -43,7 +60,7 @@ mkdir -p "$HOME/.local/bin"
 install -m 0755 target/release/tre-cli "$HOME/.local/bin/tre"
 export PATH="$HOME/.local/bin:$PATH"
 tre --version</code></pre>
-      <p><a href="./">Run Tre Dots with PostgreSQL →</a></p>
+      <p><a href="./quickstart.html">Run Tre Dots with PostgreSQL →</a></p>
     </main>
   </div>
   <footer class="site-footer"><div class="wrap"><span>Tre Framework · MIT</span><a href="https://github.com/giong-run/Giong">Runtime by Gióng ↗</a></div></footer>

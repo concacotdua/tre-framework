@@ -10,6 +10,8 @@ use oxc_span::{GetSpan, Span};
 use tre_core::{AotComponent, QrlId, TemplateAttr, TemplateOp, TemplatePart, TreCode, TreError};
 
 use crate::BoundaryKind;
+
+pub(crate) mod ui;
 use crate::views::{PropKind, ViewGraph, ViewModule};
 
 /// Body of a local component eligible for zero-JS AOT inlining inside the same module.
@@ -48,6 +50,10 @@ pub struct AotBuildContext<'a> {
     pub loop_vars: Vec<(String, String)>,
     pub(crate) loop_scope_start: usize,
     pub inlined_frames: Vec<InlinedFrame>,
+    pub(crate) automatic_id_prefix: &'a str,
+    pub(crate) automatic_id_count: u32,
+    pub(crate) ui_form: Option<ui::FormBinding>,
+    pub(crate) ui_label: Option<TemplateAttr>,
 }
 
 impl AotBuildContext<'_> {
@@ -547,6 +553,13 @@ fn lower_jsx_element(
                     ctx.unsupported(el.opening_element.name.span(), "recursive JSX component");
                     return;
                 }
+                let bundled_view = imports.get(&tag)
+                    .filter(|reference| matches!(reference.module.as_str(), crate::views::BUNDLED_UI_MODULE | crate::TRE_HEADLESS_MODULE));
+                let is_live_region = imports.get(&tag).is_some_and(|reference| {
+                    reference.module == crate::TRE_LIVE_MODULE && reference.export == "LiveRegion"
+                });
+                let styled = bundled_view.is_some_and(|reference| reference.module == crate::views::BUNDLED_UI_MODULE);
+                let bundled_view = bundled_view.map(|reference| reference.export.as_str());
                 let mut bindings = BTreeMap::new();
                 let contract = imports.get(&tag).and_then(|reference| {
                     graph.modules[&reference.module].props.get(&reference.export)
@@ -622,10 +635,47 @@ fn lower_jsx_element(
                         }
                     }
                 }
+                if is_live_region {
+                    let result = ui::live_region(&bindings);
+                    if let Some((id, topic, fallback_refresh)) = result {
+                        let mut children = Vec::new();
+                        for child in &el.children {
+                            lower_jsx_child(child, ctx, &mut children);
+                        }
+                        out.push(TemplateOp::LiveRegion { id, topic, fallback_refresh, children });
+                    } else {
+                        ctx.unsupported(el.opening_element.span, "LiveRegion (use literal id, topic, and optional refresh of 5 to 3600 seconds)");
+                    }
+                    return;
+                }
+                if bundled_view == Some("Field") {
+                    if supplied.contains("name") {
+                        let preserve = match bindings.get("preserveDraft") {
+                            Some(TemplateAttr::Literal(value)) if value.is_empty() => true,
+                            None => !supplied.contains("preserveDraft"),
+                            _ => {
+                                ctx.unsupported(el.opening_element.span, "Field preserveDraft (use a boolean literal)");
+                                false
+                            }
+                        };
+                        ui::field(bindings, !el.children.is_empty(), preserve, styled, ctx, el.opening_element.span, out);
+                        return;
+                    }
+                    if !supplied.contains("id") {
+                        ctx.unsupported(el.opening_element.span, "Field (provide a name or an id)");
+                    }
+                }
                 let mut children = Vec::new();
+                let saved_form = ctx.ui_form.clone();
+                let saved_label = ctx.ui_label.clone();
+                if let Some(view) = bundled_view {
+                    ui::prepare(view, &mut bindings, styled, ctx, el.opening_element.span, &mut children);
+                }
                 for child in &el.children {
                     lower_jsx_child(child, ctx, &mut children);
                 }
+                ctx.ui_form = saved_form;
+                ctx.ui_label = saved_label;
                 ctx.inlined_frames.push(InlinedFrame {
                     props_param: local.props_param.clone(),
                     bindings,
@@ -998,6 +1048,7 @@ fn emit_ops_rust(ops: &[TemplateOp], out: &mut String, indent: usize) {
             TemplateOp::Slot => {
                 let _ = writeln!(out, "{pad}// <Slot />");
             }
+            TemplateOp::LiveRegion { children, .. } => emit_ops_rust(children, out, indent),
             TemplateOp::Suspense { slot_id, fallback, .. } => {
                 let _ = writeln!(out, "{pad}w.suspense_placeholder({slot_id}, \"...\");");
                 let _ = fallback;
