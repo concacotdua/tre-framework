@@ -159,8 +159,10 @@
   white-space: nowrap;
   overflow-x: auto;
   user-select: all;
-  scrollbar-width: thin;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
+.install code::-webkit-scrollbar { display: none; }
 .install button {
   border: 1px solid var(--launch-line);
   border-radius: .35rem;
@@ -214,6 +216,7 @@
   border-radius: 0;
   background: transparent;
   box-shadow: none;
+  white-space: pre;
   overflow-x: auto;
   font: .78rem/1.68 var(--launch-mono);
   min-height: 15.5rem;
@@ -245,6 +248,7 @@
 .bento-card {
   display: flex;
   flex-direction: column;
+  height: 100%;
   padding: 1.5rem;
   border: 1px solid var(--launch-line);
   border-radius: .85rem;
@@ -294,6 +298,7 @@
   margin-bottom: 2rem;
 }
 .section-head h2 { margin: .45rem 0 0; font-size: clamp(2rem, 3.6vw, 3.1rem); line-height: 1.05; letter-spacing: -.04em; }
+.launch h2 code { padding: 0; border: 0; background: none; color: var(--tre-ui-accent); font-size: .88em; }
 .section-head .lead { margin: 0; max-width: 44ch; font-size: .98rem; }
 
 .js-toggle {
@@ -403,6 +408,8 @@
 .legend-art img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
 
 .footer-links { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.35rem; font-size: .84rem; }
+.footer-links a { color: var(--launch-muted); text-decoration: none; transition: color .15s ease; }
+.footer-links a:hover { color: var(--tre-ui-accent); }
 
 /* BENCHMARK PAGE COMPATIBILITY */
 .benchmark-intro { padding-block: clamp(2.7rem, 6vw, 5.4rem) 2.6rem; }

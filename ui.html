@@ -35,6 +35,7 @@
       <a href="./postgres.html">Loaders &amp; actions</a>
       <a href="./ui.html" aria-current="page">Tre UI</a>
       <a href="./benchmarks.html">Benchmarks</a>
+      <a href="./blog/introducing-tre-v0.2.0/">Blog</a>
     </nav>
     <main id="content" tabindex="-1">
       <h1>Tre UI</h1>
@@ -148,9 +149,9 @@
         <div class="tre-preview-bar"><span><i aria-hidden="true"></i> Live Preview · Native Dialog</span><code>&lt;dialog&gt;</code></div>
         <div class="tre-preview-body">
           <button class="tre-ui-button" type="button" onclick="document.getElementById('live-demo-dialog').showModal()">Open Bụi Tre Dialog</button>
-          <dialog id="live-demo-dialog" style="background:#101617;color:#e9eeed;border:1px solid #365344;border-radius:10px;padding:1.25rem;max-width:24rem;">
-            <strong style="display:block;margin-bottom:.5rem;color:#78d69a;">Native HTML Dialog</strong>
-            <p style="margin:0 0 1rem;color:#aebbb6;font-size:.9rem;">Zero third-party modal library. Powered by the browser’s top-layer &lt;dialog&gt; element.</p>
+          <dialog id="live-demo-dialog" class="tre-ui-dialog">
+            <h3 style="margin:0 0 .5rem;color:#78d69a;">Native HTML Dialog</h3>
+            <p style="margin:0 0 1.15rem;color:#98aba6;font-size:.92rem;">Zero third-party modal library. Powered by the browser’s top-layer &lt;dialog&gt; element with Bụi Tre backdrop blur.</p>
             <button class="tre-ui-button" type="button" onclick="document.getElementById('live-demo-dialog').close()">Close</button>
           </dialog>
         </div>
