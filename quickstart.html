@@ -26,7 +26,12 @@
     <main id="content" tabindex="-1">
       <h1>Your first Tre Dot</h1>
       <p class="lead">Save your first PostgreSQL-backed note in under five minutes once an empty database and its connection URL are ready.</p>
-      <p>Use Linux AMD64 or ARM64 with glibc and OpenSSL 3, or Apple Silicon macOS. The database role needs permission to create tables and read and write rows in the starter database. Use an empty database you can discard.</p>
+
+      <div class="tre-callout">
+        <span class="tre-callout-title">Prerequisites · v0.2.0</span>
+        <p><strong>Platforms:</strong> Linux AMD64 / ARM64 (glibc + OpenSSL 3) or Apple Silicon macOS.</p>
+        <p><strong>Database:</strong> An empty PostgreSQL database with permission to create tables and read/write rows.</p>
+      </div>
 
       <h2 id="install">1. Install Tre v0.2.0</h2>
       <p>From a terminal with <code>curl</code>, download and run the installer. It selects the matching archive, checks its SHA-256, and installs the binary into <code>~/.local/bin</code>.</p>
@@ -50,6 +55,25 @@ TRE_REQUIRE_DATABASE=1 tre dev src/routes</code></pre>
         <li>Open the new row and reload the note detail. Seeing the title again confirms the row can be loaded from PostgreSQL.</li>
         <li>Return to the notebook and search for <kbd>First Tre Dot</kbd>. The filter appears in the URL so the result can be reopened directly.</li>
       </ol>
+
+      <div class="tre-callout">
+        <span class="tre-callout-title">Zero-JS Sanity Check</span>
+        <p>Disable JavaScript in DevTools and submit an empty note title. Tre returns a real HTTP <strong>422 Unprocessable Entity</strong> while preserving your draft body. Enter a valid title and submit again: Tre responds with <strong>303 See Other</strong> and opens the saved note.</p>
+      </div>
+
+      <div class="tre-preview">
+        <div class="tre-preview-bar"><span><i aria-hidden="true"></i> Expected HTTP Flow</span><code>Gióng Runtime · 127.0.0.1:8080</code></div>
+        <div class="tre-preview-body stack">
+          <table class="tre-preview-table">
+            <thead><tr><th>Action</th><th>Status</th><th>Behavior (JS On &amp; Off)</th></tr></thead>
+            <tbody>
+              <tr><td>Search <code>/notes?q=First</code></td><td><span class="tre-preview-badge">200 OK</span></td><td>Filtered rows rendered server-side; state lives in URL</td></tr>
+              <tr><td>Submit empty title</td><td><span class="tre-preview-badge">422</span></td><td>Validation error bound inline; draft body preserved</td></tr>
+              <tr><td>Submit valid note</td><td><span class="tre-preview-badge">303</span></td><td>Post-Redirect-Get to <code>/notes/:id</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
 
       <h2 id="next">Next steps</h2>
       <ul>

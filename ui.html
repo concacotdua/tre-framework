@@ -24,7 +24,12 @@
     </nav>
     <main id="content" tabindex="-1">
       <h1>Tre UI</h1>
-      <p class="lead">Ten Bụi Tre components for Tre’s ahead-of-time TSX compiler.</p>
+      <p class="lead">Ten <strong>Bụi Tre</strong> components for Tre’s ahead-of-time TSX compiler.</p>
+
+      <div class="tre-callout">
+        <span class="tre-callout-title">Bụi Tre Design Language</span>
+        <p>Every component compiles to semantic, accessible HTML first—styled with obsidian surfaces (<code>#0c0f10</code>) and bamboo-mint accents (<code>#78d69a</code>). No client runtime is required for forms, tables, or native dialogs.</p>
+      </div>
       <p>The Tre v0.2.0 CLI includes the matching <code>@tre/ui</code> views and CSS. Use named imports from <code>@tre/ui/ui.view.tsx</code> in a route or layout.</p>
       <pre><code>import { Card, DataTable, SmartForm } from "@tre/ui/ui.view.tsx";</code></pre>
       <p>The snippets below fit inside a Tre route or layout. Read the <a href="./postgres.html">PostgreSQL guide</a> for the loader and action props, or <a href="./assets/tre-ui-example.tsx" download>download a complete gallery route</a> and open it in a Tre app.</p>
@@ -61,6 +66,13 @@
       <h2 id="button">Button</h2>
       <p>Use an explicit type. Form submit buttons use <code>type="submit"</code>. Other buttons can use <code>button</code> or <code>reset</code>.</p>
       <p class="doc-props"><strong>Props</strong> <code>type</code>, optional <code>disabled</code></p>
+      <div class="tre-preview">
+        <div class="tre-preview-bar"><span><i aria-hidden="true"></i> Live Preview · Button</span><code>@tre/ui</code></div>
+        <div class="tre-preview-body">
+          <button class="tre-ui-button" type="button">Save note</button>
+          <button class="tre-ui-button" type="button" disabled>Disabled</button>
+        </div>
+      </div>
       <pre><code>&lt;Button type="submit"&gt;Save note&lt;/Button&gt;</code></pre>
       <h2 id="field">Field</h2>
       <p>Pair the visible label with the matching control ID. A control can reference adjacent help text through <code>describedBy</code>.</p>
@@ -82,6 +94,18 @@
       <h2 id="datatable">DataTable</h2>
       <p>Pass native <code>thead</code> and <code>tbody</code> elements. In Tre Dots the loader supplies <code>props.notes</code>, and a separate GET form puts the filter, sort order and page state in the URL.</p>
       <p class="doc-props"><strong>Props</strong> <code>caption</code></p>
+      <div class="tre-preview">
+        <div class="tre-preview-bar"><span><i aria-hidden="true"></i> Live Preview · DataTable</span><code>/notes?q=Tre</code></div>
+        <div class="tre-preview-body stack">
+          <table class="tre-preview-table">
+            <thead><tr><th>Title</th><th>Status</th><th>Route</th></tr></thead>
+            <tbody>
+              <tr><td>First Tre Dot</td><td><span class="tre-preview-badge">Saved</span></td><td><code>/notes/1</code></td></tr>
+              <tr><td>Gióng io_uring soak</td><td><span class="tre-preview-badge">Verified</span></td><td><code>/notes/2</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
       <pre><code>&lt;DataTable caption="Notes"&gt;
   &lt;thead&gt;&lt;tr&gt;&lt;th scope="col"&gt;Title&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
   &lt;tbody&gt;
@@ -106,6 +130,17 @@
       <h2 id="dialog">Dialog</h2>
       <p>Use the browser’s declarative dialog controls on a native button. Its <code>commandfor</code> must match the dialog ID. Include a regular link for essential content so visitors can reach it in older browsers.</p>
       <p class="doc-props"><strong>Props</strong> <code>id</code>, <code>title</code>, <code>closeLabel</code></p>
+      <div class="tre-preview">
+        <div class="tre-preview-bar"><span><i aria-hidden="true"></i> Live Preview · Native Dialog</span><code>&lt;dialog&gt;</code></div>
+        <div class="tre-preview-body">
+          <button class="tre-ui-button" type="button" onclick="document.getElementById('live-demo-dialog').showModal()">Open Bụi Tre Dialog</button>
+          <dialog id="live-demo-dialog" style="background:#101617;color:#e9eeed;border:1px solid #365344;border-radius:10px;padding:1.25rem;max-width:24rem;">
+            <strong style="display:block;margin-bottom:.5rem;color:#78d69a;">Native HTML Dialog</strong>
+            <p style="margin:0 0 1rem;color:#aebbb6;font-size:.9rem;">Zero third-party modal library. Powered by the browser’s top-layer &lt;dialog&gt; element.</p>
+            <button class="tre-ui-button" type="button" onclick="document.getElementById('live-demo-dialog').close()">Close</button>
+          </dialog>
+        </div>
+      </div>
       <pre><code>&lt;button type="button" commandfor="help" command="show-modal"&gt;Help&lt;/button&gt;
 &lt;Dialog id="help" title="Help" closeLabel="Close"&gt;
   &lt;p&gt;Choose a note to open its detail.&lt;/p&gt;
