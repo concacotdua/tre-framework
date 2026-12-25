@@ -38,7 +38,14 @@
     </nav>
     <main id="content" tabindex="-1">
       <h1>Install Tre</h1>
-      <p class="lead">Use an archive with the same Tre version as the app you want to run.</p>
+      <p class="lead">Install via <code>crates.io</code> or download a prebuilt release archive for your platform.</p>
+
+      <div class="tre-callout">
+        <span class="tre-callout-title">Recommended for Rust developers · crates.io</span>
+        <p>Tre v0.3.0 is published on <a href="https://crates.io/crates/tre-cli">crates.io</a>. Install the CLI directly with Cargo:</p>
+      </div>
+      <pre><code>cargo install tre-cli</code></pre>
+
       <h2>Install from an archive</h2>
       <p>On <a href="https://github.com/concacotdua/tre-framework/releases">GitHub Releases</a>, select the Tre 0.2.0 archive for Linux AMD64, Linux ARM64, or Apple Silicon macOS and its matching <code>.sha256</code> file. A <a href="./install-tre.sh" download>version-pinned installer</a> is also available.</p>
       <pre><code>archive=tre-0.2.0-linux-arm64.tar.gz
