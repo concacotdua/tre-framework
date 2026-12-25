@@ -5,6 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Tre is a compiler-driven TSX framework powered by Gióng. Try the Tre Dots starter and see the evidence behind Tre 0.2.0.">
   <meta name="theme-color" content="#0c0f10">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Tre Framework">
+  <meta property="og:title" content="Tre Framework · Build in TSX. Run on Gióng.">
+  <meta property="og:description" content="A compiler-driven TSX framework with server-rendered routes, native HTML forms, and a Rust io_uring runtime. Try Tre Dots on v0.2.0.">
+  <meta property="og:url" content="https://concacotdua.github.io/tre-framework/">
+  <meta property="og:image" content="https://concacotdua.github.io/tre-framework/assets/tre-og-v020.jpg">
+  <meta property="og:image:width" content="1408">
+  <meta property="og:image:height" content="768">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Tre Framework · Build in TSX. Run on Gióng.">
+  <meta name="twitter:description" content="Compiler-driven TSX framework · Native HTML · Rust io_uring runtime.">
+  <meta name="twitter:image" content="https://concacotdua.github.io/tre-framework/assets/tre-og-v020.jpg">
   <title>Tre Framework · Build in TSX. Run on Gióng.</title>
   <link rel="icon" type="image/png" href="./assets/favicon.png">
   <link rel="stylesheet" href="./ui.css">
@@ -18,7 +30,9 @@
     <a class="brand" href="./" aria-label="Tre home"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>tre</a>
     <nav class="launch-nav" aria-label="Primary">
       <a href="./quickstart.html">Docs</a>
+      <a href="./ui.html">Tre UI</a>
       <a href="./benchmarks.html">Benchmarks</a>
+      <a href="./blog/introducing-tre-v0.2.0/">Blog</a>
       <a href="https://github.com/concacotdua/tre-framework">GitHub <span aria-hidden="true">↗</span></a>
     </nav>
   </div></header>
@@ -58,6 +72,46 @@
         <div><strong>3 browsers</strong><span>Tre Dots checked with JS on and off</span></div>
         <div><strong>~70%</strong><span>Lower tracked kernel cache in the repeat run</span></div>
         <div><strong>5.4M GETs</strong><span>Per Linux target, zero errors or drops</span></div>
+      </div>
+    </section>
+
+    <section class="wrap architecture" aria-labelledby="arch-heading">
+      <div class="arch-header">
+        <div>
+          <p class="technical">Compiler-driven · Zero client boilerplate</p>
+          <h2 id="arch-heading">TSX ergonomics.<br>Native HTTP speed.</h2>
+        </div>
+        <p class="lead">Write standard TSX routes and forms. The Tre compiler lowers them to server-rendered HTML running directly on Gióng’s Rust <code>io_uring</code> engine.</p>
+      </div>
+      <div class="arch-grid">
+        <figure class="arch-diagram">
+          <img src="./assets/tre-architecture.jpg" width="1408" height="768" loading="lazy" alt="Tre Framework 4-stage pipeline: TSX Routes to Tre Compiler to Gióng Rust io_uring Runtime to Native Web Output.">
+          <figcaption><span>Pipeline</span><span>TSX → Tre Compiler → Gióng (Rust / io_uring) → Native HTML</span></figcaption>
+        </figure>
+        <div class="arch-code">
+          <div class="product-chrome">
+            <span><i aria-hidden="true"></i> notes.view.tsx</span>
+            <code>422 / 303 native</code>
+          </div>
+          <pre><code><span class="tok-k">import</span> { AppShell, SmartForm, Field, Input, Button } <span class="tok-k">from</span> <span class="tok-s">"@tre/ui"</span>;
+
+<span class="tok-k">export default function</span> <span class="tok-f">NotesPage</span>({ draft, errors }) {
+  <span class="tok-k">return</span> (
+    &lt;<span class="tok-t">AppShell</span> id=<span class="tok-s">"notes"</span>&gt;
+      &lt;<span class="tok-t">SmartForm</span> action=<span class="tok-s">"/notes"</span> method=<span class="tok-s">"post"</span>&gt;
+        &lt;<span class="tok-t">Field</span> id=<span class="tok-s">"title"</span> label=<span class="tok-s">"Title"</span> error={errors.title}&gt;
+          &lt;<span class="tok-t">Input</span> id=<span class="tok-s">"title"</span> name=<span class="tok-s">"title"</span> value={draft.title} required /&gt;
+        &lt;/<span class="tok-t">Field</span>&gt;
+        &lt;<span class="tok-t">Button</span> type=<span class="tok-s">"submit"</span>&gt;Save note&lt;/<span class="tok-t">Button</span>&gt;
+      &lt;/<span class="tok-t">SmartForm</span>&gt;
+    &lt;/<span class="tok-t">AppShell</span>&gt;
+  );
+}</code></pre>
+          <div class="arch-code-foot">
+            <span>Works identically with JavaScript disabled</span>
+            <a href="./ui.html">Full Tre UI example <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -110,7 +164,13 @@
 
   <footer class="site-footer"><div class="wrap">
     <span><strong>Tre Framework</strong> · MIT</span>
-    <a href="https://github.com/giong-run/Giong">Runtime by Gióng <span aria-hidden="true">↗</span></a>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="./quickstart.html">Docs</a>
+      <a href="./ui.html">Tre UI</a>
+      <a href="./benchmarks.html">Benchmarks</a>
+      <a href="./blog/introducing-tre-v0.2.0/">Blog</a>
+      <a href="https://github.com/giong-run/Giong">Runtime by Gióng <span aria-hidden="true">↗</span></a>
+    </nav>
   </div></footer>
 </body>
 </html>

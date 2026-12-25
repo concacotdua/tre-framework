@@ -47,8 +47,8 @@
 .actions a { text-decoration: none; }
 .button-quiet { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: 1rem; border: 1px solid var(--launch-line); border-radius: var(--tre-ui-radius); color: var(--tre-ui-text); font-size: .875rem; font-weight: 650; }
 .button-quiet:hover { border-color: var(--tre-ui-control-border); background: var(--launch-panel); }
-.install { display: flex; align-items: start; gap: .6rem; margin-block: 1.5rem .55rem; padding: .7rem .65rem .7rem .85rem; background: var(--launch-panel); border: 1px solid var(--launch-line); border-radius: var(--tre-ui-radius); }
-.install code { flex: 1; color: var(--tre-ui-text); overflow-wrap: anywhere; user-select: all; }
+.install { display: flex; align-items: center; gap: .6rem; margin-block: 1.5rem .55rem; padding: .7rem .65rem .7rem .85rem; background: var(--launch-panel); border: 1px solid var(--launch-line); border-radius: var(--tre-ui-radius); }
+.install code { flex: 1; min-width: 0; color: var(--tre-ui-text); white-space: nowrap; overflow-x: auto; user-select: all; scrollbar-width: thin; }
 .install button { border: 1px solid var(--launch-line); border-radius: .25rem; padding: .28rem .46rem; color: var(--tre-ui-muted); background: var(--tre-ui-bg); cursor: pointer; font: .72rem var(--tre-ui-mono); }
 .install button:hover { color: var(--tre-ui-accent); border-color: var(--tre-ui-control-border); }
 .install-details { display: flex; flex-wrap: wrap; gap: .25rem .9rem; font-size: .75rem; color: var(--launch-muted); }
@@ -70,6 +70,21 @@
 .metric-grid > div + div { border-left: 1px solid var(--launch-line); }
 .metric-grid strong { color: var(--tre-ui-accent); font-size: clamp(1.55rem, 3vw, 2.7rem); line-height: 1; letter-spacing: -.046em; }
 .metric-grid span { color: var(--launch-muted); font-size: .82rem; }
+
+.architecture { padding-block: clamp(3.5rem, 7vw, 6rem) 0; }
+.arch-header { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 1.5rem 3rem; margin-bottom: 2rem; }
+.arch-header h2 { margin: .55rem 0 0; font-size: clamp(2rem, 3.7vw, 3.3rem); line-height: 1.04; letter-spacing: -.045em; }
+.arch-header .lead { margin: 0; font-size: 1rem; max-width: 48ch; }
+.arch-grid { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); gap: 1.5rem; align-items: stretch; }
+.arch-diagram, .arch-code { display: flex; flex-direction: column; min-width: 0; margin: 0; border: 1px solid var(--launch-line); border-radius: var(--tre-ui-radius-panel); overflow: clip; background: var(--launch-panel); }
+.arch-diagram img { display: block; width: 100%; height: 100%; object-fit: cover; background: var(--tre-ui-bg); }
+.arch-diagram figcaption, .arch-code-foot { display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: .75rem .9rem; border-top: 1px solid var(--launch-line); color: var(--launch-muted); font-size: .75rem; }
+.arch-code pre { flex: 1; margin: 0; padding: 1.05rem 1rem; overflow-x: auto; background: #0d1213; font: .78rem/1.62 var(--tre-ui-mono); color: var(--tre-ui-text); }
+.arch-code .tok-k { color: #78d69a; }
+.arch-code .tok-s { color: #b7d7c5; }
+.arch-code .tok-t { color: #95e2ae; }
+.arch-code .tok-f { color: #e9eeed; font-weight: 600; }
+.footer-links { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.35rem; font-size: .84rem; }
 
 .feature { display: grid; grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr); align-items: start; gap: clamp(2rem, 5vw, 5rem); padding-block: clamp(3.5rem, 7vw, 6.5rem); scroll-margin-top: 1rem; }
 .feature h2, .evidence h2, .benchmark-body h2 { margin: 0; font-size: clamp(2rem, 4.4vw, 4rem); line-height: 1.04; }
@@ -126,7 +141,7 @@
 @media (max-width: 58rem) {
   .hero { gap: 2rem; }
   .hero h1 { font-size: clamp(2.75rem, 6.6vw, 4.5rem); }
-  .feature { grid-template-columns: 1fr; }
+  .feature, .arch-header, .arch-grid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 43rem) {
