@@ -20,10 +20,6 @@
 }
 .launch .site-header .wrap { min-height: 4.35rem; gap: 1.25rem; }
 .launch .brand { font-family: var(--launch-display); gap: .65rem; font-size: 1.55rem; letter-spacing: -.04em; }
-.launch .mark { gap: .16rem; }
-.launch .mark i { width: .32rem; height: .82rem; }
-.launch .mark i:nth-child(2) { height: 1.12rem; }
-.launch .mark i:nth-child(3) { height: .66rem; }
 .launch-nav { display: flex; align-items: center; gap: clamp(.9rem, 2.5vw, 2rem); font-size: .875rem; margin-inline: auto; }
 .launch-nav a { white-space: nowrap; transition: color .15s ease; }
 .nav-cta {
@@ -448,6 +444,8 @@
 
 @media (max-width: 43rem) {
   .launch .wrap { width: calc(100% - 2rem); }
+  .launch .site-header .wrap { flex-wrap: wrap; gap: .4rem 1rem; padding-block: .5rem; }
+  .launch-nav { flex: 1 0 100%; flex-wrap: wrap; gap: .35rem .85rem; font-size: .8rem; }
   .hero { padding-block: 2.6rem 2.5rem; }
   .hero h1 { font-size: clamp(2.6rem, 11vw, 4rem); }
   .chart-groups { grid-template-columns: 1fr; }

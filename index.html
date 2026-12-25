@@ -3,23 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Tre is a compiler-driven TSX framework powered by Gióng’s Rust io_uring runtime. Build in TSX, ship native HTML, scale to millions of requests.">
+  <meta name="description" content="Tre is a compiler-driven TSX framework with native HTML forms and Gióng’s Rust runtime.">
   <meta name="theme-color" content="#090c0d">
+  <title>Tre Framework · Build in TSX. Run on Gióng.</title>
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Tre Framework">
   <meta property="og:title" content="Tre Framework · Build in TSX. Run on Gióng.">
-  <meta property="og:description" content="Compiler-driven TSX framework · 1.14 KB Headless UI · 50k SSE Live Regions on Gióng Rust io_uring. Try Tre v0.3.0.">
+  <meta property="og:description" content="Tre is a compiler-driven TSX framework with native HTML forms and Gióng’s Rust runtime.">
   <meta property="og:url" content="https://concacotdua.github.io/tre-framework/">
-  <meta property="og:image" content="https://concacotdua.github.io/tre-framework/assets/tre-og-v020.jpg">
-  <meta property="og:image:width" content="1408">
-  <meta property="og:image:height" content="768">
+  <meta property="og:image" content="https://concacotdua.github.io/tre-framework/assets/tre-social.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Tre Framework’s green bamboo emblem beside Build in TSX. Run on Gióng.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Tre Framework · Build in TSX. Run on Gióng.">
-  <meta name="twitter:description" content="Compiler-driven TSX framework · Native HTML · Rust io_uring runtime.">
-  <meta name="twitter:image" content="https://concacotdua.github.io/tre-framework/assets/tre-og-v020.jpg">
-  <title>Tre Framework · Build in TSX. Run on Gióng.</title>
-  <link rel="icon" type="image/svg+xml" href="./assets/tre-logo-on-dark.svg">
-  <link rel="icon" type="image/png" href="./assets/favicon.png">
+  <meta name="twitter:image" content="https://concacotdua.github.io/tre-framework/assets/tre-social.png">
+  <meta name="twitter:image:alt" content="Tre Framework’s green bamboo emblem beside Build in TSX. Run on Gióng.">
+  <link rel="icon" type="image/png" sizes="48x48" href="./assets/favicon.png">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="./assets/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
@@ -34,7 +35,7 @@
   <header class="site-header">
     <div class="wrap">
       <a class="brand" href="./" aria-label="Tre home">
-        <img class="brand-mark" src="./assets/tre-logo-on-dark.svg" alt="" width="30" height="30">
+        <img class="brand-mark" src="./assets/tre-logo.svg" alt="" width="36" height="36">
         <span>tre</span>
       </a>
       <nav class="launch-nav" aria-label="Primary">
@@ -55,8 +56,8 @@
         <div class="hero-copy">
           <a class="release-pill" href="./blog/introducing-tre-v0.2.0/">
             <span class="pill-dot" aria-hidden="true"></span>
-            <strong>v0.3.0</strong>
-            <span>Headless UI · 50k SSE Live Regions on io_uring</span>
+            <strong>v0.2.0</strong>
+            <span>Read the latest release</span>
             <span aria-hidden="true">↗</span>
           </a>
           <h1 id="hero-heading">Build in TSX.<br><em>Run on Gióng.</em></h1>
@@ -104,7 +105,7 @@
     &lt;/<span class="tok-t">Card</span>&gt;
   );
 }</code></pre>
-            <div class="wb-foot"><span>Tre v0.3.0 · Clean TSX + Live Regions</span><code>1.14 KB @tre/headless gzipped</code></div>
+            <div class="wb-foot"><span>Tre v0.3.0 candidate · Clean TSX + Live Regions</span><code>@tre/live</code></div>
           </div>
 
           <div class="wb-panel" data-panel="html" hidden>
@@ -152,16 +153,16 @@
         </article>
 
         <article class="bento-card">
-          <span class="technical">Gióng SSE · Zero-copy fan-out</span>
-          <div class="big-stat">50,000 <span>SSE</span></div>
-          <p>Concurrent HTTP/1.1 Live Region clients over Linux <code>io_uring</code> with shared <code>Arc&lt;[u8]&gt;</code> frames and Postgres <code>NOTIFY</code>.</p>
-          <a class="card-link" href="./benchmarks.html#soak">See benchmark evidence <span aria-hidden="true">↗</span></a>
+          <span class="technical">Tre v0.3.0 candidate</span>
+          <h3>Live Regions over SSE.</h3>
+          <p>Refresh public HTML fragments from PostgreSQL notifications. Tre shares one update buffer across live streams.</p>
+          <a class="card-link" href="https://github.com/giong-run/Giong/pull/1184">Follow shared streaming in Gióng <span aria-hidden="true">↗</span></a>
         </article>
 
         <article class="bento-card">
-          <span class="technical">@tre/headless · Progressive UI</span>
-          <div class="big-stat">1.14 <span>KB</span></div>
-          <p>Gzipped progressive enhancer for native <code>&lt;dialog&gt;</code>, <code>popover</code>, and forms—verified across 3 browsers with JS on and off.</p>
+          <span class="technical">Tre v0.3.0 candidate · @tre/headless</span>
+          <h3>Native HTML controls.</h3>
+          <p>Use native <code>&lt;dialog&gt;</code>, <code>popover</code>, and forms. Start with HTML and add the optional enhancer for richer keyboard and dialog behavior.</p>
           <a class="card-link" href="./ui.html">Explore Bụi Tre UI <span aria-hidden="true">↗</span></a>
         </article>
       </div>
