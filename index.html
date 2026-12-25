@@ -8,7 +8,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Tre Framework">
   <meta property="og:title" content="Tre Framework · Build in TSX. Run on Gióng.">
-  <meta property="og:description" content="Compiler-driven TSX framework · Native HTML · Rust io_uring runtime. Try Tre v0.2.0.">
+  <meta property="og:description" content="Compiler-driven TSX framework · 1.14 KB Headless UI · 50k SSE Live Regions on Gióng Rust io_uring. Try Tre v0.3.0.">
   <meta property="og:url" content="https://concacotdua.github.io/tre-framework/">
   <meta property="og:image" content="https://concacotdua.github.io/tre-framework/assets/tre-og-v020.jpg">
   <meta property="og:image:width" content="1408">
@@ -54,8 +54,8 @@
         <div class="hero-copy">
           <a class="release-pill" href="./blog/introducing-tre-v0.2.0/">
             <span class="pill-dot" aria-hidden="true"></span>
-            <strong>v0.2.0</strong>
-            <span>Introducing Tre · Rust io_uring</span>
+            <strong>v0.3.0</strong>
+            <span>Headless UI · 50k SSE Live Regions on io_uring</span>
             <span aria-hidden="true">↗</span>
           </a>
           <h1 id="hero-heading">Build in TSX.<br><em>Run on Gióng.</em></h1>
@@ -87,21 +87,23 @@
           </div>
 
           <div class="wb-panel" data-panel="tsx">
-            <pre><code><span class="tok-k">import</span> { AppShell, SmartForm, Field, Input, Button } <span class="tok-k">from</span> <span class="tok-s">"@tre/ui"</span>;
+            <pre><code><span class="tok-k">import</span> { LiveRegion } <span class="tok-k">from</span> <span class="tok-s">"@tre/live"</span>;
+<span class="tok-k">import</span> { Card, Form, Field, Button } <span class="tok-k">from</span> <span class="tok-s">"@tre/ui"</span>;
 
-<span class="tok-k">export default function</span> <span class="tok-f">NotesPage</span>({ draft, errors }) {
+<span class="tok-k">export default function</span> <span class="tok-f">LiveBoard</span>({ tasks }) {
   <span class="tok-k">return</span> (
-    &lt;<span class="tok-t">AppShell</span> id=<span class="tok-s">"notes"</span>&gt;
-      &lt;<span class="tok-t">SmartForm</span> action=<span class="tok-s">"/notes"</span> method=<span class="tok-s">"post"</span>&gt;
-        &lt;<span class="tok-t">Field</span> id=<span class="tok-s">"title"</span> label=<span class="tok-s">"Title"</span> error={errors.title}&gt;
-          &lt;<span class="tok-t">Input</span> id=<span class="tok-s">"title"</span> name=<span class="tok-s">"title"</span> value={draft.title} required /&gt;
-        &lt;/<span class="tok-t">Field</span>&gt;
-        &lt;<span class="tok-t">Button</span> type=<span class="tok-s">"submit"</span>&gt;Save note&lt;/<span class="tok-t">Button</span>&gt;
-      &lt;/<span class="tok-t">SmartForm</span>&gt;
-    &lt;/<span class="tok-t">AppShell</span>&gt;
+    &lt;<span class="tok-t">Card</span> title=<span class="tok-s">"New task"</span>&gt;
+      &lt;<span class="tok-t">Form</span>&gt;
+        &lt;<span class="tok-t">Field</span> name=<span class="tok-s">"title"</span> label=<span class="tok-s">"Task title"</span> required maxLength={80} /&gt;
+        &lt;<span class="tok-t">Button</span>&gt;Add task&lt;/<span class="tok-t">Button</span>&gt;
+      &lt;/<span class="tok-t">Form</span>&gt;
+      &lt;<span class="tok-t">LiveRegion</span> id=<span class="tok-s">"task-list"</span> topic=<span class="tok-s">"board:main"</span>&gt;
+        &lt;<span class="tok-t">ul</span>&gt;{tasks.map(t =&gt; &lt;<span class="tok-t">li</span> key={t.id}&gt;{t.title}&lt;/<span class="tok-t">li</span>&gt;)}&lt;/<span class="tok-t">ul</span>&gt;
+      &lt;/<span class="tok-t">LiveRegion</span>&gt;
+    &lt;/<span class="tok-t">Card</span>&gt;
   );
 }</code></pre>
-            <div class="wb-foot"><span>Ahead-of-time TSX compiler</span><code>0 KB client runtime required</code></div>
+            <div class="wb-foot"><span>Tre v0.3.0 · Clean TSX + Live Regions</span><code>1.14 KB @tre/headless gzipped</code></div>
           </div>
 
           <div class="wb-panel" data-panel="html" hidden>
@@ -149,16 +151,16 @@
         </article>
 
         <article class="bento-card">
-          <span class="technical">Accelerated soak · 5 hours</span>
-          <div class="big-stat">5.4M <span>GETs</span></div>
-          <p>600 windows at 300 GET/s per Linux target with <strong>zero errors or drops</strong>. Worst-window p99: 2.071 ms (ARM64).</p>
-          <a class="card-link" href="./benchmarks.html#soak">See window data <span aria-hidden="true">↗</span></a>
+          <span class="technical">Gióng SSE · Zero-copy fan-out</span>
+          <div class="big-stat">50,000 <span>SSE</span></div>
+          <p>Concurrent HTTP/1.1 Live Region clients over Linux <code>io_uring</code> with shared <code>Arc&lt;[u8]&gt;</code> frames and Postgres <code>NOTIFY</code>.</p>
+          <a class="card-link" href="./benchmarks.html#soak">See benchmark evidence <span aria-hidden="true">↗</span></a>
         </article>
 
         <article class="bento-card">
-          <span class="technical">Cross-engine verification</span>
-          <div class="big-stat">3 <span>Browsers</span></div>
-          <p>Chromium, Firefox, and WebKit verified end-to-end on <code>Tre Dots</code> with JavaScript both <strong>enabled and disabled</strong>.</p>
+          <span class="technical">@tre/headless · Progressive UI</span>
+          <div class="big-stat">1.14 <span>KB</span></div>
+          <p>Gzipped progressive enhancer for native <code>&lt;dialog&gt;</code>, <code>popover</code>, and forms—verified across 3 browsers with JS on and off.</p>
           <a class="card-link" href="./ui.html">Explore Bụi Tre UI <span aria-hidden="true">↗</span></a>
         </article>
       </div>
