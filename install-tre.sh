@@ -5,10 +5,10 @@ case "$(uname -s)/$(uname -m)" in
   Linux/x86_64) target=linux-amd64; download_checksum=sha256sum ;;
   Linux/aarch64|Linux/arm64) target=linux-arm64; download_checksum=sha256sum ;;
   Darwin/arm64) target=darwin-arm64; download_checksum=shasum ;;
-  *) printf '%s\n' 'Tre 0.2.0 has archives for Linux AMD64/ARM64 and Apple Silicon macOS.' >&2; exit 1 ;;
+  *) printf '%s\n' 'Tre 0.3.0 has archives for Linux AMD64/ARM64 and Apple Silicon macOS.' >&2; exit 1 ;;
 esac
 
-version=0.2.0
+version=0.3.0
 name="tre-$version-$target"
 archive="$name.tar.gz"
 base="https://github.com/concacotdua/tre-framework/releases/download/v$version"

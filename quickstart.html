@@ -42,17 +42,17 @@
       <p class="lead">Save your first PostgreSQL-backed note in under five minutes once an empty database and its connection URL are ready.</p>
 
       <div class="tre-callout">
-        <span class="tre-callout-title">Prerequisites · v0.2.0</span>
+        <span class="tre-callout-title">Prerequisites · v0.3.0</span>
         <p><strong>Platforms:</strong> Linux AMD64 / ARM64 (glibc + OpenSSL 3) or Apple Silicon macOS.</p>
-        <p><strong>Database:</strong> An empty PostgreSQL database with permission to create tables and read/write rows.</p>
+        <p><strong>Database:</strong> An empty PostgreSQL database with permission to create tables, install pgcrypto and read/write rows.</p>
       </div>
 
-      <h2 id="install">1. Install Tre v0.2.0</h2>
+      <h2 id="install">1. Install Tre v0.3.0</h2>
       <p>From a terminal with <code>curl</code>, download and run the installer. It selects the matching archive, checks its SHA-256, and installs the binary into <code>~/.local/bin</code>.</p>
       <pre><code>curl -fsSLO https://concacotdua.github.io/tre-framework/install-tre.sh &amp;&amp; sh ./install-tre.sh
 export PATH="$HOME/.local/bin:$PATH"
 tre --version</code></pre>
-      <p>Expected output is <code>tre 0.2.0</code>. See <a href="./install.html">manual installation</a> for archive and platform details.</p>
+      <p>Expected output is <code>tre 0.3.0</code>. See <a href="./install.html">manual installation</a> for archive and platform details.</p>
 
       <h2 id="run">2. Create and run the app</h2>
       <p>Replace the sample database URL below with your own. Run this from a directory where <code>tre-dots</code> can be created.</p>
@@ -60,19 +60,21 @@ tre --version</code></pre>
 tre init tre-dots
 cd tre-dots
 tre migrate --file migrations/001_notes.sql
-TRE_REQUIRE_DATABASE=1 tre dev src/routes</code></pre>
+tre migrate --file migrations/002_sessions.sql
+tre auth create you@example.com
+TRE_AUTH_LOCAL_HTTP=1 TRE_AUTH_AFTER_LOGIN=/notes tre dev src/routes</code></pre>
       <p>The dev server watches the TSX routes and uses the platform's default Gióng driver. If startup reports a database error, check the URL and the role's permissions. If migration hasn't run successfully, fix that before starting the dev server.</p>
 
       <h2 id="save">3. Save and verify a note</h2>
       <ol>
-        <li>Open <a href="http://127.0.0.1:8080/notes">the local notebook</a>, enter <kbd>First Tre Dot</kbd>, and choose <strong>Save note</strong>.</li>
+        <li>Open <a href="http://127.0.0.1:8080/login">the local sign-in page</a>, sign in, then enter <kbd>First Tre Dot</kbd>, and choose <strong>Save note</strong>.</li>
         <li>Open the new row and reload the note detail. Seeing the title again confirms the row can be loaded from PostgreSQL.</li>
         <li>Return to the notebook and search for <kbd>First Tre Dot</kbd>. The filter appears in the URL so the result can be reopened directly.</li>
       </ol>
 
       <div class="tre-callout">
         <span class="tre-callout-title">Zero-JS Sanity Check</span>
-        <p>Disable JavaScript in DevTools and submit an empty note title. Tre returns a real HTTP <strong>422 Unprocessable Entity</strong> while preserving your draft body. Enter a valid title and submit again: Tre responds with <strong>303 See Other</strong> and opens the saved note.</p>
+        <p>Disable JavaScript in DevTools and submit an empty note title. Tre returns a real HTTP <strong>422 Unprocessable Entity</strong> while preserving your draft body. Enter a valid title and submit again: Tre responds with <strong>303 See Other</strong> and redirects to the notebook.</p>
       </div>
 
       <div class="tre-preview">
@@ -83,7 +85,7 @@ TRE_REQUIRE_DATABASE=1 tre dev src/routes</code></pre>
             <tbody>
               <tr><td>Search <code>/notes?q=First</code></td><td><span class="tre-preview-badge">200 OK</span></td><td>Filtered rows rendered server-side; state lives in URL</td></tr>
               <tr><td>Submit empty title</td><td><span class="tre-preview-badge">422</span></td><td>Validation error bound inline; draft body preserved</td></tr>
-              <tr><td>Submit valid note</td><td><span class="tre-preview-badge">303</span></td><td>Post-Redirect-Get to <code>/notes/:id</code></td></tr>
+              <tr><td>Submit valid note</td><td><span class="tre-preview-badge">303</span></td><td>Post-Redirect-Get to <code>/notes</code></td></tr>
             </tbody>
           </table>
         </div>
