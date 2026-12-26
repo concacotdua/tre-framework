@@ -197,6 +197,7 @@ pub fn bundle_routes(modules: &[CompiledRouteModule], opts: BundleOptions) -> Bu
                 qrl_ids: route_qrl_ids,
                 has_loader: rm.output.has_loader,
                 has_action: rm.output.has_action,
+                session: rm.output.session,
                 live_topics: rm.output.live_topics.clone(),
                 stylesheets,
                 inline_styles: Vec::new(),
@@ -220,19 +221,19 @@ pub fn bundle_routes(modules: &[CompiledRouteModule], opts: BundleOptions) -> Bu
         assets.insert("/_tre/enhance.js".to_string(), build_enhance_asset());
     }
     if modules.iter().any(|route| aot_uses_headless(&route.output.aot_components)) {
-        let source = include_str!("../../../packages/headless/enhance.ts");
+        let source = include_str!("../embedded/packages/headless/enhance.ts");
         let script = tre_compiler::transpile_minified_ts_to_esm("headless.ts", source).unwrap_or_default();
         assets.insert("/_tre/headless.js".into(), script.into_bytes());
     }
     if modules.iter().any(|route| route.output.aot_components.iter().any(|component| {
         component.ops.iter().any(|op| matches!(op, tre_core::TemplateOp::LiveRegion { .. }))
     })) {
-        let source = include_str!("../../../packages/live/regions.ts");
+        let source = include_str!("../embedded/packages/live/regions.ts");
         let script = tre_compiler::transpile_minified_ts_to_esm("regions.ts", source).unwrap_or_default();
         assets.insert("/_tre/regions.js".into(), script.into_bytes());
     }
     if modules.iter().any(|route| !route.output.js_stream_loaders.is_empty()) {
-        assets.insert("/_tre/stream.js".to_string(), include_bytes!("../../../packages/core/src/stream.js").to_vec());
+        assets.insert("/_tre/stream.js".to_string(), include_bytes!("../embedded/packages/core/src/stream.js").to_vec());
     }
 
     BundleArtifact { manifest, assets, dev_source_maps }
@@ -347,10 +348,10 @@ pub fn build_browser_kernel_asset() -> Result<Vec<u8>, tre_core::TreError> {
 }
 
 fn build_browser_kernel(manifest: Option<&TreManifest>, minify: bool, dev_errors: bool) -> Result<Vec<u8>, tre_core::TreError> {
-    const SCHEMA_TS: &str = include_str!("../../../packages/core/src/snapshot-schema.ts");
-    const DECODER_TS: &str = include_str!("../../../packages/core/src/snapshot-decode.ts");
-    const ENCODER_TS: &str = include_str!("../../../packages/core/src/snapshot-encode.ts");
-    const KERNEL_TS: &str = include_str!("../../../packages/core/src/kernel.ts");
+    const SCHEMA_TS: &str = include_str!("../embedded/packages/core/src/snapshot-schema.ts");
+    const DECODER_TS: &str = include_str!("../embedded/packages/core/src/snapshot-decode.ts");
+    const ENCODER_TS: &str = include_str!("../embedded/packages/core/src/snapshot-encode.ts");
+    const KERNEL_TS: &str = include_str!("../embedded/packages/core/src/kernel.ts");
 
     let filtered_kernel: String = KERNEL_TS
         .lines()
@@ -481,8 +482,8 @@ fn components_use_attr(components: &[tre_core::AotComponent], names: &[&str]) ->
 
 /// Compiles the browser enhancement module. Serve it beside the bundle's `kernel.js`.
 pub fn build_enhance_asset() -> Vec<u8> {
-    const ENHANCE_TS: &str = include_str!("../../../packages/core/src/enhance.ts");
-    const LIVE_TS: &str = include_str!("../../../packages/live/src/index.ts");
+    const ENHANCE_TS: &str = include_str!("../embedded/packages/core/src/enhance.ts");
+    const LIVE_TS: &str = include_str!("../embedded/packages/live/src/index.ts");
     let source = [LIVE_TS, ENHANCE_TS].into_iter().flat_map(str::lines)
         .filter(|line| !line.starts_with("import ")).collect::<Vec<_>>().join("\n");
     let source = format!("import {{ createSignal, decodeSnapshot, type Signal, type SnapshotEntry }} from './kernel.js';\n{source}");

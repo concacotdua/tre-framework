@@ -1,49 +1,64 @@
 # Tre Dots PostgreSQL starter
 
-Run `tre init tre-dots` to scaffold the Bụi Tre notebook. The starter uses an empty PostgreSQL database and the built-in TSX `get` and `post` handlers. `/notes` uses both layouts and submits a form with or without JavaScript. `/notes/:id` reads the saved row. Run it locally or in a private test network. The example has no user accounts.
+Tre Dots is a private notebook with sign-in, search, multi-tag filtering, pagination, and note editing. All reads and writes use the signed-in account. The six combinations of Chromium, Firefox and WebKit with JavaScript on and off use the same routes and form actions.
 
-Build the CLI from the same Tre checkout as this starter. It provides the bundled `@tre/ui` views used by the notebook.
+## Run locally
 
-- **DataTable** renders PostgreSQL rows. Search, sort order and page live in the URL so the same view works on reload, with shared links and with JavaScript disabled.
-- **Form** posts to the current route action. Return `{ status: 422, errors: { title: "..." } }` to restore the submitted draft and mark the invalid field. A successful write redirects back to the notebook.
-- The dynamic detail route reads the stored row by ID and returns HTTP 404 when it is absent.
-
-With `tre` on `PATH`, set `TRE_DATABASE_URL` to the app database and run from the app root:
+Build the CLI from the same Tre checkout. It bundles the server-side `@tre/params` codecs and `@tre/ui` views.
 
 ```sh
-tre --version
+tre init tre-dots
+cd tre-dots
+# Export TRE_DATABASE_URL for your app database first.
 tre migrate --file migrations/001_notes.sql
-tre dev src/routes
-# In a second terminal:
+tre migrate --file migrations/002_sessions.sql
+```
+
+Use a PostgreSQL role that can install the `pgcrypto` extension for migration. Create your first account from the same environment:
+
+```sh
+tre auth create you@example.com
+```
+
+Tre prompts for confirmation and hides password input. Use a unique password of 8–72 UTF-8 bytes. For disposable automation, `tre auth create you@example.test --password-stdin` reads one UTF-8 line from standard input.
+
+Use the loopback HTTP option for local work. Open `http://127.0.0.1:8080` or use the address printed by the CLI.
+
+```sh
+export TRE_AUTH_LOCAL_HTTP=1 TRE_AUTH_AFTER_LOGIN=/notes
 tre doctor --no-js src/routes
-tre check src/routes
+tre dev src/routes 127.0.0.1:8080
+
+# To test the compiled app:
 tre build src/routes dist
 tre serve dist 127.0.0.1:8081
 ```
 
-The app owns its migrations. Run each file explicitly in order. `tre migrate --file` sends one SQL file to PostgreSQL and exits nonzero on failure. It does not record migration history. The starter migration runs in a transaction and can be applied twice.
+For deployment, serve the browser over HTTPS and omit `TRE_AUTH_LOCAL_HTTP` so Tre uses a Secure, HttpOnly host-only cookie. `TRE_AUTH_AFTER_LOGIN` accepts a same-site path and defaults to `/`. The starter provisions accounts through PostgreSQL. A deployment must set up its own account recovery and monitoring. Existing notes from the earlier starter have no owner and stay hidden until an administrator assigns each note to the intended account.
 
-Check `/_tre/health` for liveness and `/_tre/ready` for database readiness. When a write response is lost or PostgreSQL is unavailable, check the stored result before submitting the same mutation again.
+## Build a route
 
-To build the OCI image from the app root, set `TRE_SOURCE` to an absolute path to the Tre checkout with its Giong submodule initialized. Commit the app files first so the image records their revision:
+- Export `session = "required"` from a private page. Read `ctx.user.id` and use it in every SQL read and write for owned resources. The starter uses `session = "login"` on `/login` and `session = "logout"` on `/logout`.
+- Parse `ctx.searchParams` with `defineParams`. It contains ordered name/value pairs, including repeated `tag` parameters. `params.href()` carries the parsed filters across pagination links, and submitting the filter form starts on page 1.
+- Use `<Form>` to include the session-bound POST token. Use `<Form native>` to keep a full document navigation on authentication boundaries. Return `{ status: 422, errors: { title: "…" } }` for native and enhanced validation. `<Field value={props.title}>` uses the saved value on GET and the submitted draft on 422.
+- Tre Dots compiles its icons into a per-route SVG sprite. The notes layout opts into `@tre/motion` for native same-origin transitions and decorative parallax.
+- Session routes use private, uncached HTML and opt out of HTTP response compression to keep session-bound form tokens separate from shared representations. Public Live Regions and MCP tools cannot be declared by session routes. Successful writes redirect with 303.
+- The app owns its migrations. Apply each file in order. `/_tre/health` checks liveness and `/_tre/ready` checks the database connection.
 
-```sh
-docker build --target application --build-context tre_app=. \
-  -f "$TRE_SOURCE/docker/Dockerfile.release" \
-  --build-arg TRE_IMAGE_VERSION=0.3.0 \
-  --build-arg TRE_REVISION="$(git -C "$TRE_SOURCE" rev-parse HEAD)" \
-  --build-arg GIONG_REVISION="$(git -C "$TRE_SOURCE/Giong" rev-parse HEAD)" \
-  --build-arg TRE_APP_REVISION="$(git rev-parse HEAD)" \
-  -t tre-dots:0.3.0 "$TRE_SOURCE"
-```
+## Browser regression
 
-With `TRE_DATABASE_URL` exported and PostgreSQL reachable on a Docker network named `tre-dots-net`, apply the migration from the image, then start the same image:
+Use a disposable database. Provision two test accounts, then execute the fixture as the database owner with the same account emails:
 
 ```sh
-docker run --rm --network tre-dots-net -e TRE_DATABASE_URL \
-  --entrypoint tre tre-dots:0.3.0 migrate --file /app/migrations/001_notes.sql
-docker run --rm --network tre-dots-net -e TRE_DATABASE_URL \
-  -p 127.0.0.1:8080:8080 tre-dots:0.3.0
+psql "$TRE_DATABASE_URL" -v ON_ERROR_STOP=1 \
+  -v first_email="$TRE_TEST_EMAIL" -v second_email="$TRE_TEST_SECOND_EMAIL" -f test/fixtures.sql
+npm install --no-save playwright
+npx playwright install chromium firefox webkit
+node test/browser.mjs http://127.0.0.1:8081 a-unique-test-label
 ```
 
-The Chromium smoke test requires Bun, Playwright and a running app. Use a fresh label in each run because it inserts two rows. `bun test/browser.mjs http://127.0.0.1:8080 pilot-1` checks draft recovery, the native and enhanced POST, a filtered DataTable, the dynamic route's 404 and the persisted note after reload.
+Export `TRE_TEST_EMAIL`, `TRE_TEST_PASSWORD`, `TRE_TEST_SECOND_EMAIL` and `TRE_TEST_SECOND_PASSWORD` with values from your disposable accounts. The fixture gives the first account two pages of notes tagged `ideas` and `work`, and gives the second account an isolated note.
+
+## OCI
+
+Use `docker/Dockerfile.release` from a Tre source checkout with its Giong submodule initialized. Set the application build context to the starter, include both migrations and set the artifact revision arguments from your checkouts. Run the two migrations against the same database the image will use, then start the image behind HTTPS for browser access.

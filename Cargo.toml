@@ -19,23 +19,28 @@ exclude = ["Giong", "bench"]
 version = "0.3.0"
 edition = "2021"
 license = "MIT"
+repository = "https://github.com/concacotdua/tre-framework"
+homepage = "https://concacotdua.github.io/tre-framework/"
+readme = "README.md"
+keywords = ["web", "tsx", "ssr", "io-uring", "giong"]
+categories = ["web-programming::http-server"]
 
 [workspace.dependencies]
-giong = { path = "Giong" }
-giong-http = { path = "Giong/giong-http" }
-giong-web = { path = "Giong/giong-web", features = ["serde", "tls"] }
-giong-tls = { path = "Giong/giong-tls" }
-giong-redis = { path = "Giong/giong-redis" }
-giong-postgres = { path = "Giong/giong-postgres", features = ["listen"] }
-giong-mcp = { path = "Giong/giong-mcp" }
+giong = { version = "1.6.37", path = "Giong" }
+giong-http = { version = "1.6.37", path = "Giong/giong-http" }
+giong-web = { version = "1.6.37", path = "Giong/giong-web", features = ["serde", "tls"] }
+giong-tls = { version = "1.6.37", path = "Giong/giong-tls" }
+giong-redis = { version = "1.6.37", path = "Giong/giong-redis" }
+giong-postgres = { version = "1.6.37", path = "Giong/giong-postgres", features = ["listen"] }
+giong-mcp = { version = "1.6.37", path = "Giong/giong-mcp" }
 
 serde = { version = "1.0.200", features = ["derive"] }
 serde_json = "1.0.100"
 
-tre-core = { path = "crates/tre-core" }
-tre-compiler = { path = "crates/tre-compiler" }
-tre-bundler = { path = "crates/tre-bundler" }
-tre-ssr = { path = "crates/tre-ssr" }
-tre-router = { path = "crates/tre-router" }
-tre-live = { path = "crates/tre-live" }
-tre-mcp = { path = "crates/tre-mcp" }
+tre-core = { version = "0.3.0", path = "crates/tre-core" }
+tre-compiler = { version = "0.3.0", path = "crates/tre-compiler" }
+tre-bundler = { version = "0.3.0", path = "crates/tre-bundler" }
+tre-ssr = { version = "0.3.0", path = "crates/tre-ssr" }
+tre-router = { version = "0.3.0", path = "crates/tre-router" }
+tre-live = { version = "0.3.0", path = "crates/tre-live" }
+tre-mcp = { version = "0.3.0", path = "crates/tre-mcp" }

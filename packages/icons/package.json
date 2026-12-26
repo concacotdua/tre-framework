@@ -1,0 +1,13 @@
+{
+  "name": "@tre/icons",
+  "version": "0.4.0-alpha.0",
+  "description": "Zero-JS compile-time and SSR SVG icon primitives for Tre Framework.",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": "./index.ts"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  }
+}

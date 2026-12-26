@@ -28,6 +28,15 @@ pub struct InlineStyleMeta {
     pub csp_sha256: String,
 }
 
+/// Opt-in session behavior for browser routes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum SessionPolicy {
+    Login,
+    Required,
+    Logout,
+}
+
 /// Metadata for a compiled Tre route.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct RouteMeta {
@@ -40,6 +49,8 @@ pub struct RouteMeta {
     pub has_loader: bool,
     #[serde(default)]
     pub has_action: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub session: Option<SessionPolicy>,
     #[serde(default)]
     pub live_topics: Vec<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]

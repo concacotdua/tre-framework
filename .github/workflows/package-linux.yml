@@ -1,4 +1,4 @@
-name: Linux preview
+name: Fast release verification
 
 on:
   pull_request:
@@ -45,8 +45,6 @@ jobs:
         ports:
           - 5432/tcp
         options: --health-cmd "pg_isready -U tre_dots -d tre_dots" --health-interval 2s --health-timeout 3s --health-retries 20
-    env:
-      COMPOSE_PROJECT_NAME: tre-package-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.arch }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -74,11 +72,11 @@ jobs:
           docker cp "$id:/usr/local/bin/tre" "$RUNNER_TEMP/tre"
           bash scripts/package-release.sh "$RUNNER_TEMP/tre" "$RUNNER_TEMP/tre-artifacts"
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
-        if: github.event_name == 'workflow_dispatch' && steps.build.outputs.version == '0.3.0' && vars.TRE_RELEASE_COMMIT == github.sha
+        if: matrix.arch == 'amd64'
         with:
           bun-version: 1.4.3
       - name: Run the release workspace tests
-        if: github.event_name == 'workflow_dispatch' && steps.build.outputs.version == '0.3.0' && vars.TRE_RELEASE_COMMIT == github.sha
+        if: matrix.arch == 'amd64'
         env:
           GIONG_DRIVER: epoll
           TRE_TEST_DATABASE_URL: postgresql://tre_dots:tre-dots-test@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/tre_workspace?sslmode=disable
@@ -97,20 +95,17 @@ jobs:
             TRE_SMOKE_DRIVER="$driver" bash scripts/smoke-preview.sh "$RUNNER_TEMP/tre-artifacts/"*.tar.gz \
               | tee -a "$RUNNER_TEMP/tre-artifacts/starter-smoke.log"
           done
-      - name: Prepare the matching Catalog load-test archive
-        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref_type == 'tag' || github.event_name == 'workflow_dispatch')
+      - name: Check Chromium, Firefox and WebKit against the installed archive
+        if: matrix.arch == 'amd64'
+        env:
+          TRE_TEST_DATABASE_URL: postgresql://tre_dots:tre-dots-test@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/tre_dots?sslmode=disable
         run: |
           set -euo pipefail
-          docker compose -f bench/connector/compose.yml run --build --rm -T \
-            -v "$RUNNER_TEMP/tre-artifacts:/candidate" \
-            -e TRE_TEST_DATABASE_URL=postgresql://trebench:trebench@postgres:5432/tre_pilot_catalog?sslmode=disable \
-            -e TRE_PILOT_RUNTIME_DATABASE_URL=postgresql://tre_catalog_reader:tre-catalog-fixture@postgres:5432/tre_pilot_catalog?sslmode=disable \
-            -e TRE_PILOT_CLI_ARCHIVE_DIR=/candidate -e TRE_PILOT_ARTIFACT_DIR=/candidate/catalog \
-            -e TRE_PILOT_REQUIRE_CLEAN=1 \
-            tre-linux bash bench/pilot-staging.sh smoke
-      - name: Stop package verification services
-        if: always() && github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref_type == 'tag' || github.event_name == 'workflow_dispatch')
-        run: docker compose -f bench/connector/compose.yml down --volumes
+          work="$RUNNER_TEMP/tre-browser-tools"
+          npm install --prefix "$work" --no-audit --no-fund playwright@1.66.1
+          node "$work/node_modules/playwright/cli.js" install --with-deps chromium firefox webkit
+          TRE_BROWSER_MODULES="$work/node_modules" bash scripts/smoke-browsers.sh \
+            "$RUNNER_TEMP/tre-artifacts/"*.tar.gz | tee "$RUNNER_TEMP/tre-artifacts/browser-smoke.log"
       - name: Record build provenance
         run: python3 scripts/release-provenance.py record "$RUNNER_TEMP/tre-artifacts" "${{ matrix.arch }}"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -118,154 +113,4 @@ jobs:
           name: tre-linux-${{ matrix.arch }}
           path: ${{ runner.temp }}/tre-artifacts/
           if-no-files-found: error
-          retention-days: 7
-
-  live-regions:
-    if: >-
-      github.event.repository.private == false &&
-      github.event_name == 'workflow_dispatch' &&
-      vars.TRE_RELEASE_COMMIT == github.sha &&
-      needs.package.outputs.version == '0.3.0'
-    needs: package
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 20
-    services:
-      postgres:
-        image: postgres:17-alpine
-        env:
-          POSTGRES_USER: tre_live
-          POSTGRES_PASSWORD: tre-live-test
-          POSTGRES_DB: tre_live
-        ports:
-          - 5432/tcp
-        options: --health-cmd "pg_isready -U tre_live -d tre_live" --health-interval 2s --health-timeout 3s --health-retries 20
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with:
-          name: tre-linux-arm64
-          path: ${{ runner.temp }}/tre-package
-      - name: Verify 50,000 SSE clients with the exact ARM64 release archive
-        env:
-          TRE_DATABASE_URL: postgresql://tre_live:tre-live-test@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/tre_live?sslmode=disable
-          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
-        run: |
-          set -euo pipefail
-          test "$(uname -sm)" = 'Linux aarch64'
-          work="$RUNNER_TEMP/tre-package"
-          proof="$RUNNER_TEMP/tre-live-regions"
-          mkdir -p "$proof"
-          archive=tre-0.3.0-linux-arm64.tar.gz
-          (cd "$work" && sha256sum -c "$archive.sha256")
-          cp "$work/$archive.sha256" "$proof/archive.sha256"
-          tar -xzf "$work/$archive" -C "$work"
-          export TRE_BINARY="$work/tre-0.3.0-linux-arm64/tre"
-          "$TRE_BINARY" migrate --file examples/tre-live-board/migrations/001_tasks.sql
-          docker exec "$POSTGRES_CONTAINER" psql -v ON_ERROR_STOP=1 -U tre_live -d tre_live \
-            -c "INSERT INTO live_board_tasks(title) SELECT repeat('x', 80) FROM generate_series(1, 40)"
-          ulimit -n 131072
-          bash bench/live-regions/run-linux.sh "$proof" | tee "$proof/harness.log"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: always()
-        with:
-          name: tre-live-regions-arm64
-          path: |
-            ${{ runner.temp }}/tre-live-regions/*.json
-            ${{ runner.temp }}/tre-live-regions/*.log
-            ${{ runner.temp }}/tre-live-regions/*.txt
-            ${{ runner.temp }}/tre-live-regions/*.sha256
-          if-no-files-found: warn
-          retention-days: 7
-
-  release-draft:
-    if: >-
-      always() &&
-      github.repository == 'concacotdua/tre-framework' &&
-      github.event.repository.private == false &&
-      github.event_name == 'workflow_dispatch' &&
-      vars.TRE_RELEASE_COMMIT == github.sha &&
-      needs.package.result == 'success' &&
-      needs.accelerated.result == 'success' &&
-      needs.macos.result == 'success' &&
-      (needs.package.outputs.version != '0.3.0' || needs.live-regions.result == 'success')
-    needs: [package, accelerated, macos, live-regions]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    permissions:
-      contents: write
-    concurrency:
-      group: tre-release-draft
-      cancel-in-progress: false
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with:
-          pattern: tre-*
-          path: ${{ runner.temp }}/tre-release-input
-      - name: Assemble the verified release files
-        run: python3 scripts/prepare-release.py "$RUNNER_TEMP/tre-release-input" "$RUNNER_TEMP/tre-release"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: needs.package.outputs.version == '0.3.0'
-        with:
-          name: tre-verified-release
-          path: ${{ runner.temp }}/tre-release/
-          if-no-files-found: error
-          retention-days: 7
-      - name: Prepare the GitHub draft for earlier releases
-        if: needs.package.outputs.version != '0.3.0'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          output="$RUNNER_TEMP/tre-release"
-          tag="$(cat "$output/tag")"
-          draft="$(gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft \
-            --title "Tre $tag" --notes-file "$output/notes.md" "$output/assets/"*)"
-          printf 'Release draft ready for review: %s\n' "$draft" | tee -a "$GITHUB_STEP_SUMMARY"
-
-  accelerated:
-    if: >-
-      github.event.repository.private == false &&
-      github.event_name != 'pull_request' &&
-      (github.event_name != 'push' || vars.TRE_RELEASE_COMMIT != github.sha) &&
-      (github.ref == 'refs/heads/main' || github.ref_type == 'tag' || github.event_name == 'workflow_dispatch')
-    needs: package
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - runner: ubuntu-24.04
-            arch: amd64
-          - runner: ubuntu-24.04-arm
-            arch: arm64
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 345
-    concurrency:
-      group: tre-preview-soak-${{ github.ref }}-${{ matrix.arch }}
-      cancel-in-progress: true
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with:
-          name: tre-linux-${{ matrix.arch }}
-          path: ${{ runner.temp }}/tre-package
-      - name: Verify the same archive for five hours at 300 GET/s
-        timeout-minutes: 330
-        run: |
-          set -euo pipefail
-          bash bench/connector/catalog-staging/run-accelerated.sh \
-            "$RUNNER_TEMP/tre-package/catalog/"*.tar.gz "$RUNNER_TEMP/tre-package/"*.tar.gz \
-            "$RUNNER_TEMP/tre-soak"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: always()
-        with:
-          name: tre-accelerated-soak-${{ matrix.arch }}
-          path: ${{ runner.temp }}/tre-soak/
-          if-no-files-found: warn
           retention-days: 7

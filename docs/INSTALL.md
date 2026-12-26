@@ -1,4 +1,4 @@
-# Install Tre 0.2.0
+# Install Tre 0.3.0
 
 ## macOS development from source
 
@@ -61,10 +61,6 @@ in a loopback development session with Tre Dev enabled and a token set.
 generation, elapsed compilation time and source diagnostics. A failed rebuild
 advances the attempt counter and keeps serving the last successful generation.
 
-From a Tre checkout, run `node scripts/verify-dev-trace.mjs http://127.0.0.1:8080 http://127.0.0.1:8082 <routes-dir>`
-with that same exported token to verify exact handler locations for 30 requests
-against a disposable Tre Dots database. The verifier inserts 20 notes.
-
 If the active linker rejects the selected macOS SDK, set `SDKROOT` to an
 installed SDK that matches the linker for the build command. For example,
 `SDKROOT="$(xcrun --sdk macosx26.5 --show-sdk-path)" cargo build --locked --release -p tre-cli`
@@ -83,7 +79,7 @@ sudo apt-get install ca-certificates libgcc-s1 libssl3
 For example, to install the `linux-arm64` archive into your own account:
 
 ```sh
-archive=tre-0.2.0-linux-arm64.tar.gz
+archive=tre-0.3.0-linux-arm64.tar.gz
 sha256sum -c "$archive.sha256"
 tar -xzf "$archive"
 install -d "$HOME/.local/bin"
@@ -98,12 +94,15 @@ Create an app in a new directory. Set `TRE_DATABASE_URL` to a PostgreSQL databas
 tre init tre-dots
 cd tre-dots
 tre migrate --file migrations/001_notes.sql
+tre migrate --file migrations/002_sessions.sql
+tre auth create you@example.com
+tre doctor --no-js src/routes
 tre check src/routes
 tre build src/routes dist
-GIONG_DRIVER=epoll TRE_REQUIRE_DATABASE=1 tre serve dist 127.0.0.1:8080
+TRE_AUTH_LOCAL_HTTP=1 TRE_AUTH_AFTER_LOGIN=/notes GIONG_DRIVER=epoll tre serve dist 127.0.0.1:8080
 ```
 
-Open `http://127.0.0.1:8080/notes` to add a note and follow its detail link. The starter is a local smoke app with no accounts. Add authentication and access controls in any deployment that handles private data. The generated README also covers OCI packaging and running its migration from the image.
+Open `http://127.0.0.1:8080/login`, sign in and write a note. This example enables loopback HTTP for development. Use HTTPS for deployment and omit `TRE_AUTH_LOCAL_HTTP`.
 
 Production builds use a compile-time small-CSS plan by default. Tre inlines at most 4 KiB of conservative, self-contained CSS per document, preserves stylesheet order, retains immutable original CSS assets for cache/rollback, and omits the unused snapshot encoder from the generated release browser kernel. URL-bearing, quoted, escaped, raw-text-sensitive or otherwise unsupported CSS remains external. Use `tre build src/routes dist --css=external` for a strict external-only deployment (including legacy CSP policies). If deploying a CSP with inline CSS, collect the exact `csp_sha256` values in each route's `inline_styles` in `tre-manifest.json` and include the quoted hash sources in `style-src`; no unsafe-inline permission is required. Enhanced navigation reuses identical inline style sets and falls back to full document navigation on a changed inline set to receive the destination CSP. The public TypeScript snapshot codec API remains complete, and older release artifacts are still supported by the new CLI.
 

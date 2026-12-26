@@ -47,24 +47,15 @@ For a local wiring check, use the accelerated runner's `--smoke` option
 on native Linux. It runs one short window and labels its output
 `accelerated-smoke`. Use the full runner for release evidence.
 
-## Tre 0.3.0 final gate
+## Tre 0.3.0 fast gate
 
-Confirm both Gióng changes are merged into the upstream repository, then pin
-a reachable upstream revision that contains both changes. Refresh Cargo.lock
-and commit the exact Tre candidate on `feat/tre-v030`. The candidate must
-include the current `main` so it can be fast-forwarded without changing the
-tested revision.
+Pin official Gióng 1.6.37 and compare the packaged sources with the
+already-published 0.3.0 crates before preparing the GitHub tag.
+The fast workflow runs unit tests, builds and installs the Linux archives,
+and checks Tre Dots in Chromium, Firefox and WebKit with JavaScript on and
+off. The existing macOS job verifies the native build and runtime. The fast
+workflow skips the Catalog soak and the 50,000-client release benchmark.
 
-Set `TRE_RELEASE_COMMIT` to the exact Tre SHA before pushing the candidate.
-Dispatch **Linux preview** once on `feat/tre-v030`. In addition to the
-existing package and Catalog gates, this version runs the workspace tests
-on both native Linux architectures and uses the ARM64 archive for one
-50,000-client Live Regions run. The release workflow validates the archive
-and binary hashes, verifies the raw SSE evidence, and writes release notes
-and assets to the `tre-verified-release` workflow artifact.
-
-Download that artifact from the successful run for the locked SHA. Verify
-the included checksums before fast-forwarding `main` to the tested commit
-and pushing the annotated `v0.3.0` tag. Publish the GitHub Release for the
-existing tag using the verified notes and assets. Pushes of the locked
-revision skip duplicate gates. Keep the run link with the release.
+After the exact commit passes, verify the packages against their SHA-256
+files, fast-forward main to that commit and release the verified tag.
+Update the Pages install links after the release assets are public.

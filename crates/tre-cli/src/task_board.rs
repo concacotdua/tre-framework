@@ -9,7 +9,7 @@ use tre_router::postgres::{Config, Error, Pool};
 use tre_router::FormFields;
 use tre_ssr::AotRenderContext;
 
-const SCHEMA: &str = include_str!("../../../examples/tre-demo/dogfood/schema.sql");
+const SCHEMA: &str = include_str!("../embedded/examples/tre-demo/dogfood/schema.sql");
 const DETAIL: &str = "/tasks/{id}";
 const TITLE_ERROR: &str = "Enter a task title between 1 and 80 characters.";
 const MAX_TITLE_CHARS: usize = 80;

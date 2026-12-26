@@ -85,6 +85,14 @@ pub(super) fn prepare(
             open(children, "input", vec![
                 ("type", literal("hidden")), ("name", literal("__tre_form")), ("value", form.attr("")),
             ], true);
+            let mut csrf = Vec::new();
+            open(&mut csrf, "input", vec![
+                ("type", literal("hidden")), ("name", literal("__tre_csrf")),
+                ("value", TemplateAttr::DynamicExpr("@tre-csrf".into())),
+            ], true);
+            children.push(TemplateOp::Conditional {
+                cond_key: "@tre-csrf !== undefined".into(), truthy: csrf, falsy: Vec::new(),
+            });
             message(children, &form.state("error"), form.attr("-error"), styled);
             ctx.ui_form = Some(form);
         }
@@ -130,7 +138,7 @@ pub(super) fn field(
     };
     if name.is_empty()
         || !name.bytes().all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'-' | b'.'))
-        || name == "__tre_form"
+        || matches!(name.as_str(), "__tre_form" | "__tre_csrf")
         || has_children
     {
         ctx.unsupported(span, "Field shorthand (use a field name and omit children)");
@@ -170,19 +178,31 @@ pub(super) fn field(
     }
     let draft = ctx.ui_form.as_ref().filter(|_| preserve_draft)
         .map(|form| form.state(&format!("draft.{name}")));
+    let initial = bindings.remove("value");
     if kind == "input" {
         if let Some(key) = draft {
-            attrs.push(("value", when(&format!("{key} !== undefined"), TemplateAttr::DynamicExpr(key))));
+            let cond_key = format!("{key} !== undefined");
+            attrs.push(("value", TemplateAttr::Conditional {
+                cond_key, truthy: Some(Box::new(TemplateAttr::DynamicExpr(key))), falsy: initial.map(Box::new),
+            }));
+        } else if let Some(value) = initial {
+            attrs.push(("value", value));
         }
         open(out, kind, attrs, true);
     } else {
         open(out, kind, attrs, false);
         if let Some(key) = draft {
+            let mut fallback = Vec::new();
+            if let Some(value) = initial {
+                text(&mut fallback, value);
+            }
             out.push(TemplateOp::Conditional {
                 cond_key: format!("{key} !== undefined"),
                 truthy: vec![TemplateOp::DynamicText(key)],
-                falsy: Vec::new(),
+                falsy: fallback,
             });
+        } else if let Some(value) = initial {
+            text(out, value);
         }
         close(out, kind);
     }

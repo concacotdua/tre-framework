@@ -86,3 +86,18 @@ body { margin: 0; background: var(--tre-ui-bg); }
   .dots-filter { grid-template-columns: minmax(0, 1fr) auto; }
   .dots-filter input { grid-column: 1 / -1; }
 }
+
+.dots-auth { max-width: 32rem; }
+.dots-auth .tre-ui-card { padding: 1.5rem; }
+.dots-auth form, .dots-detail form { display: grid; gap: .75rem; margin-top: 1rem; }
+.dots-auth form label { color: var(--dots-muted); }
+.dots-session { display: flex; justify-content: end; width: min(calc(100% - 2.5rem), 68rem); margin: 1rem auto -1rem; }
+.dots-tags { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .5rem 1rem; border: 0; padding: .25rem 0 0; }
+.dots-tags legend, .dots-note-tags { font-size: .8125rem; color: var(--dots-muted); }
+.dots-tags label { display: inline-flex; align-items: center; gap: .3rem; }
+.dots-tags input { margin: 0; accent-color: var(--dots-accent); }
+.dots-detail-actions { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1.25rem; }
+.dots-detail-actions form { margin-top: 0; }
+
+.dots-main .tre-ui-button > svg, .dots-session .tre-ui-button > svg { flex: none; }
+.dots-note-arrow > svg { display: block; }

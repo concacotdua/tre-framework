@@ -246,7 +246,7 @@ export async function handleNavClick(anchor: Element, ev: MouseEvent): Promise<v
 }
 
 export async function handleEnhancedSubmit(form: HTMLFormElement, ev: SubmitEvent): Promise<void> {
-  if (ev.defaultPrevented) return;
+  if (ev.defaultPrevented || form.hasAttribute("data-tre-native")) return;
   if (pendingForms.has(form)) {
     ev.preventDefault();
     return;
