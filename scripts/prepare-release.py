@@ -17,7 +17,8 @@ import tomllib
 
 ROOT = Path(__file__).resolve().parents[1]
 ARCHITECTURES = {"amd64": "x64", "arm64": "arm64"}
-RELEASE_VERSIONS = {"0.1.0", "0.2.0", "0.3.0"}
+RELEASE_VERSIONS = {"0.1.0", "0.2.0", "0.3.0", "0.4.0"}
+LIVE_REGIONS_RELEASES = {"0.3.0", "0.4.0"}
 LIVE_CONNECTIONS = 50_000
 
 
@@ -51,13 +52,14 @@ def verify_architecture(inputs, version, arch, revision, giong, run):
     if version == "0.1.0":
         expected_smoke = {"PASS install, migrate, serve, and persisted PostgreSQL form write"}
     else:
+        sign_in = "sign-in, " if version == "0.4.0" else ""
         expected_smoke = {
-            f"PASS {driver} install, migrate, serve, PostgreSQL write, DataTable filter, "
+            f"PASS {driver} install, migrate, serve, {sign_in}PostgreSQL write, DataTable filter, "
             "SmartForm draft recovery and route 404"
             for driver in ("epoll", "io_uring")
         }
     require(expected_smoke <= smoke, f"{arch}: missing required Tre Dots smoke results")
-    if version == "0.3.0":
+    if version in LIVE_REGIONS_RELEASES:
         workspace = (package / "workspace-tests.log").read_text().splitlines()
         require(workspace and workspace[-1] == "PASS cargo test --locked --workspace and bun test ./packages",
                 f"{arch}: missing workspace test completion")
@@ -96,7 +98,7 @@ def verify_architecture(inputs, version, arch, revision, giong, run):
     return (archive, checksum, provenance), result
 
 
-def verify_live_regions(inputs, archive):
+def verify_live_regions(inputs, archive, version):
     live = inputs / "tre-live-regions-arm64"
     require((live / "archive.sha256").read_text() == archive.with_name(archive.name + ".sha256").read_text(),
             "Live Regions used a different ARM64 archive")
@@ -106,7 +108,7 @@ def verify_live_regions(inputs, archive):
             digest = hashlib.file_digest(binary, "sha256").hexdigest()
     require((live / "tre-cli.sha256").read_text().split()[0] == digest,
             "Live Regions used a different CLI binary")
-    require((live / "tre-version.txt").read_text().strip() == "tre 0.3.0",
+    require((live / "tre-version.txt").read_text().strip() == f"tre {version}",
             "Live Regions used a different Tre version")
     runner = (live / "runner.txt").read_text().strip()
     require(runner.startswith("Linux ") and runner.endswith(" aarch64") and
@@ -144,6 +146,8 @@ def main():
     version = tomllib.loads((ROOT / "Cargo.toml").read_text())["workspace"]["package"]["version"]
     require(version in RELEASE_VERSIONS, f"This release workflow does not support Tre {version}")
     revision = os.environ["GITHUB_SHA"]
+    checked_out = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    require(checked_out == revision, "The release checkout differs from the workflow SHA")
     giong = subprocess.check_output(["git", "rev-parse", "HEAD:Giong"], cwd=ROOT, text=True).strip()
     run = f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
     results = {arch: verify_architecture(args.inputs, version, arch, revision, giong, run) for arch in ARCHITECTURES}
@@ -162,11 +166,11 @@ def main():
     table = ["| Linux | Install, migrate, serve and form write | Soak windows | Errors / dropped | Worst p99 |",
              "| --- | --- | ---: | ---: | ---: |", *rows]
     details = ""
-    if version == "0.3.0":
-        report, runner, p99_ms, peak_mib = verify_live_regions(inputs, results["arm64"][0][0])
+    if version in LIVE_REGIONS_RELEASES:
+        report, runner, p99_ms, peak_mib = verify_live_regions(inputs, results["arm64"][0][0], version)
         shutil.copy2(report, assets / "live-regions-arm64.json")
         shutil.copy2(report.with_name("runner.txt"), assets / "live-regions-arm64-runner.txt")
-        head = head.replace("# Tre 0.3.0 release draft", "# Tre 0.3.0", 1)
+        head = head.replace(f"# Tre {version} release draft", f"# Tre {version}", 1)
         details = (
             "Both Linux architectures passed the Rust workspace and package tests. "
             "The Catalog soak ran at 300 GET/s for five hours per architecture.\n\n"

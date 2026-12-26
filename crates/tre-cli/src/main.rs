@@ -3,6 +3,7 @@ use std::process;
 
 use tre_cli::{build_project_with_style_delivery, StyleDelivery, check_project, explain_code, generate_error_docs, run_dev_server_with_inspect, run_release_server};
 
+mod auth;
 mod doctor;
 mod task_board;
 mod starter;
@@ -82,6 +83,12 @@ fn main() {
                 process::exit(1);
             }
         }
+        "auth" => {
+            if let Err(error) = auth::run(&args[2..]) {
+                eprintln!("tre auth: {error}");
+                process::exit(1);
+            }
+        }
         "migrate" => {
             let result = match &args[2..] {
                 [target] if target == "task-board" => task_board::migrate(),
@@ -99,6 +106,25 @@ fn main() {
             match check_project(Path::new(root)) {
                 Ok(mods) => {
                     println!("tre check: {} route module(s) verified clean", mods.len());
+                }
+                Err(errs) => {
+                    for e in errs {
+                        eprintln!("{}", e.explain());
+                    }
+                    process::exit(1);
+                }
+            }
+        }
+        "routes" => {
+            let root = args.get(2).map(String::as_str).unwrap_or("src/routes");
+            match check_project(Path::new(root)) {
+                Ok(mods) => {
+                    println!("{:<28} {:<12} {}", "ROUTE", "METHODS", "MODULE");
+                    for m in &mods {
+                        let methods = if m.output.has_action { "GET, POST" } else { "GET" };
+                        println!("{:<28} {:<12} {}", m.route_pattern, methods, m.output.module_path);
+                    }
+                    println!("\n{} route(s) in {}", mods.len(), root);
                 }
                 Err(errs) => {
                     for e in errs {
@@ -160,7 +186,7 @@ fn main() {
             println!("{}", tre_mcp::LLMS_TXT);
         }
         _ => {
-            println!("Tre Framework CLI (`tre`)\nUsage:\n  tre --version\n  tre init <new-app-dir>\n  tre dev [--inspect] [--mcp <addr>] [routes_dir] [addr]\n  tre serve <out_dir> [addr] [task-board]\n  tre migrate --file <migration.sql>\n  tre migrate task-board\n  tre check <routes_dir>\n  tre doctor --no-js [routes_dir]\n  tre build <routes_dir> <out_dir> [--css=inline-small|--css=external]\n  tre explain <TRE-Qxxxx>\n  tre gen-docs [out_dir]\n  tre llms-txt\n\nSet TRE_MCP_ADDR and TRE_MCP_TOKEN to enable the release MCP listener.");
+            println!("Tre Framework CLI (`tre`)\nUsage:\n  tre --version\n  tre init <new-app-dir>\n  tre dev [--inspect] [--mcp <addr>] [routes_dir] [addr]\n  tre serve <out_dir> [addr] [task-board]\n  tre migrate --file <migration.sql>\n  tre migrate task-board\n  tre auth create <email> [--password-stdin]\n  tre check <routes_dir>\n  tre doctor --no-js [routes_dir]\n  tre build <routes_dir> <out_dir> [--css=inline-small|--css=external]\n  tre explain <TRE-Qxxxx>\n  tre gen-docs [out_dir]\n  tre llms-txt\n\nSet TRE_MCP_ADDR and TRE_MCP_TOKEN to enable the release MCP listener.");
         }
     }
 }

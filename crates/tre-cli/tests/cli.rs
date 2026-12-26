@@ -17,8 +17,23 @@ fn scaffolded_apps_check_and_build_identically_from_different_paths() {
     for app in &apps {
         assert!(std::process::Command::new(binary).arg("init").arg(app).status().unwrap().success());
         let routes = app.join("src/routes");
-        assert_eq!(tre_cli::check_project(&routes).unwrap().len(), 3);
-        build_project(&routes, &app.join("dist")).unwrap();
+        assert_eq!(tre_cli::check_project(&routes).unwrap().len(), 5);
+        let artifact = build_project(&routes, &app.join("dist")).unwrap();
+        use tre_core::manifest::SessionPolicy;
+        assert_eq!(artifact.manifest.routes["/login"].session, Some(SessionPolicy::Login));
+        assert_eq!(artifact.manifest.routes["/logout"].session, Some(SessionPolicy::Logout));
+        assert_eq!(artifact.manifest.routes["/notes/{id}"].session, Some(SessionPolicy::Required));
+        let notes = &artifact.manifest.routes["/notes"];
+        assert!(notes.stylesheets.iter().any(|sheet| {
+            String::from_utf8_lossy(&artifact.assets[sheet]).contains("@view-transition")
+        }));
+        assert!(notes.qrl_ids.iter().all(|id| {
+            let chunk = &artifact.manifest.chunks[id];
+            !String::from_utf8_lossy(&artifact.assets[&chunk.path]).contains("__tre_h(Icon")
+        }));
+        assert!(app.join("migrations/002_sessions.sql").is_file());
+        let release: serde_json::Value = serde_json::from_slice(&fs::read(app.join("dist/tre-release.json")).unwrap()).unwrap();
+        assert_eq!(release["version"], 6);
     }
     assert_eq!(fs::read(apps[0].join("dist/tre-release.json")).unwrap(), fs::read(apps[1].join("dist/tre-release.json")).unwrap());
     let marker = apps[0].join("README.md");

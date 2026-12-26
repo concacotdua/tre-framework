@@ -106,7 +106,6 @@ pub(crate) fn listen(hub: RegionHub, config: Option<(Config, String)>) {
                     hub.pg_reconnected();
                 }
                 connected_before = true;
-                listener.set_auto_reconnect(false);
                 attempts = 0;
                 hub.invalidate_all();
                 loop {

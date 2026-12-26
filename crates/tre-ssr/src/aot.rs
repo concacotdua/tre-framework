@@ -9,7 +9,7 @@ use crate::html::HtmlWriter;
 use crate::stream::{render_streaming_response, SsrPageSpec, SuspenseTask};
 
 /// Context passed into the zero-JS Track A AOT template executor.
-#[derive(Debug, Default)]
+#[derive(Clone, Debug, Default)]
 pub struct AotRenderContext {
     /// Initial signal values keyed by slot index.
     pub signals: BTreeMap<u32, SnapshotValue>,

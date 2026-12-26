@@ -68,3 +68,21 @@ the included checksums before fast-forwarding `main` to the tested commit
 and pushing the annotated `v0.3.0` tag. Publish the GitHub Release for the
 existing tag using the verified notes and assets. Pushes of the locked
 revision skip duplicate gates. Keep the run link with the release.
+
+## Tre 0.4.0 final gate
+
+The preparation branch builds locally with the current official Gióng
+baseline. After both upstream PRs merge and Tre `v0.3.0` is published,
+bring the released `v0.3.0` commit into the `v0.4.0` history. Pin an official
+Gióng revision whose ancestry includes both PRs and update Cargo.lock.
+Restore `BodySender::send_shared` and `Listener::set_auto_reconnect(false)`
+in the live transport when replacing the temporary compatibility calls.
+
+Commit the final, clean checkout. Set `TRE_RELEASE_COMMIT` to its exact
+SHA. Dispatch **Linux preview** once on that branch and record the run ID.
+The locked run checks upstream ancestry, macOS native tests, Linux
+AMD64/ARM64 workspace and starter verification, the retained 50,000 SSE
+gate and the five-hour Catalog soak on both exact Linux archives. Require
+600/600 windows per architecture and verify the uploaded
+`tre-verified-release` checksums against the run provenance. Review the
+assembly and evidence before any release tag or publication.

@@ -635,6 +635,15 @@ fn lower_jsx_element(
                         }
                     }
                 }
+                if imports.get(&tag).is_some_and(|reference| {
+                    reference.module == crate::TRE_ICONS_MODULE && reference.export == "Icon"
+                }) {
+                    if !el.children.is_empty() || !crate::icons::lower(&bindings, out) {
+                        ctx.unsupported(el.opening_element.span,
+                            "Icon (use a built-in literal name, optional literal label and size, and omit children)");
+                    }
+                    return;
+                }
                 if is_live_region {
                     let result = ui::live_region(&bindings);
                     if let Some((id, topic, fallback_refresh)) = result {

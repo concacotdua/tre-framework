@@ -7,6 +7,7 @@ mod route_profile;
 mod dev_indicator;
 mod gzip_head;
 mod flash;
+mod session;
 mod live_regions;
 mod form_state;
 mod native_read;
@@ -193,8 +194,8 @@ struct RouteSource {
 }
 
 const TRE_UI_SOURCE_ID: &str = "/@tre/ui/ui.view.tsx";
-const TRE_UI_SOURCE: &str = include_str!("../../../packages/ui/ui.view.tsx");
-const TRE_UI_CSS: &str = include_str!("../../../packages/ui/ui.css");
+const TRE_UI_SOURCE: &str = include_str!("../embedded/packages/ui/ui.view.tsx");
+const TRE_UI_CSS: &str = include_str!("../embedded/packages/ui/ui.css");
 
 fn load_css_imports(root: &Path, file: &Path, output: &mut tre_compiler::CompileOutput) -> Result<(), TreError> {
     if output.css_imports.is_empty() && output.view_css_imports.is_empty() {
@@ -210,7 +211,15 @@ fn load_css_imports(root: &Path, file: &Path, output: &mut tre_compiler::Compile
     let mut stylesheets = Vec::new();
     let mut seen = std::collections::BTreeSet::new();
     let mut seen_ui = false;
+    let mut seen_motion = false;
     for (module, parent, path) in imports {
+        if path == tre_compiler::TRE_MOTION_CSS {
+            if !seen_motion {
+                stylesheets.push(include_str!("../embedded/packages/motion/motion.css").to_owned());
+                seen_motion = true;
+            }
+            continue;
+        }
         let error = |message| TreError::from_code(TreCode::Q0104, message).with_location(module);
         if module == TRE_UI_SOURCE_ID {
             if path != "./ui.css" {
@@ -260,13 +269,17 @@ fn compile_route_plan(root: &Path, source_maps: bool) -> Result<RoutePlan, Vec<T
             .with_location(source_root.to_string_lossy())]
     })?;
     let load_view = |module: &str, specifier: &str| {
+        if specifier == tre_compiler::TRE_ICONS {
+            return Ok((tre_compiler::TRE_ICONS_MODULE.to_owned(),
+                include_str!("../embedded/packages/icons/icon.view.tsx").to_owned()));
+        }
         if specifier == tre_compiler::TRE_LIVE {
             return Ok((tre_compiler::TRE_LIVE_MODULE.to_owned(),
-                include_str!("../../../packages/live/region.view.tsx").to_owned()));
+                include_str!("../embedded/packages/live/region.view.tsx").to_owned()));
         }
         if specifier == tre_compiler::TRE_HEADLESS {
             return Ok((tre_compiler::TRE_HEADLESS_MODULE.to_owned(),
-                include_str!("../../../packages/headless/primitives.view.tsx").to_owned()));
+                include_str!("../embedded/packages/headless/primitives.view.tsx").to_owned()));
         }
         if matches!(specifier, tre_compiler::TRE_UI | tre_compiler::TRE_UI_VIEW) {
             return Ok((TRE_UI_SOURCE_ID.to_owned(), TRE_UI_SOURCE.to_owned()));
@@ -312,6 +325,10 @@ fn compile_route_plan(root: &Path, source_maps: bool) -> Result<RoutePlan, Vec<T
                     continue;
                 }
                 if is_layout_file(&file) {
+                    if output.session.is_some() {
+                        all_errors.push(TreError::from_code(TreCode::Q0104, "session policy belongs in a page route").with_location(rel_str));
+                        continue;
+                    }
                     if !output.js_stream_loaders.is_empty() {
                         all_errors.push(TreError::from_code(TreCode::Q0104, "deferred panels must be declared in a page route").with_location(rel_str));
                         continue;
@@ -382,6 +399,9 @@ fn compile_route_plan(root: &Path, source_maps: bool) -> Result<RoutePlan, Vec<T
     }
     for RouteSource { pattern, layout_scope, mut output } in route_entries {
         compose_layouts(&layout_chain(&layout_scope, &layouts), &mut output);
+        if let Some(page) = output.aot_components.first_mut() {
+            tre_compiler::icons::insert_sprite(page);
+        }
         if let Err(error) = match_deferred_loaders(output.aot_components.first(), Some(&output.js_stream_loaders)) {
             all_errors.push(error.with_location(&output.module_path));
         }
@@ -391,13 +411,53 @@ fn compile_route_plan(root: &Path, source_maps: bool) -> Result<RoutePlan, Vec<T
         });
     }
     if all_errors.is_empty() {
-        live_regions::metadata(modules.iter().filter_map(|route| {
+        validate_session_routes(modules.iter().map(|route| {
+            (&*route.route_pattern, route.output.session, !route.output.mcp_tools.is_empty())
+        })).map_err(|error| vec![error])?;
+        let regions = live_regions::metadata(modules.iter().filter_map(|route| {
             Some((route.route_pattern.as_str(), route.output.aot_components.first()?))
+        })).map_err(|error| vec![error])?;
+        reject_private_regions(&regions, |pattern| modules.iter().any(|route| {
+            route.route_pattern == pattern && route.output.session.is_some()
         })).map_err(|error| vec![error])?;
         Ok(RoutePlan { routes: modules, dev_handlers })
     } else {
         Err(all_errors)
     }
+}
+
+fn validate_session_routes(
+    routes: impl Iterator<Item = (impl AsRef<str>, Option<tre_core::manifest::SessionPolicy>, bool)>,
+) -> Result<(), TreError> {
+    use tre_core::manifest::SessionPolicy;
+    let mut login = false;
+    let mut protected = false;
+    for (pattern, policy, has_tools) in routes {
+        let pattern = pattern.as_ref();
+        if let Some(policy) = policy {
+            if has_tools || (policy == SessionPolicy::Login && pattern != "/login") {
+                return Err(TreError::from_code(TreCode::Q0104,
+                    format!("invalid session route `{pattern}`: login must use /login and session routes cannot export MCP tools")));
+            }
+            login |= policy == SessionPolicy::Login;
+            protected |= policy != SessionPolicy::Login;
+        }
+    }
+    if protected && !login {
+        return Err(TreError::from_code(TreCode::Q0104, "session-protected routes require a /login route"));
+    }
+    Ok(())
+}
+
+fn reject_private_regions(
+    regions: &[tre_core::manifest::LiveRegionMeta],
+    is_private: impl Fn(&str) -> bool,
+) -> Result<(), TreError> {
+    if let Some(region) = regions.iter().find(|region| is_private(&region.route)) {
+        return Err(TreError::from_code(TreCode::Q0104,
+            format!("public LiveRegion cannot render session route `{}`", region.route)));
+    }
+    Ok(())
 }
 
 /// Compiles, bundles, and writes `tre-manifest.json` + `/_tre/*.js` into `out_dir`.
@@ -513,7 +573,8 @@ pub fn explain_code(raw: &str) -> Option<String> {
 }
 
 const LEGACY_KERNEL_PATH: &str = "/_tre/kernel.js";
-const RELEASE_VERSION: u32 = 5;
+const BASE_RELEASE_VERSION: u32 = 5;
+const RELEASE_VERSION: u32 = 6;
 const FULL_RENDER_QUERY: &str = "__tre_render";
 const DEFERRED_TIMEOUT: Duration = Duration::from_secs(2);
 const POSTGRES_REQUEST_BUDGET: Duration = Duration::from_secs(1);
@@ -609,7 +670,7 @@ impl ProjectGeneration {
             }
         }
         let mut generation = Self {
-            version: if version_assets { RELEASE_VERSION } else { 1 },
+            version: if version_assets { BASE_RELEASE_VERSION } else { 1 },
             bundle,
             pages,
             kernel_path,
@@ -622,9 +683,23 @@ impl ProjectGeneration {
             asset_etags: BTreeMap::new(),
             dev_handlers: plan.dev_handlers.clone(),
         };
+        if version_assets && (generation.has_session_routes() || generation.uses_params_runtime()) {
+            generation.version = RELEASE_VERSION;
+        }
         generation.prepare_page_options(indicator).map_err(|error| vec![error])?;
         generation.prepare_static_pages().map_err(|error| vec![error])?;
         Ok(generation)
+    }
+
+    fn has_session_routes(&self) -> bool {
+        self.bundle.manifest.routes.values().any(|route| route.session.is_some())
+    }
+
+    fn uses_params_runtime(&self) -> bool {
+        self.js_loaders.values().chain(self.js_actions.values())
+            .chain(self.js_stream_loaders.values().flat_map(|handlers| handlers.values()))
+            .chain(self.mcp_tools.values().flatten().filter_map(|tool| tool.handler_js.as_ref()))
+            .any(|source| source.contains("__treParams"))
     }
 
     fn enhance_path(&self) -> Option<String> {
@@ -739,7 +814,7 @@ impl ProjectGeneration {
     fn prepare_static_pages(&mut self) -> Result<(), TreError> {
         const MIN_GZIP_HTML_BYTES: usize = 1400;
         for (pattern, route) in &self.bundle.manifest.routes {
-            if route.has_loader || route.has_action || self.js_stream_loaders.contains_key(pattern) || self.uses_flash(pattern) {
+            if route.session.is_some() || route.has_loader || route.has_action || self.js_stream_loaders.contains_key(pattern) || self.uses_flash(pattern) {
                 continue;
             }
             let bytes = self.render(pattern, &AotRenderContext::default(), 200)?.body_bytes().to_vec();
@@ -768,7 +843,16 @@ impl ProjectGeneration {
         &self, req: &Req<S>, pattern: &str, context: &AotRenderContext, status: u16,
     ) -> Result<Response, TreError> {
         let if_none_match = req.header_str("if-none-match");
-        let accepts_gzip = header_accepts_gzip(req);
+        let session = req.extension::<session::Session>();
+        let mut personalized;
+        let context = if let Some(session) = session {
+            personalized = context.clone();
+            session.populate(&mut personalized);
+            &personalized
+        } else {
+            context
+        };
+        let accepts_gzip = self.bundle.manifest.routes[pattern].session.is_none() && header_accepts_gzip(req);
         let gzip_profile = req.extension::<Rc<route_profile::RouteProfile>>().map(|profile| &profile.gzip_encode);
         self.render_inner(pattern, context, status, if_none_match, accepts_gzip, gzip_profile)
     }
@@ -943,6 +1027,9 @@ pub trait ReleaseApp: Sized + 'static {
 
     fn ready(&self) -> impl std::future::Future<Output = bool> { async { true } }
 
+    #[doc(hidden)]
+    fn session_database(&self) -> Option<&tre_router::postgres::Pool> { None }
+
     fn load(
         &self, _req: &Req<ReleaseState<Self>>, _route: &str,
     ) -> impl std::future::Future<Output = Result<AotRenderContext, TreError>> {
@@ -999,7 +1086,8 @@ impl<A> ReleaseState<A> {
 
 pub fn run_release_server(out_dir: &Path, http_addr: &str) -> std::io::Result<()> {
     let release = load_release_file(out_dir)?;
-    let require_db = std::env::var("TRE_REQUIRE_DATABASE").as_deref() == Ok("1");
+    let session_routes = release.has_session_routes();
+    let require_db = session_routes || std::env::var("TRE_REQUIRE_DATABASE").as_deref() == Ok("1");
     match std::env::var("TRE_DATABASE_URL") {
         Ok(url) if !url.trim().is_empty() => {
             tre_router::postgres::Config::from_url(&url).map_err(|_| {
@@ -1007,7 +1095,8 @@ pub fn run_release_server(out_dir: &Path, http_addr: &str) -> std::io::Result<()
             })?;
         }
         _ if require_db => return Err(std::io::Error::new(std::io::ErrorKind::InvalidInput,
-            "TRE_REQUIRE_DATABASE=1 requires TRE_DATABASE_URL")),
+            if session_routes { "session routes require TRE_DATABASE_URL" }
+            else { "TRE_REQUIRE_DATABASE=1 requires TRE_DATABASE_URL" })),
         _ => {}
     }
     let has_mcp_handlers = !release.mcp_tools.is_empty() && std::env::var_os("TRE_MCP_ADDR").is_some();
@@ -1074,6 +1163,9 @@ fn run_release_server_inner<A: ReleaseApp>(
     })) {
         return Err(invalid("release contains unbound deferred loaders".to_owned()));
     }
+    if release.version < RELEASE_VERSION && (release.has_session_routes() || release.uses_params_runtime()) {
+        return Err(invalid("Auth and Params require release format 6 or newer".to_owned()));
+    }
     let mut shapes = BTreeMap::new();
     for (route, meta) in &release.bundle.manifest.routes {
         if !route.starts_with('/') || route == "/_tre" || route.starts_with("/_tre/")
@@ -1083,7 +1175,7 @@ fn run_release_server_inner<A: ReleaseApp>(
             return Err(invalid(format!("invalid or conflicting release route `{route}`")));
         }
         let loader_bound = !meta.has_loader || A::has_loader(route) || (allow_js_handlers && release.js_loaders.contains_key(route));
-        let action_bound = !meta.has_action || A::has_action(route) || (allow_js_handlers && release.js_actions.contains_key(route));
+        let action_bound = !meta.has_action || meta.session.is_some_and(session::built_in_action) || A::has_action(route) || (allow_js_handlers && release.js_actions.contains_key(route));
         if !loader_bound || !action_bound {
             return Err(invalid(format!("release route `{route}` has an unbound loader or action")));
         }
@@ -1109,6 +1201,11 @@ fn run_release_server_inner<A: ReleaseApp>(
     let regions = live_regions::metadata(release.pages.iter().filter_map(|(path, page)| {
         Some((path.as_str(), page.as_ref()?))
     })).map_err(|error| invalid(error.explain()))?;
+    validate_session_routes(release.bundle.manifest.routes.iter().map(|(pattern, route)| {
+        (pattern.as_str(), route.session, release.mcp_tools.contains_key(pattern))
+    })).map_err(|error| invalid(error.explain()))?;
+    reject_private_regions(&regions, |pattern| release.bundle.manifest.routes[pattern].session.is_some())
+        .map_err(|error| invalid(error.explain()))?;
     if regions != release.bundle.manifest.live_regions {
         return Err(invalid("release live region metadata differs from the compiled pages".to_owned()));
     }
@@ -1381,6 +1478,7 @@ fn project_routes<A: ReleaseApp>(
         }
     }
     router.layer(DynamicPageCompression(giong_web::middleware::Compression::new().min_size(1400)))
+        .layer(session::Layer)
 }
 
 // Keep static responses on their prepared encodings and representation-specific ETags.
@@ -1393,6 +1491,10 @@ impl<A: ReleaseApp> giong_web::Middleware<ReleaseState<A>> for DynamicPageCompre
         mut req: Req<ReleaseState<A>>,
         next: giong_web::Next<'_, ReleaseState<A>>,
     ) -> Result<Response, GiongWebError> {
+        if req.route().is_some_and(|route| req.state().release.bundle.manifest.routes
+            .get(route).is_some_and(|route| route.session.is_some())) {
+            return Ok(next.run(req).await);
+        }
         let dynamic = req.route().and_then(|route| req.state().release.options.get(route))
             .is_some_and(|options| options.static_body.is_none());
         if dynamic && req.state().profile_routes && req.method() == "GET" {
@@ -1484,7 +1586,18 @@ async fn release_live_region<A: ReleaseApp>(req: Req<ReleaseState<A>>) -> Result
     live_region_response(&req, &req.state().live)
 }
 
-async fn release_page<A: ReleaseApp>(req: Req<ReleaseState<A>>) -> Result<Response, GiongWebError> {
+async fn release_page<A: ReleaseApp>(mut req: Req<ReleaseState<A>>) -> Result<Response, GiongWebError> {
+    let issued = if req.route().is_some_and(|route| req.state().release.bundle.manifest.routes[route].session
+        == Some(tre_core::manifest::SessionPolicy::Login)) && req.extension::<session::Session>().is_none() {
+        let db = req.state().app.session_database().expect("session middleware requires database");
+        match session::anonymous(db).await {
+            Ok(fresh) => req.set_extension(fresh),
+            Err(error) => return Ok(tre_error_response(&error)),
+        }
+        true
+    } else {
+        false
+    };
     let state = req.state();
     let route = req.route().unwrap_or(req.path());
     let has_panels = !state.release.options[route].deferred_slots.is_empty();
@@ -1502,6 +1615,9 @@ async fn release_page<A: ReleaseApp>(req: Req<ReleaseState<A>>) -> Result<Respon
             context.dynamics.insert("@tre-flash".into(), message.clone());
         }
         if has_panels {
+            if let Some(session) = req.extension::<session::Session>() {
+                session.populate(&mut context);
+            }
             let tasks = deferred_tasks(&req, route)?;
             if !full && flash.is_none() {
                 let full_url = full_render_url(req.query_string().unwrap_or_default());
@@ -1516,7 +1632,8 @@ async fn release_page<A: ReleaseApp>(req: Req<ReleaseState<A>>) -> Result<Respon
             Ok(if flash.is_some() { flash::clear(&req, response) } else { response })
         }).await
     }).await;
-    Ok(result.unwrap_or_else(|error| tre_error_response(&error)))
+    let response = result.unwrap_or_else(|error| tre_error_response(&error));
+    Ok(if issued { session::write_cookie(&req, response, req.extension::<session::Session>()) } else { response })
 }
 
 fn full_render_url(query: &str) -> String {
@@ -1564,10 +1681,36 @@ fn deferred_tasks<A: ReleaseApp>(req: &Req<ReleaseState<A>>, route: &str) -> Res
 }
 
 async fn release_form<A: ReleaseApp>(
-    req: Req<ReleaseState<A>>, fields: tre_router::FormFields,
+    req: Req<ReleaseState<A>>, mut fields: tre_router::FormFields,
 ) -> Result<Response, TreError> {
+    use tre_core::manifest::SessionPolicy;
     let route = req.route().unwrap_or(req.path());
-    req.state().app.submit(&req, route, fields).await
+    let state = req.state();
+    if let Some(policy) = state.release.bundle.manifest.routes[route].session {
+        let current = req.extension::<session::Session>().ok_or_else(|| {
+            TreError::from_code(TreCode::Q0303, "Open the form before submitting it")
+        })?;
+        session::check_csrf(current, &mut fields)?;
+        let db = state.app.session_database().expect("session middleware requires database");
+        match policy {
+            SessionPolicy::Login => {
+                let email = fields.get("email").map_or("", String::as_str);
+                let password = fields.get("password").map_or("", String::as_str);
+                if let Some(fresh) = session::login(db, current, email, password).await? {
+                    return Ok(session::write_cookie(&req, session::redirect(&session::after_login()), Some(&fresh)));
+                }
+                let mut context = AotRenderContext::default();
+                context.dynamics.insert("props.error".into(), "Email or password is incorrect.".into());
+                return state.release.render_for_request(&req, route, &context, 401);
+            }
+            SessionPolicy::Logout => {
+                session::logout(db, current).await?;
+                return Ok(session::write_cookie(&req, session::redirect("/login"), None));
+            }
+            SessionPolicy::Required => {}
+        }
+    }
+    state.app.submit(&req, route, fields).await
 }
 
 struct JsReleaseApp {
@@ -1633,6 +1776,9 @@ impl JsReleaseApp {
                     .filter(|&n| n >= 1)
                     .unwrap_or(2);
                 Some(tre_router::postgres::Pool::new(config, max))
+            }
+            _ if release.has_session_routes() => {
+                return Err(TreError::from_code(TreCode::Q0104, "session routes require TRE_DATABASE_URL"));
             }
             _ => None,
         };
@@ -1831,6 +1977,17 @@ function __trePlanResume(id, ok, payload) {
 }
 "#,
     );
+    if release.uses_params_runtime() {
+        let params = tre_compiler::transpile::transpile_ts_to_esm(
+            "@tre/params/index.ts", include_str!("../embedded/packages/params/index.ts"),
+        )?;
+        boot.push_str("const __treParams = (() => {\n");
+        for line in params.lines() {
+            boot.push_str(line.strip_prefix("export ").unwrap_or(line));
+            boot.push('\n');
+        }
+        boot.push_str("return Object.freeze({ defineParams, string, int, bool, oneOf, list }); })();\n");
+    }
     for (route, code) in &release.js_loaders {
         let key = serde_json::to_string(route).map_err(|e| TreError::from_code(TreCode::Q0202, e.to_string()))?;
         boot.push_str(&format!("__treLoaders[{key}] = {code};\n"));
@@ -2264,13 +2421,21 @@ fn percent_decode_form_component(raw: &str) -> String {
 
 fn build_js_req_ctx<S>(req: &Req<S>, route: &str, fields: Option<&tre_router::FormFields>) -> Result<String, TreError> {
     #[derive(serde::Serialize)]
+    struct UserContext {
+        id: String,
+    }
+    #[derive(serde::Serialize)]
+    #[serde(rename_all = "camelCase")]
     struct RequestContext<'a> {
         #[serde(skip_serializing_if = "Option::is_none")]
         fields: Option<&'a tre_router::FormFields>,
         params: BTreeMap<&'a str, &'a str>,
         path: &'a str,
-        query: BTreeMap<String, String>,
+        query: BTreeMap<&'a str, &'a str>,
         route: &'a str,
+        search_params: &'a [(String, String)],
+        #[serde(skip_serializing_if = "Option::is_none")]
+        user: Option<UserContext>,
     }
 
     let mut params = BTreeMap::new();
@@ -2285,17 +2450,22 @@ fn build_js_req_ctx<S>(req: &Req<S>, route: &str, fields: Option<&tre_router::Fo
             }
         }
     }
-    let mut query = BTreeMap::new();
+    let mut search_params = Vec::new();
     if let Some(qs) = req.query_string() {
         for pair in qs.split('&').filter(|s| !s.is_empty()) {
             let (k, v) = pair.split_once('=').unwrap_or((pair, ""));
             let key = percent_decode_form_component(k);
             if key != FULL_RENDER_QUERY {
-                query.insert(key, percent_decode_form_component(v));
+                search_params.push((key, percent_decode_form_component(v)));
             }
         }
     }
-    serde_json::to_string(&RequestContext { fields, params, path: req.path(), query, route })
+    let user = req.extension::<session::Session>().and_then(|session| session.user)
+        .map(|id| UserContext { id: id.to_string() });
+    let query = search_params.iter().map(|(key, value)| (key.as_str(), value.as_str())).collect();
+    serde_json::to_string(&RequestContext {
+        fields, params, path: req.path(), query, route, search_params: &search_params, user,
+    })
         .map_err(|e| TreError::from_code(TreCode::Q0202, e.to_string()))
 }
 
@@ -2354,6 +2524,9 @@ fn populate_props_map(
 }
 
 impl ReleaseApp for JsReleaseApp {
+    fn session_database(&self) -> Option<&tre_router::postgres::Pool> {
+        self.db.as_ref()
+    }
     async fn ready(&self) -> bool {
         match &self.db {
             Some(pool) => postgres_ready(pool).await,
@@ -2365,7 +2538,7 @@ impl ReleaseApp for JsReleaseApp {
         if !self.has_loaders.contains(route) {
             return Ok(AotRenderContext::default());
         }
-        let ctx = json!({ "route": route, "path": route, "params": {}, "query": {} });
+        let ctx = json!({ "route": route, "path": route, "params": {}, "query": {}, "searchParams": [] });
         let output = run_js_route_fn(self.isolate.as_ref().expect("public region isolate"),
             JsHandler::PublicRegion, route, ctx.to_string().into_bytes(), self.db.as_ref(), live, None).await?;
         json_to_aot_context(&output)
@@ -2391,7 +2564,7 @@ impl ReleaseApp for JsReleaseApp {
     async fn call_mcp_tool(
         &self, name: &str, route: &str, args: Value, live: &LiveBroker,
     ) -> Result<Value, TreError> {
-        let ctx = json!({ "route": route, "path": route, "params": {}, "query": {} });
+        let ctx = json!({ "route": route, "path": route, "params": {}, "query": {}, "searchParams": [] });
         let result = run_js_route_fn(
             self.isolate.as_ref().expect("release tool isolate"),
             JsHandler::Tool(&args),
