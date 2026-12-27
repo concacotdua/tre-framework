@@ -299,7 +299,7 @@ fn keepalive_frame() -> Frame {
 
 async fn send_frame(socket: &BodySender, frame: Frame) -> bool {
     matches!(
-        giong::time::timeout(WRITE_TIMEOUT, socket.send(frame.to_vec())).await,
+        giong::time::timeout(WRITE_TIMEOUT, socket.send_shared(frame)).await,
         Ok(Ok(()))
     )
 }

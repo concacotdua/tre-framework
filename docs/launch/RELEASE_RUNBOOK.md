@@ -47,36 +47,22 @@ For a local wiring check, use the accelerated runner's `--smoke` option
 on native Linux. It runs one short window and labels its output
 `accelerated-smoke`. Use the full runner for release evidence.
 
-## Tre 0.3.0 final gate
+## Tre 0.3.0 fast gate
 
-Confirm both Gióng changes are merged into the upstream repository, then pin
-a reachable upstream revision that contains both changes. Refresh Cargo.lock
-and commit the exact Tre candidate on `feat/tre-v030`. The candidate must
-include the current `main` so it can be fast-forwarded without changing the
-tested revision.
-
-Set `TRE_RELEASE_COMMIT` to the exact Tre SHA before pushing the candidate.
-Dispatch **Linux preview** once on `feat/tre-v030`. In addition to the
-existing package and Catalog gates, this version runs the workspace tests
-on both native Linux architectures and uses the ARM64 archive for one
-50,000-client Live Regions run. The release workflow validates the archive
-and binary hashes, verifies the raw SSE evidence, and writes release notes
-and assets to the `tre-verified-release` workflow artifact.
-
-Download that artifact from the successful run for the locked SHA. Verify
-the included checksums before fast-forwarding `main` to the tested commit
-and pushing the annotated `v0.3.0` tag. Publish the GitHub Release for the
-existing tag using the verified notes and assets. Pushes of the locked
-revision skip duplicate gates. Keep the run link with the release.
+Tre `v0.3.0` shipped with official Gióng 1.6.37 and matching sources on
+GitHub and crates.io. Its fast workflow verifies unit tests, Linux archives,
+Tre Dots in Chromium, Firefox and WebKit with JavaScript on and off, and
+the native macOS CLI. The Catalog soak and 50,000-client benchmark apply
+to the separate Tre 0.4.0 gate.
 
 ## Tre 0.4.0 final gate
 
-The preparation branch builds locally with the current official Gióng
-baseline. After both upstream PRs merge and Tre `v0.3.0` is published,
-bring the released `v0.3.0` commit into the `v0.4.0` history. Pin an official
-Gióng revision whose ancestry includes both PRs and update Cargo.lock.
-Restore `BodySender::send_shared` and `Listener::set_auto_reconnect(false)`
-in the live transport when replacing the temporary compatibility calls.
+Tre `v0.4.0` includes the published `v0.3.0` commit in its history. Gióng
+1.6.39 contains [manual PostgreSQL listener reconnect](https://github.com/giong-run/Giong/pull/1183)
+and [shared HTTP stream buffers](https://github.com/giong-run/Giong/pull/1227).
+Pin the official tag and the exact registry version, and verify the crate
+sources against that tag. The live transport uses `BodySender::send_shared`
+and `Listener::set_auto_reconnect(false)`.
 
 Commit the final, clean checkout. Set `TRE_RELEASE_COMMIT` to its exact
 SHA. Dispatch **Linux preview** once on that branch and record the run ID.

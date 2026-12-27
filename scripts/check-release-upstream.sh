@@ -21,11 +21,23 @@ if ! previous="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/v0.3.0" --jq '(.
 fi
 
 upstream=giong-run/Giong
+giong_version="$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["workspace"]["dependencies"]["giong"]["version"])')"
+if [[ ! "$giong_version" =~ ^=([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+  echo 'The release must pin an exact Gióng registry version.' >&2
+  exit 1
+fi
+upstream_tag="v${BASH_REMATCH[1]}"
+if ! tagged_commit="$(gh api "repos/$upstream/commits/$upstream_tag" --jq .sha)" ||
+   [[ "$tagged_commit" != "$giong" ]]; then
+  echo "The locked Gióng gitlink must match the official $upstream_tag tag." >&2
+  exit 1
+fi
 if ! ancestor "$upstream" "$giong" main; then
   echo 'The locked Gióng gitlink must be reachable from official upstream main.' >&2
   exit 1
 fi
-for pr in 1183 1184; do
+# Upstream merged send_shared in #1227 and closed the equivalent PR #1184.
+for pr in 1183 1227; do
   merge_sha="$(gh api "repos/$upstream/pulls/$pr" --jq 'select(.merged == true) | .merge_commit_sha')"
   if [[ ! "$merge_sha" =~ ^[0-9a-f]{40}$ ]] || ! ancestor "$upstream" "$merge_sha" "$giong"; then
     echo "The locked Gióng gitlink must include merged PR #$pr." >&2

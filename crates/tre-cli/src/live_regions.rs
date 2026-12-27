@@ -102,6 +102,7 @@ pub(crate) fn listen(hub: RegionHub, config: Option<(Config, String)>) {
         let mut connected_before = false;
         loop {
             if let Ok(mut listener) = pool.listen(&channel).await {
+                listener.set_auto_reconnect(false);
                 if connected_before {
                     hub.pg_reconnected();
                 }

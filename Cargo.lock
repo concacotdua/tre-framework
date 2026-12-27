@@ -215,7 +215,7 @@ dependencies = [
 
 [[package]]
 name = "giong"
-version = "1.6.37"
+version = "1.6.39"
 dependencies = [
  "libc",
  "windows-sys 0.61.2",
@@ -223,11 +223,11 @@ dependencies = [
 
 [[package]]
 name = "giong-flate"
-version = "1.6.37"
+version = "1.6.39"
 
 [[package]]
 name = "giong-http"
-version = "1.6.37"
+version = "1.6.39"
 dependencies = [
  "giong",
  "giong-flate",
@@ -238,14 +238,14 @@ dependencies = [
 
 [[package]]
 name = "giong-json"
-version = "1.6.37"
+version = "1.6.39"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "giong-mcp"
-version = "1.6.37"
+version = "1.6.39"
 dependencies = [
  "giong",
  "giong-http",
@@ -256,7 +256,7 @@ dependencies = [
 
 [[package]]
 name = "giong-postgres"
-version = "1.6.37"
+version = "1.6.39"
 dependencies = [
  "giong",
  "giong-tls",
@@ -265,7 +265,7 @@ dependencies = [
 
 [[package]]
 name = "giong-redis"
-version = "1.6.37"
+version = "1.6.39"
 dependencies = [
  "giong",
  "giong-tls",
@@ -273,7 +273,7 @@ dependencies = [
 
 [[package]]
 name = "giong-tls"
-version = "1.6.37"
+version = "1.6.39"
 dependencies = [
  "giong",
  "libc",
@@ -286,7 +286,7 @@ dependencies = [
 
 [[package]]
 name = "giong-web"
-version = "1.6.37"
+version = "1.6.39"
 dependencies = [
  "giong",
  "giong-flate",
@@ -940,9 +940,9 @@ dependencies = [
 
 [[package]]
 name = "pin-project-lite"
-version = "0.2.17"
+version = "0.2.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a89322df9ebe1c1578d689c92318e070967d1042b512afbe49518723f4e6d5cd"
+checksum = "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
 
 [[package]]
 name = "postcard"
