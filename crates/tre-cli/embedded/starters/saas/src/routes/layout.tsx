@@ -1,3 +1,5 @@
+import "./saas.css";
+
 import { AppShell } from "@tre/ui";
 
 export default function SaasLayout() {
