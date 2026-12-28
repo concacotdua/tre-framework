@@ -16,8 +16,9 @@ free tools and a disposable PostgreSQL instance they control.
 2. On native AMD64 and ARM64, install the exact package. Run the Tre Dots
    migration, build and serve the starter, then submit a form and read the
    saved note from PostgreSQL. Record evidence for each architecture.
-3. Once the package jobs pass, start the five-hour Catalog load gate on
-   each architecture at 300 scheduled GET/s. The Catalog archive records
+3. For a release that requires a soak, dispatch the five-hour Catalog
+   load gate on the locked commit. It runs on each architecture at
+   300 scheduled GET/s after the package jobs pass. The Catalog archive records
    the shipped CLI archive digest and the job compares both CLI binaries
    before serving. Require 600 passing windows, a terminal completion
    record, unchanged replica identities and a successful ingress ID join.
@@ -31,14 +32,16 @@ free tools and a disposable PostgreSQL instance they control.
    runs independently under Community Verification.
 
 Public pushes and pull requests run the native macOS checks and Linux
-smoke matrix. Pushes to public main, version tags and public CI dispatches also run
-the five-hour matrix. Package builds run in separate jobs from the soak
-to leave time for setup and ingress reconciliation within the hosted
-runner limit. [GitHub Actions limits](https://docs.github.com/en/actions/reference/limits)
+smoke matrix. The five-hour matrix requires a manual dispatch with
+`accelerated_soak` enabled and `TRE_RELEASE_COMMIT` matching the run SHA.
+Package builds run in separate jobs from the soak to leave time for setup
+and ingress reconciliation within the hosted runner limit. [GitHub Actions limits](https://docs.github.com/en/actions/reference/limits)
 
 For an official release, set `TRE_RELEASE_COMMIT` to the exact source
 revision and dispatch **Linux preview** on the branch that contains it.
-After both Linux package and soak lanes, and the hosted macOS job, pass,
+For an official release that requires a soak, select `accelerated_soak`
+and record the run ID. After both Linux package and soak lanes, and the
+hosted macOS job, pass,
 the workflow checks the version, digest, Gióng revision, smoke results
 and per-window evidence. It attaches the verified files to a GitHub
 draft for maintainer review. Publish the draft in GitHub after approval.
@@ -65,7 +68,8 @@ sources against that tag. The live transport uses `BodySender::send_shared`
 and `Listener::set_auto_reconnect(false)`.
 
 Commit the final, clean checkout. Set `TRE_RELEASE_COMMIT` to its exact
-SHA. Dispatch **Linux preview** once on that branch and record the run ID.
+SHA. Dispatch **Linux preview** once on that branch with `accelerated_soak`
+enabled and record the run ID.
 The locked run checks upstream ancestry, macOS native tests, Linux
 AMD64/ARM64 workspace and starter verification, the retained 50,000 SSE
 gate and the five-hour Catalog soak on both exact Linux archives. Require

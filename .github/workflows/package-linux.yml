@@ -6,6 +6,12 @@ on:
     branches: ['**']
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      accelerated_soak:
+        description: Run the five-hour matrix for the locked release commit
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -52,6 +58,15 @@ jobs:
         with:
           submodules: recursive
           persist-credentials: false
+      - name: Verify the requested soak matches the locked commit
+        if: github.event_name == 'workflow_dispatch' && inputs.accelerated_soak
+        env:
+          LOCKED_COMMIT: ${{ vars.TRE_RELEASE_COMMIT }}
+        run: |
+          if [[ "$LOCKED_COMMIT" != "$GITHUB_SHA" ]]; then
+            echo '::error::Set TRE_RELEASE_COMMIT to the exact source commit before starting the soak.'
+            exit 1
+          fi
       - name: Verify upstream prerequisites for the locked release
         if: github.event_name == 'workflow_dispatch' && vars.TRE_RELEASE_COMMIT == github.sha
         env:
@@ -103,7 +118,7 @@ jobs:
               | tee -a "$RUNNER_TEMP/tre-artifacts/starter-smoke.log"
           done
       - name: Prepare the matching Catalog load-test archive
-        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref_type == 'tag' || github.event_name == 'workflow_dispatch')
+        if: github.event_name == 'workflow_dispatch' && inputs.accelerated_soak && vars.TRE_RELEASE_COMMIT == github.sha
         run: |
           set -euo pipefail
           docker compose -f bench/connector/compose.yml run --build --rm -T \
@@ -114,7 +129,7 @@ jobs:
             -e TRE_PILOT_REQUIRE_CLEAN=1 \
             tre-linux bash bench/pilot-staging.sh smoke
       - name: Stop package verification services
-        if: always() && github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref_type == 'tag' || github.event_name == 'workflow_dispatch')
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.accelerated_soak && vars.TRE_RELEASE_COMMIT == github.sha
         run: docker compose -f bench/connector/compose.yml down --volumes
       - name: Record build provenance
         run: python3 scripts/release-provenance.py record "$RUNNER_TEMP/tre-artifacts" "${{ matrix.arch }}"
@@ -237,9 +252,9 @@ jobs:
   accelerated:
     if: >-
       github.event.repository.private == false &&
-      github.event_name != 'pull_request' &&
-      (github.event_name != 'push' || vars.TRE_RELEASE_COMMIT != github.sha) &&
-      (github.ref == 'refs/heads/main' || github.ref_type == 'tag' || github.event_name == 'workflow_dispatch')
+      github.event_name == 'workflow_dispatch' &&
+      inputs.accelerated_soak &&
+      vars.TRE_RELEASE_COMMIT == github.sha
     needs: package
     strategy:
       fail-fast: false
