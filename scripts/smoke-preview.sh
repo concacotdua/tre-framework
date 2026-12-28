@@ -102,4 +102,5 @@ PY
 curl -fsS --max-time 2 -b "$jar" "$origin$detail" > "$scratch/detail"
 grep -Fq "$body" "$scratch/detail"
 test "$(curl -sS --max-time 2 -b "$jar" -o /dev/null -w '%{http_code}' "$origin/notes/0")" = 404
+grep -Fq "driver=$GIONG_DRIVER " "$scratch/server.log"
 printf 'PASS %s install, migrate, serve, sign-in, PostgreSQL write, DataTable filter, SmartForm draft recovery and route 404\n' "$GIONG_DRIVER"

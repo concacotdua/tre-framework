@@ -3,7 +3,7 @@ name: Linux preview
 on:
   pull_request:
   push:
-    branches: ['**']
+    branches: ['**', '!qa/v060-native-amd64']
     tags: ['v*']
   workflow_dispatch:
     inputs:
