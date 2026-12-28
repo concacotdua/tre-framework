@@ -44,7 +44,8 @@ runtime binary as the baseline:
 
 ```sh
 for driver in epoll io_uring; do
-    GIONG_DRIVER="$driver" python3 bench/full-giong/run.py fanout         "$bins" "$proof/compare-$driver" --optimized-bin-dir "$patched_bins" --count 4000
+    GIONG_DRIVER="$driver" python3 bench/full-giong/run.py fanout \
+        "$bins" "$proof/compare-$driver" --optimized-bin-dir "$patched_bins" --count 4000
 done
 ```
 
