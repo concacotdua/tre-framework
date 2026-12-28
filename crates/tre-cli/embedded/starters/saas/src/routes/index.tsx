@@ -9,27 +9,47 @@ const projectParams = defineParams({
   page: int(1, { min: 1, max: 500 }),
 });
 
+type DashboardRow =
+  | { item_group: 0; id: string; label: string; status: string; region: string }
+  | { item_group: 1; id: string; label: string; status: null; region: null };
+
 export async function get(ctx: any) {
   const params = projectParams.parse(ctx.searchParams);
   const like = `%${params.q}%`;
   const offset = (params.page - 1) * 20;
-  const projects = await ctx.pg.query(
-    `SELECT id, name, status, region
-     FROM saas_projects
-     WHERE ($1 = '' OR name ILIKE $2)
-       AND ($3 = 'all' OR status = $3)
-     ORDER BY CASE WHEN $4 = 'name' THEN name END ASC, id DESC
-     LIMIT 20 OFFSET $5`,
+  // Both lists use one database round trip and share a PostgreSQL snapshot.
+  const rows: DashboardRow[] = await ctx.pg.query(
+    `
+WITH projects AS (
+  SELECT id, name, status, region
+  FROM saas_projects
+  WHERE ($1 = '' OR name ILIKE $2)
+    AND ($3 = 'all' OR status = $3)
+  ORDER BY CASE WHEN $4 = 'name' THEN name END, id DESC
+  LIMIT 20 OFFSET $5
+), activity AS (
+  SELECT id, summary
+  FROM saas_activity
+  ORDER BY id DESC
+  LIMIT 8
+)
+SELECT item_group, items.id::text AS id, label, status, region
+FROM (
+  SELECT 0 AS item_group, id, name AS label, status, region,
+         CASE WHEN $4 = 'name' THEN name END AS sort_name
+  FROM projects
+  UNION ALL
+  SELECT 1, id, summary, NULL, NULL, NULL
+  FROM activity
+) AS items
+ORDER BY item_group, sort_name, items.id DESC
+`,
     [params.q, like, params.status, params.sort, offset],
-  );
-  const activity = await ctx.pg.query(
-    "SELECT id, summary FROM saas_activity ORDER BY id DESC LIMIT 8",
-    [],
   );
   return {
     params,
-    projects,
-    activity,
+    projects: rows.filter(row => row.item_group === 0),
+    activity: rows.filter(row => row.item_group === 1),
     hidden: projectParams.hiddenFields(params, ["q", "page"]),
     nextHref: projectParams.href("/", params, { page: params.page + 1 }),
   };
@@ -87,7 +107,7 @@ export default function SaasDashboard(props: any) {
           <tbody>
             {props.projects.map((p: any) => (
               <tr key={p.id}>
-                <td><strong>{p.name}</strong></td>
+                <td><strong>{p.label}</strong></td>
                 <td><span class="saas-pill">{p.status}</span></td>
                 <td><code>{p.region}</code></td>
               </tr>
@@ -114,7 +134,7 @@ export default function SaasDashboard(props: any) {
           <LiveRegion id="activity-feed" topic="saas:activity" fallbackRefresh={30}>
             <ul class="saas-feed">
               {props.activity.map((item: any) => (
-                <li key={item.id}>{item.summary}</li>
+                <li key={item.id}>{item.label}</li>
               ))}
             </ul>
           </LiveRegion>

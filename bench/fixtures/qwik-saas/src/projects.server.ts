@@ -1,5 +1,36 @@
 import { SQL } from "bun";
 
+// Keep the SQL identical to the Tre SaaS loader for framework comparisons.
+const dashboardQuery = `
+WITH projects AS (
+  SELECT id, name, status, region
+  FROM saas_projects
+  WHERE ($1 = '' OR name ILIKE $2)
+    AND ($3 = 'all' OR status = $3)
+  ORDER BY CASE WHEN $4 = 'name' THEN name END, id DESC
+  LIMIT 20 OFFSET $5
+), activity AS (
+  SELECT id, summary
+  FROM saas_activity
+  ORDER BY id DESC
+  LIMIT 8
+)
+SELECT item_group, items.id::text AS id, label, status, region
+FROM (
+  SELECT 0 AS item_group, id, name AS label, status, region,
+         CASE WHEN $4 = 'name' THEN name END AS sort_name
+  FROM projects
+  UNION ALL
+  SELECT 1, id, summary, NULL, NULL, NULL
+  FROM activity
+) AS items
+ORDER BY item_group, sort_name, items.id DESC
+`;
+
+type DashboardRow =
+  | { item_group: 0; id: string; label: string; status: string; region: string }
+  | { item_group: 1; id: string; label: string; status: null; region: null };
+
 let pool: SQL | undefined;
 
 function database() {
@@ -20,18 +51,7 @@ export async function loadProjects(url: URL) {
   const number = Number(url.searchParams.get("page") || "1");
   const page = Number.isInteger(number) ? Math.max(1, Math.min(500, number)) : 1;
   const offset = (page - 1) * 20;
-  const projects = await database().unsafe(
-    `SELECT id, name, status, region
-     FROM saas_projects
-     WHERE ($1 = '' OR name ILIKE $2)
-       AND ($3 = 'all' OR status = $3)
-     ORDER BY CASE WHEN $4 = 'name' THEN name END ASC, id DESC
-     LIMIT 20 OFFSET $5`,
-    [q, `%${q}%`, status, sort, offset],
-  ) as { id: number | bigint | string; name: string; status: string; region: string }[];
-  const activity = (await database()`SELECT id, summary FROM saas_activity ORDER BY id DESC LIMIT 8`) as {
-    id: number | bigint | string; summary: string;
-  }[];
+  const rows = await database().unsafe(dashboardQuery, [q, `%${q}%`, status, sort, offset]) as DashboardRow[];
 
   const route = new URLSearchParams();
   if (q) route.set("q", q);
@@ -40,8 +60,8 @@ export async function loadProjects(url: URL) {
   route.set("page", String(Math.min(500, page + 1)));
   return {
     q, status, sort, page, nextHref: `/?${route}`,
-    projects: projects.map(row => ({ ...row, id: String(row.id) })),
-    activity: activity.map(row => ({ ...row, id: String(row.id) })),
+    projects: rows.filter(row => row.item_group === 0),
+    activity: rows.filter(row => row.item_group === 1),
   };
 }
 

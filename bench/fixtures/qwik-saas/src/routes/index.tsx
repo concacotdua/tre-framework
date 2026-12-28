@@ -34,7 +34,7 @@ export default component$(() => {
             <thead><tr><th scope="col">Name</th><th scope="col">Status</th><th scope="col">Region</th></tr></thead>
             <tbody>{projects.map(project => (
               <tr key={project.id}>
-                <td><strong>{project.name}</strong></td>
+                <td><strong>{project.label}</strong></td>
                 <td><span class="saas-pill">{project.status}</span></td>
                 <td><code>{project.region}</code></td>
               </tr>
@@ -62,7 +62,7 @@ export default component$(() => {
         </section>
         <section class="tre-ui-card" aria-labelledby="live-activity">
           <h2 id="live-activity">Live activity</h2>
-          <ul class="saas-feed">{activity.map(item => <li key={item.id}>{item.summary}</li>)}</ul>
+          <ul class="saas-feed">{activity.map(item => <li key={item.id}>{item.label}</li>)}</ul>
         </section>
       </aside>
     </div>
