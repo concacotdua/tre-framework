@@ -1,4 +1,4 @@
-FROM rust:bookworm AS build
+FROM rust:bookworm AS build-env
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential cmake pkg-config libssl-dev ca-certificates \
@@ -7,6 +7,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 WORKDIR /src
 COPY . .
 ARG CARGO_BUILD_JOBS
+
+FROM build-env AS build
 RUN cargo build --locked --release -p tre-cli
 
 FROM build AS default-app
@@ -47,9 +49,9 @@ COPY --from=tre_app migrations /app/migrations
 FROM runtime AS release
 COPY --from=default-app /release /app/dist
 
-FROM build AS slim-files
+FROM build-env AS slim-files
 ARG TRE_IMAGE_VERSION=0.4.0
-RUN CARGO_PROFILE_RELEASE_LTO=thin CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1 \
+RUN CARGO_PROFILE_RELEASE_LTO=thin CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1 CARGO_PROFILE_RELEASE_OPT_LEVEL=s \
     cargo build --locked --release -p tre-cli
 # Keep the builder's matching glibc loader and shared libraries with the CLI.
 RUN set -eu; \
@@ -68,6 +70,10 @@ RUN set -eu; \
     printf 'hosts: files dns\n' > /rootfs/etc/nsswitch.conf; \
     install -d -m 1777 /rootfs/tmp
 
+FROM slim-files AS slim-app
+COPY --from=tre_app src /app-src
+RUN /rootfs/usr/local/bin/tre build /app-src/routes /release
+
 FROM scratch AS application-slim
 ARG TRE_IMAGE_VERSION=0.4.0
 ARG TRE_REVISION=unknown
@@ -78,7 +84,7 @@ LABEL org.opencontainers.image.version=$TRE_IMAGE_VERSION \
       dev.tre.giong.revision=$GIONG_REVISION \
       dev.tre.app.revision=$TRE_APP_REVISION
 COPY --from=slim-files /rootfs/ /
-COPY --from=external-app /release /app/dist
+COPY --from=slim-app /release /app/dist
 COPY --from=tre_app migrations /app/migrations
 WORKDIR /app
 ENV GIONG_DRIVER=epoll TRE_REQUIRE_DATABASE=1
