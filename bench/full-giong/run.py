@@ -3,6 +3,7 @@
 import argparse
 import contextlib
 import http.client
+from itertools import permutations
 import json
 import math
 import os
@@ -70,7 +71,9 @@ def resident_breakdown(processes):
         readings.append(values)
     return {
         "bff_pss_kib": readings[-1]["Pss"],
+        "services_pss_kib": [row["Pss"] for row in readings[:-1]],
         "group_pss_kib": sum(row["Pss"] for row in readings),
+        "services_private_kib": [row["Private_Clean"] + row["Private_Dirty"] for row in readings[:-1]],
         "group_private_kib": sum(row["Private_Clean"] + row["Private_Dirty"] for row in readings),
     }
 
@@ -135,16 +138,21 @@ def benchmark_window(bins, output, driver, mode, concurrency, count, cpus):
     return summary
 
 
-def fanout_benchmark(bins, output, driver, rounds, count, cpus):
-    all_windows = []
+def fanout_benchmark(bins, output, driver, rounds, count, cpus, optimized_bins=None):
+    arms = {"json": (bins, "json"), "grpc": (bins, "grpc")}
+    if optimized_bins is None:
+        orders = [("json", "grpc"), ("grpc", "json")]
+    else:
+        arms["grpc-optimized"] = (optimized_bins, "grpc")
+        orders = list(permutations(arms))
+
     for concurrency in (1, 16):
         for index in range(rounds):
-            modes = ("json", "grpc") if index % 2 == 0 else ("grpc", "json")
-            for mode in modes:
-                window = output / f"c{concurrency}-r{index + 1}-{mode}"
-                result = benchmark_window(bins, window, driver, mode, concurrency, count, cpus)
-                row = {"concurrency": concurrency, "round": index + 1, "mode": mode, **result}
-                all_windows.append(row)
+            for arm in orders[index % len(orders)]:
+                arm_bins, mode = arms[arm]
+                window = output / f"c{concurrency}-r{index + 1}-{arm}"
+                result = benchmark_window(arm_bins, window, driver, mode, concurrency, count, cpus)
+                row = {"concurrency": concurrency, "round": index + 1, "mode": arm, **result}
                 with (output / "windows.jsonl").open("a") as table:
                     table.write(json.dumps(row) + "\n")
                 print(driver, json.dumps(row), flush=True)
@@ -189,15 +197,20 @@ def main():
     parser.add_argument("suite", choices=("fanout", "h3"))
     parser.add_argument("bin_dir", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--rounds", type=int, default=5)
+    parser.add_argument("--rounds", type=int)
+    parser.add_argument("--optimized-bin-dir", type=Path, help="fanout binary built with the gRPC patch")
     parser.add_argument("--count", type=int, default=1600)
     args = parser.parse_args()
+    if args.optimized_bin_dir and args.suite != "fanout":
+        parser.error("--optimized-bin-dir is available for fanout")
+    optimized_bins = args.optimized_bin_dir.resolve() if args.optimized_bin_dir else None
+    rounds = args.rounds if args.rounds is not None else (6 if optimized_bins else 5)
     bins = args.bin_dir.resolve()
     output = args.output.resolve()
     driver = os.environ["GIONG_DRIVER"]
     if driver not in ("epoll", "io_uring"):
         parser.error("Choose GIONG_DRIVER=epoll or io_uring")
-    if not 1 <= args.rounds <= 20 or not 1 <= args.count <= 100_000:
+    if not 1 <= rounds <= 20 or not 1 <= args.count <= 100_000:
         parser.error("Choose 1–20 rounds and 1–100,000 samples per arm")
     cpus = sorted(os.sched_getaffinity(0))
     if len(cpus) < 6:
@@ -207,12 +220,13 @@ def main():
     output.mkdir(parents=True)
     (output / "environment.json").write_text(json.dumps({
         "uname": list(os.uname()), "driver": driver, "cpus": cpus,
-        "rounds": args.rounds, "count": args.count,
+        "rounds": rounds, "count": args.count,
+        "optimized_arm": optimized_bins is not None,
     }) + "\n")
     if args.suite == "h3":
         h3_smoke(bins, output, driver, cpus)
     else:
-        fanout_benchmark(bins, output, driver, args.rounds, args.count, cpus)
+        fanout_benchmark(bins, output, driver, rounds, args.count, cpus, optimized_bins)
 
 
 if __name__ == "__main__":

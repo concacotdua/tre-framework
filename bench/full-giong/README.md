@@ -38,6 +38,20 @@ window. PSS and private memory come from `smaps_rollup` at warmed idle
 and just after the window. Group RSS can count shared pages more than once.
 These metrics exclude the load generator.
 
+To A/B a gRPC allocation change, build a second `fanout` binary from the
+same benchmark source with the patched runtime. Keep the released
+runtime binary as the baseline:
+
+```sh
+for driver in epoll io_uring; do
+    GIONG_DRIVER="$driver" python3 bench/full-giong/run.py fanout         "$bins" "$proof/compare-$driver" --optimized-bin-dir "$patched_bins" --count 4000
+done
+```
+
+This runs all six orderings of JSON, original gRPC, and patched gRPC at
+each concurrency. Keep the machine idle and record the two binary
+checksums and the runtime revision or patch alongside the raw samples.
+
 ## HTTP/3 smoke
 
 For each of three starts, the runner makes a certificate-verified HTTPS

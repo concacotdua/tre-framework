@@ -79,6 +79,21 @@ tre serve dist 127.0.0.1:8080
 Open `http://127.0.0.1:8080/notes`, save a note, and open its detail route.
 For live editing use `tre dev --inspect`. macOS uses Gióng’s `kqueue` driver. Linux release archives default to `epoll` and can use `io_uring` on supported hosts. See [Installation](docs/INSTALL.md).
 
+
+### Tre SaaS starter
+
+Create a local PostgreSQL dashboard with typed search and pagination, a project
+creation form, and a live activity feed:
+
+```sh
+tre init --template saas my-saas
+cd my-saas
+```
+
+Follow the generated README to set the database URL, migrate, and run the
+dashboard on loopback. The [starter guide](crates/tre-cli/embedded/starters/saas/README.md)
+covers both development and local production builds.
+
 ---
 
 ## Contributing & License
