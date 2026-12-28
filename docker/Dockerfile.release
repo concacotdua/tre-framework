@@ -27,7 +27,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /app
 COPY --from=build /src/target/release/tre-cli /usr/local/bin/tre
-ARG TRE_IMAGE_VERSION=0.4.0
+ARG TRE_IMAGE_VERSION=1.0.0-rc.1
 ARG TRE_REVISION=unknown
 ARG GIONG_REVISION=unknown
 RUN test "$(tre --version)" = "tre $TRE_IMAGE_VERSION"
@@ -50,7 +50,7 @@ FROM runtime AS release
 COPY --from=default-app /release /app/dist
 
 FROM build-env AS slim-files
-ARG TRE_IMAGE_VERSION=0.4.0
+ARG TRE_IMAGE_VERSION=1.0.0-rc.1
 RUN CARGO_PROFILE_RELEASE_LTO=thin CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1 CARGO_PROFILE_RELEASE_OPT_LEVEL=s \
     cargo build --locked --release -p tre-cli
 # Keep the builder's matching glibc loader and shared libraries with the CLI.
@@ -75,7 +75,7 @@ COPY --from=tre_app src /app-src
 RUN /rootfs/usr/local/bin/tre build /app-src/routes /release
 
 FROM scratch AS application-slim
-ARG TRE_IMAGE_VERSION=0.4.0
+ARG TRE_IMAGE_VERSION=1.0.0-rc.1
 ARG TRE_REVISION=unknown
 ARG GIONG_REVISION=unknown
 ARG TRE_APP_REVISION=unknown
