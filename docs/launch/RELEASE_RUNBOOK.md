@@ -76,3 +76,24 @@ gate and the five-hour Catalog soak on both exact Linux archives. Require
 600/600 windows per architecture and verify the uploaded
 `tre-verified-release` checksums against the run provenance. Review the
 assembly and evidence before any release tag or publication.
+
+## Tre 1.0 release candidate
+
+Before locking `1.0.0-rc.1`, check the [public API freeze](../PUBLIC_API.md),
+both native Linux packages, macOS and the browser matrix. Verify the transport
+features with real Tre routes. Check the parallel gRPC loader against the
+HTTP/1.1 JSON control on epoll and io_uring with sustained post-warm-up RSS.
+Require the agreed p99 advantage and a stable RSS delta below 1 MiB. Verify
+HTTP/3 negotiation on the actual Tre listener. The public SaaS comparison
+records the snapshot it measured.
+
+Once those checks pass, pin the official Gióng dependency and the source
+revision. Dispatch the accelerated Catalog matrix once for that locked RC.
+Require 600/600 windows per Linux architecture on matching archive hashes
+and the exact ARM64 archive to pass Live Regions. If the gate fails, retain
+the job logs and artifacts for diagnosis.
+
+Stable promotion requires audited version metadata and fresh packaging
+checks. The stable archives have their own checksums. The five-hour evidence
+identifies the tested RC archives and its source revision. Reconcile the
+tag, registry and release assets before announcing stable.

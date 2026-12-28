@@ -2,7 +2,11 @@
 set -euo pipefail
 
 version="$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["workspace"]["package"]["version"])')"
-[[ "$version" == 0.4.0 ]] || exit 0
+case "$version" in
+  0.4.0) previous_tag=v0.3.0 ;;
+  1.0.0-rc.1) previous_tag=v0.4.0 ;;
+  *) exit 0 ;;
+esac
 : "${GITHUB_REPOSITORY:?}" "${GITHUB_SHA:?}"
 test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
 giong="$(git rev-parse HEAD:Giong)"
@@ -14,9 +18,9 @@ ancestor() {
   [[ "$result" == ahead || "$result" == identical ]]
 }
 
-if ! previous="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/v0.3.0" --jq '(.draft == false) and (.prerelease == false)')" ||
-   [[ "$previous" != true ]] || ! ancestor "$GITHUB_REPOSITORY" v0.3.0 "$GITHUB_SHA"; then
-  echo 'Tre v0.4.0 requires the published v0.3.0 tag in the locked commit history.' >&2
+if ! previous="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$previous_tag" --jq '(.draft == false) and (.prerelease == false)')" ||
+   [[ "$previous" != true ]] || ! ancestor "$GITHUB_REPOSITORY" "$previous_tag" "$GITHUB_SHA"; then
+  printf 'Tre %s requires the published %s tag in the locked commit history.\n' "$version" "$previous_tag" >&2
   exit 1
 fi
 
@@ -49,4 +53,4 @@ if ! git grep -Fq 'socket.send_shared(frame)' -- crates/tre-live/src/regions.rs 
   echo 'The locked release must use the upstream shared stream and manual reconnect APIs.' >&2
   exit 1
 fi
-printf 'Verified v0.3.0 ancestry and Gióng upstream gitlink %s\n' "$giong"
+printf 'Verified %s ancestry and Gióng upstream gitlink %s\n' "$previous_tag" "$giong"

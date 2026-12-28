@@ -8,13 +8,14 @@ reachable over TCP.
 
 ```sh
 cargo build --locked --release -p tre-cli
-ulimit -n 131072
 export TRE_DATABASE_URL='postgresql://USER:PASSWORD@127.0.0.1:5432/tre_live_board'
 bash bench/live-regions/run-linux.sh target/live-regions
 ```
 
 The default is 50,000 clients, six Tre workers and 30 idle seconds. To run a
-smaller smoke, set `TRE_LIVE_BENCH_CONNECTIONS=500`. The script records the
+smaller smoke, set `TRE_LIVE_BENCH_CONNECTIONS=500`. The harness requires the
+client count plus 2,048 descriptors and raises the soft limit within the
+runner's hard limit when needed. The script records the
 kernel, Tre binary SHA-256, selected drivers, per-client delivery times and
 process RSS and file descriptors before idle, after idle and after disconnect.
 A pass requires every connection to receive a keepalive and the committed

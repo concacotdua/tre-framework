@@ -9,7 +9,7 @@ fi
 root="$(cd "$(dirname "$0")/.." && pwd)"
 binary="$(realpath "$1")"
 version="$("$binary" --version)"
-if [[ ! "$version" =~ ^tre\ ((0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-preview\.[1-9][0-9]*)?)$ ]]; then
+if [[ ! "$version" =~ ^tre\ ((0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-(preview|rc)\.[1-9][0-9]*)?)$ ]]; then
   echo 'Could not read the release version from tre --version' >&2
   exit 1
 fi

@@ -17,8 +17,8 @@ import tomllib
 
 ROOT = Path(__file__).resolve().parents[1]
 ARCHITECTURES = {"amd64": "x64", "arm64": "arm64"}
-RELEASE_VERSIONS = {"0.1.0", "0.2.0", "0.3.0", "0.4.0"}
-LIVE_REGIONS_RELEASES = {"0.3.0", "0.4.0"}
+RELEASE_VERSIONS = {"0.1.0", "0.2.0", "0.3.0", "0.4.0", "1.0.0-rc.1"}
+LIVE_REGIONS_RELEASES = {"0.3.0", "0.4.0", "1.0.0-rc.1"}
 LIVE_CONNECTIONS = 50_000
 
 
@@ -52,7 +52,7 @@ def verify_architecture(inputs, version, arch, revision, giong, run):
     if version == "0.1.0":
         expected_smoke = {"PASS install, migrate, serve, and persisted PostgreSQL form write"}
     else:
-        sign_in = "sign-in, " if version == "0.4.0" else ""
+        sign_in = "sign-in, " if version in {"0.4.0", "1.0.0-rc.1"} else ""
         expected_smoke = {
             f"PASS {driver} install, migrate, serve, {sign_in}PostgreSQL write, DataTable filter, "
             "SmartForm draft recovery and route 404"
@@ -63,6 +63,9 @@ def verify_architecture(inputs, version, arch, revision, giong, run):
         workspace = (package / "workspace-tests.log").read_text().splitlines()
         require(workspace and workspace[-1] == "PASS cargo test --locked --workspace and bun test ./packages",
                 f"{arch}: missing workspace test completion")
+        if version == "1.0.0-rc.1":
+            require("Tre public API declarations and package exports match." in workspace,
+                    f"{arch}: missing public API freeze verification")
     statement = read_json(provenance)
     predicate = statement["predicate"]
     recorded = predicate["buildDefinition"]
