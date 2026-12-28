@@ -13,6 +13,9 @@ giong-http.workspace = true
 giong-web.workspace = true
 giong-tls.workspace = true
 giong-postgres.workspace = true
+# Match giong-web's registry dependencies to the Gióng submodule build.
+giong-flate.workspace = true
+giong-json.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 
