@@ -1,5 +1,5 @@
 use std::io::{Read, Write};
-use std::net::{TcpListener, TcpStream};
+use std::net::{SocketAddr, TcpListener, TcpStream};
 use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
@@ -35,30 +35,42 @@ impl App {
         std::fs::write(routes.join("index.tsx"), route).unwrap();
         tre_cli::build_project(&routes, &dist).unwrap();
 
-        let socket = TcpListener::bind("127.0.0.1:0").unwrap();
-        let addr = socket.local_addr().unwrap().to_string();
-        drop(socket);
+        let startup_log = files.join("serve.log");
         let mut command = Command::new(env!("CARGO_BIN_EXE_tre-cli"));
-        command.arg("serve").arg(&dist).arg(&addr)
+        command.arg("serve").arg(&dist).arg("127.0.0.1:0")
             .env("TRE_DATABASE_URL", database_url)
             .env("TRE_REQUIRE_DATABASE", "1")
             .env("TRE_WORKERS", workers)
             .env("TRE_MAX_PENDING_LOADERS_PER_WORKER", capacity)
             .env("TRE_DB_POOL_PER_WORKER", "1")
             .env_remove("TRE_MCP_ADDR")
-            .stdin(Stdio::null());
+            .stdin(Stdio::null())
+            .stderr(std::fs::File::create(&startup_log).unwrap());
         if let Some(mode) = mode {
             command.env("TRE_LOADER_PLAN", mode);
         }
         let child = command.spawn().unwrap();
-        let mut app = Self { child, addr, files };
+        let mut app = Self { child, addr: String::new(), files };
+        let worker_count = workers.parse::<usize>().unwrap();
         let deadline = Instant::now() + Duration::from_secs(5);
-        while TcpStream::connect(&app.addr).is_err() {
-            assert!(app.child.try_wait().unwrap().is_none(), "tre serve exited early");
-            assert!(Instant::now() < deadline, "tre serve failed to listen");
+        loop {
+            let log = std::fs::read_to_string(&startup_log).unwrap();
+            assert!(app.child.try_wait().unwrap().is_none(), "tre serve exited early:\n{log}");
+            let addresses: Vec<SocketAddr> = log.lines()
+                .filter(|line| line.starts_with("[tre serve] worker="))
+                .filter_map(|line| line.split_once(" listening on http://"))
+                .filter_map(|(_, address)| address.split_once(" spin_us="))
+                .map(|(address, _)| address.parse().unwrap())
+                .collect();
+            if addresses.len() == worker_count {
+                let address = addresses[0];
+                assert!(address.port() != 0 && addresses.iter().all(|bound| *bound == address));
+                app.addr = address.to_string();
+                return app;
+            }
+            assert!(Instant::now() < deadline, "tre serve failed to listen:\n{log}");
             std::thread::sleep(Duration::from_millis(10));
         }
-        app
     }
 
     fn request(&self, path: &str, post: bool) -> (Duration, String) {
