@@ -1,0 +1,425 @@
+{
+  "tre_revision": "fb1a55169719f6f8d276c0c12ee374f558db49d6",
+  "giong_revision": "eba39f69b747792892c3fa547362e00fe5abcfde",
+  "qwik_city": "1.20.2",
+  "environment": "Linux ARM64 OrbStack guest, HTTP/1.1 loopback, PostgreSQL",
+  "browser": {
+    "epoll": [
+      {
+        "variant": "tre",
+        "run": 1,
+        "ttfbMs": 2,
+        "domContentLoadedMs": 12.800000011920929,
+        "loadMs": 14,
+        "lcpMs": 36,
+        "inlineJsRawBytes": 157,
+        "totalBytes": 15054,
+        "documentBytes": 3157,
+        "scriptBytes": 9644
+      },
+      {
+        "variant": "qwik",
+        "run": 1,
+        "ttfbMs": 6.5,
+        "domContentLoadedMs": 13.599999964237213,
+        "loadMs": 20.80000001192093,
+        "lcpMs": 60,
+        "inlineJsRawBytes": 785,
+        "totalBytes": 103303,
+        "documentBytes": 21087,
+        "scriptBytes": 81129
+      },
+      {
+        "variant": "tre",
+        "run": 2,
+        "ttfbMs": 2.600000023841858,
+        "domContentLoadedMs": 15.5,
+        "loadMs": 16.600000023841858,
+        "lcpMs": 40,
+        "inlineJsRawBytes": 157,
+        "totalBytes": 15054,
+        "documentBytes": 3157,
+        "scriptBytes": 9644
+      },
+      {
+        "variant": "qwik",
+        "run": 2,
+        "ttfbMs": 4.5,
+        "domContentLoadedMs": 22.900000035762787,
+        "loadMs": 26.200000047683716,
+        "lcpMs": 40,
+        "inlineJsRawBytes": 784,
+        "totalBytes": 103301,
+        "documentBytes": 21085,
+        "scriptBytes": 81129
+      },
+      {
+        "variant": "tre",
+        "run": 3,
+        "ttfbMs": 2.5,
+        "domContentLoadedMs": 21.30000001192093,
+        "loadMs": 21.399999976158142,
+        "lcpMs": 32,
+        "inlineJsRawBytes": 157,
+        "totalBytes": 15054,
+        "documentBytes": 3157,
+        "scriptBytes": 9644
+      },
+      {
+        "variant": "qwik",
+        "run": 3,
+        "ttfbMs": 4.199999988079071,
+        "domContentLoadedMs": 21.19999998807907,
+        "loadMs": 23.5,
+        "lcpMs": 36,
+        "inlineJsRawBytes": 785,
+        "totalBytes": 103303,
+        "documentBytes": 21087,
+        "scriptBytes": 81129
+      },
+      {
+        "variant": "tre",
+        "run": 4,
+        "ttfbMs": 3.100000023841858,
+        "domContentLoadedMs": 25.30000001192093,
+        "loadMs": 25.30000001192093,
+        "lcpMs": 36,
+        "inlineJsRawBytes": 157,
+        "totalBytes": 15054,
+        "documentBytes": 3157,
+        "scriptBytes": 9644
+      },
+      {
+        "variant": "qwik",
+        "run": 4,
+        "ttfbMs": 5.099999964237213,
+        "domContentLoadedMs": 28.19999998807907,
+        "loadMs": 30.69999998807907,
+        "lcpMs": 52,
+        "inlineJsRawBytes": 785,
+        "totalBytes": 103303,
+        "documentBytes": 21087,
+        "scriptBytes": 81129
+      },
+      {
+        "variant": "tre",
+        "run": 5,
+        "ttfbMs": 3.199999988079071,
+        "domContentLoadedMs": 17.099999964237213,
+        "loadMs": 18.19999998807907,
+        "lcpMs": 36,
+        "inlineJsRawBytes": 157,
+        "totalBytes": 15054,
+        "documentBytes": 3157,
+        "scriptBytes": 9644
+      },
+      {
+        "variant": "qwik",
+        "run": 5,
+        "ttfbMs": 5.600000023841858,
+        "domContentLoadedMs": 14.5,
+        "loadMs": 18.30000001192093,
+        "lcpMs": 44,
+        "inlineJsRawBytes": 785,
+        "totalBytes": 103303,
+        "documentBytes": 21087,
+        "scriptBytes": 81129
+      }
+    ],
+    "io_uring": [
+      {
+        "variant": "tre",
+        "run": 1,
+        "ttfbMs": 1.800000011920929,
+        "domContentLoadedMs": 11.600000023841858,
+        "loadMs": 12.400000035762787,
+        "lcpMs": 36,
+        "inlineJsRawBytes": 157,
+        "totalBytes": 15054,
+        "documentBytes": 3157,
+        "scriptBytes": 9644
+      },
+      {
+        "variant": "qwik",
+        "run": 1,
+        "ttfbMs": 4.800000011920929,
+        "domContentLoadedMs": 12.399999976158142,
+        "loadMs": 17.5,
+        "lcpMs": 40,
+        "inlineJsRawBytes": 785,
+        "totalBytes": 103303,
+        "documentBytes": 21087,
+        "scriptBytes": 81129
+      },
+      {
+        "variant": "tre",
+        "run": 2,
+        "ttfbMs": 2,
+        "domContentLoadedMs": 20.19999998807907,
+        "loadMs": 20.19999998807907,
+        "lcpMs": 28,
+        "inlineJsRawBytes": 157,
+        "totalBytes": 15054,
+        "documentBytes": 3157,
+        "scriptBytes": 9644
+      },
+      {
+        "variant": "qwik",
+        "run": 2,
+        "ttfbMs": 4.699999988079071,
+        "domContentLoadedMs": 23.600000023841858,
+        "loadMs": 26,
+        "lcpMs": 40,
+        "inlineJsRawBytes": 784,
+        "totalBytes": 103301,
+        "documentBytes": 21085,
+        "scriptBytes": 81129
+      },
+      {
+        "variant": "tre",
+        "run": 3,
+        "ttfbMs": 3,
+        "domContentLoadedMs": 18.400000035762787,
+        "loadMs": 19.69999998807907,
+        "lcpMs": 44,
+        "inlineJsRawBytes": 157,
+        "totalBytes": 15054,
+        "documentBytes": 3157,
+        "scriptBytes": 9644
+      },
+      {
+        "variant": "qwik",
+        "run": 3,
+        "ttfbMs": 4.099999964237213,
+        "domContentLoadedMs": 20.69999998807907,
+        "loadMs": 23,
+        "lcpMs": 32,
+        "inlineJsRawBytes": 784,
+        "totalBytes": 103301,
+        "documentBytes": 21085,
+        "scriptBytes": 81129
+      },
+      {
+        "variant": "tre",
+        "run": 4,
+        "ttfbMs": 3.100000023841858,
+        "domContentLoadedMs": 16.30000001192093,
+        "loadMs": 17.30000001192093,
+        "lcpMs": 36,
+        "inlineJsRawBytes": 157,
+        "totalBytes": 15054,
+        "documentBytes": 3157,
+        "scriptBytes": 9644
+      },
+      {
+        "variant": "qwik",
+        "run": 4,
+        "ttfbMs": 4.799999952316284,
+        "domContentLoadedMs": 25.899999976158142,
+        "loadMs": 28.599999964237213,
+        "lcpMs": 40,
+        "inlineJsRawBytes": 785,
+        "totalBytes": 103303,
+        "documentBytes": 21087,
+        "scriptBytes": 81129
+      },
+      {
+        "variant": "tre",
+        "run": 5,
+        "ttfbMs": 2.300000011920929,
+        "domContentLoadedMs": 26,
+        "loadMs": 26,
+        "lcpMs": 36,
+        "inlineJsRawBytes": 157,
+        "totalBytes": 15054,
+        "documentBytes": 3157,
+        "scriptBytes": 9644
+      },
+      {
+        "variant": "qwik",
+        "run": 5,
+        "ttfbMs": 3.899999976158142,
+        "domContentLoadedMs": 10.799999952316284,
+        "loadMs": 22.799999952316284,
+        "lcpMs": 32,
+        "inlineJsRawBytes": 785,
+        "totalBytes": 103303,
+        "documentBytes": 21087,
+        "scriptBytes": 81129
+      }
+    ]
+  },
+  "parity": {
+    "epoll": [
+      {
+        "browser": "chromium",
+        "javascript": false,
+        "pass": true,
+        "tre_http": [
+          422,
+          303
+        ],
+        "qwik_http": [
+          422,
+          303
+        ]
+      },
+      {
+        "browser": "chromium",
+        "javascript": true,
+        "pass": true,
+        "tre_http": [
+          422,
+          303
+        ],
+        "qwik_http": [
+          422,
+          303
+        ]
+      },
+      {
+        "browser": "firefox",
+        "javascript": false,
+        "pass": true,
+        "tre_http": [
+          422,
+          303
+        ],
+        "qwik_http": [
+          422,
+          303
+        ]
+      },
+      {
+        "browser": "firefox",
+        "javascript": true,
+        "pass": true,
+        "tre_http": [
+          422,
+          303
+        ],
+        "qwik_http": [
+          422,
+          303
+        ]
+      },
+      {
+        "browser": "webkit",
+        "javascript": false,
+        "pass": true,
+        "tre_http": [
+          422,
+          303
+        ],
+        "qwik_http": [
+          422,
+          303
+        ]
+      },
+      {
+        "browser": "webkit",
+        "javascript": true,
+        "pass": true,
+        "tre_http": [
+          422,
+          303
+        ],
+        "qwik_http": [
+          422,
+          303
+        ]
+      }
+    ],
+    "io_uring": [
+      {
+        "browser": "chromium",
+        "javascript": false,
+        "pass": true,
+        "tre_http": [
+          422,
+          303
+        ],
+        "qwik_http": [
+          422,
+          303
+        ]
+      },
+      {
+        "browser": "chromium",
+        "javascript": true,
+        "pass": true,
+        "tre_http": [
+          422,
+          303
+        ],
+        "qwik_http": [
+          422,
+          303
+        ]
+      },
+      {
+        "browser": "firefox",
+        "javascript": false,
+        "pass": true,
+        "tre_http": [
+          422,
+          303
+        ],
+        "qwik_http": [
+          422,
+          303
+        ]
+      },
+      {
+        "browser": "firefox",
+        "javascript": true,
+        "pass": true,
+        "tre_http": [
+          422,
+          303
+        ],
+        "qwik_http": [
+          422,
+          303
+        ]
+      },
+      {
+        "browser": "webkit",
+        "javascript": false,
+        "pass": true,
+        "tre_http": [
+          422,
+          303
+        ],
+        "qwik_http": [
+          422,
+          303
+        ]
+      },
+      {
+        "browser": "webkit",
+        "javascript": true,
+        "pass": true,
+        "tre_http": [
+          422,
+          303
+        ],
+        "qwik_http": [
+          422,
+          303
+        ]
+      }
+    ]
+  },
+  "source_nonblank_lines": {
+    "tre": {
+      "crates/tre-cli/embedded/starters/saas/src/routes/index.tsx": 136,
+      "crates/tre-cli/embedded/starters/saas/src/routes/layout.tsx": 52
+    },
+    "qwik": {
+      "bench/fixtures/qwik-saas/src/projects.server.ts": 71,
+      "bench/fixtures/qwik-saas/src/root.tsx": 44,
+      "bench/fixtures/qwik-saas/src/routes/index.tsx": 68
+    }
+  }
+}

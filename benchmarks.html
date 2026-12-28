@@ -65,9 +65,13 @@
       </div>
       <p>Tre used one worker and 96 concurrent loader slots. Both frameworks served HTTP/1.1 over loopback. Peak RSS is the Linux process high-water mark, including earlier browser and warm-up traffic. The workload covers dashboard reads. Release qualification, live updates and gRPC use separate checks.</p>
       <p class="scope-note">The original matrix scheduled 72,000 GETs and replays scheduled 90,000. Both recorded zero application errors and zero HTTP 503s. The load generator missed 12 arrivals in the original matrix and 160 in the replays. Only complete pairs contribute to the p99 values above. The CSV preserves every window and marks the selected pairs.</p>
+      <p>The homepage transfer row is the median of five cold Chromium navigations per framework on the same dashboard. Document and script values are Chromium’s encoded bytes for completed requests. The document includes inline scripts. The browser run suppresses live streams. Chromium, Firefox and WebKit all passed filtering, pagination, 422 draft recovery and 303 PostgreSQL writes with JavaScript disabled and enabled in both apps.</p>
+      <p>The line count covers nonblank application <code>.ts</code> and <code>.tsx</code> lines in the SaaS routes and the equivalent Qwik fixture, including its database module. CSS, migrations, benchmark glue and framework internals are excluded.</p>
       <ul class="download-list">
         <li><a href="./assets/tre-saas-qwik-windows.csv" download>Download paired windows CSV</a></li>
         <li><a href="./assets/tre-saas-scheduler-diagnostic.csv" download>Download independent load-generator diagnostic CSV</a></li>
+        <li><a href="./assets/tre-saas-qwik-dogfood.json" download>Download browser samples, parity and line counts</a></li>
+        <li><a href="https://github.com/concacotdua/tre-framework/tree/fb1a55169719f6f8d276c0c12ee374f558db49d6/bench">Pinned benchmark source ↗</a></li>
       </ul>
     </section>
 
@@ -123,7 +127,7 @@
           </tbody>
         </table>
       </div>
-      <p class="scope-note">This is the latest five-hour soak with published passing evidence. The later v0.4.0 release-candidate CI run stopped at AMD64 packaging and skipped the soak. <a href="https://github.com/concacotdua/tre-framework/actions/runs/52108367394">View the v0.4.0 candidate run ↗</a></p>
+      <p class="scope-note">The table covers the v0.2.0 release artifacts. A later development run at <code>748d44f</code> also passed 600/600 Catalog windows per architecture with zero errors and drops. Worst p99 was 2.680 ms on AMD64 and 3.087 ms on ARM64. Its separate SSE gate stopped during runner setup. <a href="https://github.com/concacotdua/tre-framework/actions/runs/52264202626">View the development CI run ↗</a></p>
       <p>The fixture sends PostgreSQL-backed Catalog reads through HAProxy TLS to two Tre replicas. p99 is the highest value across the 30-second windows on each architecture. These figures describe the read fixture over five continuous hours. The release’s separate Tre Dots smoke covers writes.</p>
       <ul class="download-list">
         <li><a href="./assets/tre-soak-raw.zip" download>Download per-window JSONL</a></li>
