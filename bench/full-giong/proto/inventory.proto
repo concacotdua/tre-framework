@@ -1,0 +1,17 @@
+syntax = "proto3";
+package bench.v1;
+
+service Inventory {
+  rpc Lookup (LookupRequest) returns (LookupReply);
+}
+
+message LookupRequest {
+  uint32 item_id = 1;
+}
+
+message LookupReply {
+  uint32 item_id = 1;
+  uint32 service_id = 2;
+  string description = 3;
+  uint32 stock = 4;
+}
