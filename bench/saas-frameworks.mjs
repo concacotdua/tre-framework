@@ -34,6 +34,8 @@ function integer(name, fallback, max) {
 const runs = integer("TRE_SAAS_RUNS", smoke ? 1 : 3, 20);
 const seconds = integer("TRE_SAAS_SECONDS", smoke ? 1 : 10, 120);
 const browserRuns = integer("TRE_SAAS_BROWSER_RUNS", smoke ? 1 : 5, 25);
+const pairOrder = process.env.TRE_SAAS_PAIR_ORDER ?? "alternate";
+assert.ok(["ab", "alternate"].includes(pairOrder), "TRE_SAAS_PAIR_ORDER must be ab or alternate");
 const rates = (process.env.TRE_SAAS_RATES ?? (smoke ? "20" : "50,150,300"))
   .split(",").map(Number);
 assert.ok(rates.length && rates.every(rate => Number.isSafeInteger(rate) && rate >= 1 && rate <= 2000),
@@ -43,8 +45,8 @@ function append(file, item) {
   appendFileSync(join(output, file), JSON.stringify(item) + "\n");
 }
 
-function evenOrder(run) {
-  return run % 2 === 0 ? ["tre", "qwik"] : ["qwik", "tre"];
+function targetOrder(run) {
+  return pairOrder === "ab" || run % 2 === 0 ? ["tre", "qwik"] : ["qwik", "tre"];
 }
 
 async function pageFor(browser, options = {}) {
@@ -132,7 +134,7 @@ async function parity(browser, browserName, javaScriptEnabled) {
 
 async function coldBrowser(browser) {
   for (let run = 0; run < browserRuns; run++) {
-    for (const variant of evenOrder(run)) {
+    for (const variant of targetOrder(run)) {
       const { context, page } = await pageFor(browser, { viewport: { width: 1280, height: 900 } });
       try {
         await page.addInitScript(() => {
@@ -172,17 +174,19 @@ function processSample(pid) {
     const fields = stat.slice(stat.lastIndexOf(")") + 2).trim().split(/\s+/);
     const cpuUser = Number(fields[11]) / clockTicks;
     const cpuKernel = Number(fields[12]) / clockTicks;
-    const rss = spawnSync("ps", ["-o", "rss=", "-p", pid], { encoding: "utf8" });
-    assert.equal(rss.status, 0, `Server process ${pid} is unavailable`);
+    const status = readFileSync(`/proc/${pid}/status`, "utf8");
+    const rssKiB = Number(status.match(/^VmRSS:\s+(\d+) kB$/m)?.[1]);
+    const peakRssKiB = Number(status.match(/^VmHWM:\s+(\d+) kB$/m)?.[1]);
     assert.ok(Number.isFinite(cpuUser) && Number.isFinite(cpuKernel));
-    return { rssKiB: Number(rss.stdout.trim()), cpuSeconds: cpuUser + cpuKernel, cpuUser, cpuKernel };
+    assert.ok(rssKiB > 0 && peakRssKiB >= rssKiB, `Cannot sample memory of server process ${pid}`);
+    return { rssKiB, peakRssKiB, cpuSeconds: cpuUser + cpuKernel, cpuUser, cpuKernel };
   }
   const proc = spawnSync("ps", ["-o", "rss=,time=", "-p", pid], { encoding: "utf8" });
   assert.equal(proc.status, 0, `Server process ${pid} is unavailable`);
   const [rss, clock] = proc.stdout.trim().split(/\s+/);
   const cpuSeconds = clock.split(":").reduce((accumulated, value) => accumulated * 60 + Number(value), 0);
   assert.ok(Number.isFinite(cpuSeconds));
-  return { rssKiB: Number(rss), cpuSeconds };
+  return { rssKiB: Number(rss), peakRssKiB: null, cpuSeconds };
 }
 
 async function document(url) {
@@ -265,7 +269,7 @@ const windows = [];
 for (let run = 0; run < runs; run++) {
   for (const workload of cases) {
     for (const rate of rates) {
-      for (const variant of evenOrder(run)) {
+      for (const variant of targetOrder(run)) {
         const target = targets[variant];
         const url = target.url + workload.path;
         const size = await document(url);
@@ -281,7 +285,9 @@ for (let run = 0; run < runs; run++) {
         assert.equal(samples.filter(Boolean).length, result.offered);
         const row = {
           run: run + 1, variant, workload: workload.name, ...size, ...result,
+          status503: samples.filter(sample => sample.status === 503).length,
           rssBeforeKiB: before.rssKiB, rssAfterKiB: after.rssKiB,
+          peakRssKiB: after.peakRssKiB,
           cpuSeconds: Number((after.cpuSeconds - before.cpuSeconds).toFixed(3)),
         };
         if (clockTicks !== null && result.successful > 0) {
@@ -317,11 +323,11 @@ writeFileSync(join(output, "pairs.json"), JSON.stringify(pairs, null, 2) + "\n")
 const summary = [
   "# Tre SaaS vs Qwik City",
   "",
-  `${smoke ? "Smoke, not a ranking." : "A/B with alternating target order."} Dashboard and filtered GET, plain HTTP/1.1 on loopback. Same PostgreSQL fixture, two isolated databases, one server process per framework.`,
+  `${smoke ? "Smoke run." : pairOrder === "ab" ? "Tre followed by Qwik in every pair." : "Reversed target order in every other pair."} Dashboard and filtered GET, plain HTTP/1.1 on loopback. Same PostgreSQL fixture, two isolated databases, one server process per framework.`,
   "",
-  "| Run | Workload | Stack | Offered/s | Goodput/s | p50 ms | p95 ms | p99 ms | App errors | Max-inflight drops | Scheduler drops | RSS after KiB |",
-  "| ---: | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
-  ...windows.map(row => `| ${row.run} | ${row.workload} | ${row.variant} | ${row.offeredRps} | ${row.successfulRps} | ${row.p50Ms ?? "—"} | ${row.p95Ms ?? "—"} | ${row.p99Ms ?? "—"} | ${row.badResponses + row.timeouts + row.transportErrors} | ${row.inflightDrops} | ${row.schedulerDrops} | ${row.rssAfterKiB} |`),
+  "| Run | Workload | Stack | Offered/s | Goodput/s | p50 ms | p95 ms | p99 ms | App errors | HTTP 503 | Max-inflight drops | Scheduler drops | RSS after KiB | Peak RSS KiB |",
+  "| ---: | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+  ...windows.map(row => `| ${row.run} | ${row.workload} | ${row.variant} | ${row.offeredRps} | ${row.successfulRps} | ${row.p50Ms ?? "—"} | ${row.p95Ms ?? "—"} | ${row.p99Ms ?? "—"} | ${row.badResponses + row.timeouts + row.transportErrors} | ${row.status503} | ${row.inflightDrops} | ${row.schedulerDrops} | ${row.rssAfterKiB} | ${row.peakRssKiB ?? "—"} |`),
   "",
   "## Paired p99",
   "",
@@ -329,7 +335,7 @@ const summary = [
   "| ---: | --- | ---: | --- | ---: |",
   ...pairs.map(row => `| ${row.run} | ${row.workload} | ${row.offeredRps} | ${row.status} | ${row.p99TreOverQwik ?? "—"} |`),
   "",
-  "Latency includes delay from scheduled arrival. Pairs with dropped or failed requests have no p99 comparison. Peak RSS is outside this measurement.",
+  "Latency includes delay from scheduled arrival. Pairs with dropped or failed requests have no p99 comparison. On Linux, peak RSS is the process high-water mark at the end of the arm, including earlier activity.",
   "See build.json for app build time and emitted directory sizes, browser.jsonl for cold Chromium lab timings and transfer sizes, and load-samples.jsonl for arrivals.",
 ].join("\n");
 writeFileSync(join(output, "summary.md"), summary + "\n");

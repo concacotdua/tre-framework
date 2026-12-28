@@ -23,5 +23,12 @@ locally, stop the dev server and run:
 
 ```sh
 tre build src/routes dist
+export TRE_MAX_PENDING_LOADERS_PER_WORKER=96
+export TRE_DB_POOL_PER_WORKER=2
 tre serve dist 127.0.0.1:8080
 ```
+
+This launch profile gives short database stalls room to drain. Tre still
+bounds concurrent loaders per worker and keeps the same deadline. Recheck
+tail latency and memory with your own workload before using these settings
+for another app.

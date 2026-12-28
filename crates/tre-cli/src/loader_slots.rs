@@ -1,19 +1,28 @@
 //! Worker-local admission for asynchronous GET loaders in DB-backed releases.
 //! Hold a slot only over the loader future; dropping it (including cancellation)
 //! returns capacity. Admission precedes QuickJS and PostgreSQL, with no replay.
-use std::{cell::Cell, num::NonZeroUsize};
+use std::{cell::Cell, num::NonZeroUsize, time::Instant};
 use tre_core::{TreCode, TreError};
 
 pub(crate) struct LoaderSlots {
     active: Cell<usize>,
     limit: NonZeroUsize,
+    full_since: Cell<Option<Instant>>,
 }
 
 pub(crate) struct LoaderSlot<'a>(&'a LoaderSlots);
 
+#[derive(Debug)]
+pub(crate) struct LoaderAtCapacity {
+    pub in_flight: usize,
+    pub loader_limit: usize,
+    /// Time the worker has been at capacity. Rejected requests never wait here.
+    pub wait_ms: f64,
+}
+
 impl LoaderSlots {
     pub(crate) fn new(limit: NonZeroUsize) -> Self {
-        Self { active: Cell::new(0), limit }
+        Self { active: Cell::new(0), limit, full_since: Cell::new(None) }
     }
 
     pub(crate) fn configured() -> Result<Self, TreError> {
@@ -25,12 +34,20 @@ impl LoaderSlots {
         Ok(Self::new(limit))
     }
 
-    pub(crate) fn acquire(&self) -> Result<LoaderSlot<'_>, TreError> {
+    pub(crate) fn acquire(&self) -> Result<LoaderSlot<'_>, LoaderAtCapacity> {
         let active = self.active.get();
-        if active >= self.limit.get() {
-            return Err(TreError::from_code(TreCode::Q0304, "Concurrent loader capacity exhausted"));
+        let limit = self.limit.get();
+        if let Some(since) = self.full_since.get() {
+            return Err(LoaderAtCapacity {
+                in_flight: active,
+                loader_limit: limit,
+                wait_ms: since.elapsed().as_secs_f64() * 1e3,
+            });
         }
         self.active.set(active + 1);
+        if active + 1 == limit {
+            self.full_since.set(Some(Instant::now()));
+        }
         Ok(LoaderSlot(self))
     }
 }
@@ -46,6 +63,7 @@ fn parse_limit(value: &str) -> Result<NonZeroUsize, TreError> {
 impl Drop for LoaderSlot<'_> {
     fn drop(&mut self) {
         self.0.active.set(self.0.active.get() - 1);
+        self.0.full_since.set(None);
     }
 }
 
@@ -60,8 +78,9 @@ mod tests {
         let first = one.acquire().unwrap();
         let second = one.acquire().unwrap();
         let over = one.acquire().err().unwrap();
-        assert_eq!(over.status, 503);
-        assert_eq!(over.code, TreCode::Q0304);
+        assert_eq!(over.in_flight, 2);
+        assert_eq!(over.loader_limit, 2);
+        assert!(over.wait_ms >= 0.0);
         let independent = other.acquire().unwrap();
         drop(first);
         let replacement = one.acquire().unwrap();

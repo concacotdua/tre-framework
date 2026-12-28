@@ -147,10 +147,11 @@ for url in "$tre_db" "$qwik_db"; do
   TRE_DATABASE_URL="$url" GIONG_DRIVER="$driver" "$cli" migrate --file bench/fixtures/qwik-saas/seed.sql >>"$output/seed.log"
 done
 export TRE_DB_POOL_PER_WORKER="${TRE_SAAS_POOL:-2}"
+loader_limit="${TRE_SAAS_LOADER_LIMIT:-${TRE_MAX_PENDING_LOADERS_PER_WORKER:-32}}"
 tre="http://127.0.0.1:$tre_port"
 qwik="http://127.0.0.1:$qwik_port"
 env -u TRE_MCP_ADDR -u TRE_LIVE_PG_CHANNEL -u TRE_PROFILE_ROUTES -u TRE_ROUTE_PROFILE TRE_WORKERS=1 GIONG_DRIVER="$driver" \
-  TRE_DATABASE_URL="$tre_db" \
+  TRE_DATABASE_URL="$tre_db" TRE_MAX_PENDING_LOADERS_PER_WORKER="$loader_limit" \
   ${app_affinity[@]+"${app_affinity[@]}"} "$cli" serve "$scratch/tre" "127.0.0.1:$tre_port" >"$output/tre-server.log" 2>&1 &
 tre_pid=$!
 (
@@ -187,6 +188,8 @@ wait_ready "$qwik" "$qwik_pid"
   printf 'bun=%s\n' "$(bun --version)"
   printf 'qwik_city=%s\n' "$(bun -e 'console.log((await Bun.file(process.argv[1]).json()).version)' "$scratch/qwik/node_modules/@builder.io/qwik-city/package.json")"
   printf 'pool_per_worker=%s\n' "$TRE_DB_POOL_PER_WORKER"
+  printf 'loader_limit=%s\n' "$loader_limit"
+  printf 'pair_order=%s\n' "${TRE_SAAS_PAIR_ORDER:-alternate}"
   printf 'app_cpuset=%s\n' "${TRE_SAAS_APP_CPUSET:-default}"
   printf 'load_cpu=%s\n' "${TRE_SAAS_LOAD_CPU:-default}"
 } >"$output/environment.txt"

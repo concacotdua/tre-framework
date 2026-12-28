@@ -2599,8 +2599,17 @@ impl ReleaseApp for JsReleaseApp {
             // Cap the expensive outstanding GET loader futures in DB-backed
             // releases before either JS or SQL starts. Form submissions and
             // readiness probes keep their existing independent semantics.
-            let _slot = if self.db.is_some() && req.method() == "GET" {
-                Some(self.loader_slots.acquire()?)
+            let _slot = if let Some(pool) = self.db.as_ref().filter(|_| req.method() == "GET") {
+                Some(self.loader_slots.acquire().map_err(|full| {
+                    let db = pool.stats();
+                    eprintln!("{}", json!({
+                        "type": "loader-overload", "route": route_owned, "status": 503,
+                        "in_flight": full.in_flight, "loader_limit": full.loader_limit,
+                        "wait_ms": full.wait_ms, "pool_connections": db.connections,
+                        "pool_in_flight": db.in_flight, "pool_waiting": db.waiting,
+                    }));
+                    TreError::from_code(TreCode::Q0304, "Concurrent loader capacity exhausted")
+                })?)
             } else { None };
             let profile = req.extension::<Rc<route_profile::RouteProfile>>().map(Rc::as_ref);
             let mut prefetched = None;

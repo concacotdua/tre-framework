@@ -186,9 +186,17 @@ and alternates order across repetitions at 50, 150 and 300 GET/s over
 HTTP/1.1 loopback. Scheduled-arrival latency includes client scheduling lag.
 A pair with dropped or failed arrivals has no p99 comparison ratio.
 
+For three Tre/Qwik pairs in that order at 300 GET/s per route, set
+`TRE_SAAS_RUNS=3 TRE_SAAS_RATES=300 TRE_SAAS_PAIR_ORDER=ab`. Set
+`TRE_SAAS_LOADER_LIMIT=96 TRE_SAAS_POOL=2` to exercise the Tre SaaS launch
+profile with the same pool size on both servers. A loader admission 503
+emits `loader-overload` in `tre-server.log`. Its `wait_ms` is the time
+since the worker reached its limit. The rejected request leaves immediately.
+
 `target/saas-benchmark/` contains the environment, build time, emitted
 directory sizes, session-level cold Chromium timings and transfer totals,
-CPU time and sampled RSS before/after each run, and raw scheduled-arrival
+CPU time, RSS before/after each run, the Linux process RSS high-water mark,
+and raw scheduled-arrival
 outcomes. Review `summary.md`, `parity.jsonl`, `browser.jsonl`,
 `load.jsonl` and `load-samples.jsonl`. `inputs.sha256` records the main
 fixture, seed and dependency inputs. The smoke is a harness check.

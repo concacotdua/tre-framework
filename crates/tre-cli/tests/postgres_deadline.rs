@@ -366,6 +366,14 @@ fn database_loader_admission_sheds_before_sql_and_releases_after_timeout() {
             assert!(overflow.0 < Duration::from_millis(500), "{overflow:?}");
             assert!(overflow.1.contains("Concurrent loader capacity exhausted"), "{overflow:?}");
             assert_deadline(overflow);
+            let log = std::fs::read_to_string(app.files.join("serve.log")).unwrap();
+            let overload = log.lines().filter_map(|line| serde_json::from_str::<serde_json::Value>(line).ok())
+                .find(|event| event["type"] == "loader-overload").expect("overload diagnostic");
+            assert_eq!(overload["status"], 503);
+            assert_eq!(overload["in_flight"], 1);
+            assert_eq!(overload["loader_limit"], 1);
+            assert!(overload["wait_ms"].as_f64().unwrap() >= 0.0);
+            assert!(overload["pool_waiting"].is_u64());
             assert!(app.request("/_tre/health", false).1.starts_with("HTTP/1.1 200"));
             assert_deadline(first.join().unwrap());
             drop(held);
