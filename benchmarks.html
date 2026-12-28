@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Tre v0.2.0 benchmarks with raw Gióng io_uring data, native Linux soak windows and measurement methodology.">
+  <meta name="description" content="Tre SaaS and Qwik City comparison, Gióng idle TCP measurements, and five-hour Catalog soak evidence.">
   <meta name="theme-color" content="#0c0f10">
   <title>Benchmarks · Tre Framework</title>
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Tre Framework">
   <meta property="og:title" content="Benchmarks · Tre Framework">
-  <meta property="og:description" content="Tre v0.2.0 benchmarks with raw Gióng io_uring data, native Linux soak windows and measurement methodology.">
+  <meta property="og:description" content="Tre SaaS and Qwik City comparison, Gióng idle TCP measurements, and five-hour Catalog soak evidence.">
   <meta property="og:url" content="https://concacotdua.github.io/tre-framework/benchmarks.html">
   <meta property="og:image" content="https://concacotdua.github.io/tre-framework/assets/tre-social.png">
   <meta property="og:image:type" content="image/png">
@@ -38,14 +38,38 @@
 
   <main id="content" class="wrap benchmark-body" tabindex="-1">
     <header class="benchmark-intro">
-      <p class="technical">Tre v0.2.0</p>
       <h1>Benchmarks</h1>
-      <p class="lead">Native Linux measurements for Gióng’s idle TCP connections and the five-hour Tre Catalog soak. The downloads include both runtime comparison runs and every soak window.</p>
+      <p class="lead">Compare Tre SaaS with Qwik City and inspect the published Catalog soak and Gióng idle-connection measurements.</p>
       <nav class="benchmark-jumps" aria-label="On this page">
+        <a href="#saas">Tre SaaS vs Qwik City ↓</a>
         <a href="#idle">Idle connection cost ↓</a>
         <a href="#soak">Five-hour soak ↓</a>
       </nav>
     </header>
+
+    <section class="benchmark-section" id="saas" aria-labelledby="saas-heading">
+      <p class="technical">Development snapshot fb1a551 · Linux ARM64 guest on OrbStack</p>
+      <h2 id="saas-heading">Tre SaaS vs Qwik City</h2>
+      <p class="lead">Three complete Tre/Qwik pairs per route and driver at 300 GET/s. Both apps used the same PostgreSQL fixture and two-connection pool configuration.</p>
+      <div class="data-table" tabindex="0" role="region" aria-label="SaaS comparison results">
+        <table>
+          <caption>Tre / Qwik, median window p99 and process peak RSS</caption>
+          <thead><tr><th scope="col">Tre driver</th><th scope="col">Route</th><th scope="col">p99</th><th scope="col">Peak RSS</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">epoll</th><td>Dashboard</td><td>1.746 / 2.504 ms</td><td>13,420 / 107,212 KiB</td></tr>
+            <tr><th scope="row">epoll</th><td>Filtered second page</td><td>1.803 / 4.805 ms</td><td>13,272 / 108,340 KiB</td></tr>
+            <tr><th scope="row">io_uring</th><td>Dashboard</td><td>1.444 / 3.203 ms</td><td>13,920 / 112,448 KiB</td></tr>
+            <tr><th scope="row">io_uring</th><td>Filtered second page</td><td>2.009 / 2.244 ms</td><td>13,996 / 113,204 KiB</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Tre used one worker and 96 concurrent loader slots. Both frameworks served HTTP/1.1 over loopback. Peak RSS is the Linux process high-water mark, including earlier browser and warm-up traffic. The workload covers dashboard reads. Release qualification, live updates and gRPC use separate checks.</p>
+      <p class="scope-note">The original matrix scheduled 72,000 GETs and replays scheduled 90,000. Both recorded zero application errors and zero HTTP 503s. The load generator missed 12 arrivals in the original matrix and 160 in the replays. Only complete pairs contribute to the p99 values above. The CSV preserves every window and marks the selected pairs.</p>
+      <ul class="download-list">
+        <li><a href="./assets/tre-saas-qwik-windows.csv" download>Download paired windows CSV</a></li>
+        <li><a href="./assets/tre-saas-scheduler-diagnostic.csv" download>Download independent load-generator diagnostic CSV</a></li>
+      </ul>
+    </section>
 
     <section class="benchmark-section" id="idle" aria-labelledby="idle-heading">
       <p class="technical">Gióng 1.6.35 → 1.6.36 · io_uring</p>
@@ -86,7 +110,7 @@
     </section>
 
     <section class="benchmark-section" id="soak" aria-labelledby="soak-heading">
-      <p class="technical">Tre Catalog · epoll · PostgreSQL</p>
+      <p class="technical">Tre v0.2.0 · Catalog · epoll · PostgreSQL</p>
       <h2 id="soak-heading">Five-hour accelerated soak</h2>
       <p class="lead">Both native Linux targets completed 600 of 600 windows at 300 GET/s with gzip enabled.</p>
       <div class="data-table" tabindex="0" role="region" aria-label="Soak results table">
@@ -99,6 +123,7 @@
           </tbody>
         </table>
       </div>
+      <p class="scope-note">This is the latest five-hour soak with published passing evidence. The later v0.4.0 release-candidate CI run stopped at AMD64 packaging and skipped the soak. <a href="https://github.com/concacotdua/tre-framework/actions/runs/52108367394">View the v0.4.0 candidate run ↗</a></p>
       <p>The fixture sends PostgreSQL-backed Catalog reads through HAProxy TLS to two Tre replicas. p99 is the highest value across the 30-second windows on each architecture. These figures describe the read fixture over five continuous hours. The release’s separate Tre Dots smoke covers writes.</p>
       <ul class="download-list">
         <li><a href="./assets/tre-soak-raw.zip" download>Download per-window JSONL</a></li>
