@@ -10,6 +10,32 @@ fn temp_dir(name: &str) -> PathBuf {
 }
 
 #[test]
+fn public_help_keeps_documented_commands() {
+    let output = std::process::Command::new(env!("CARGO_BIN_EXE_tre-cli"))
+        .arg("--help")
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    let help = String::from_utf8(output.stdout).unwrap();
+    for signature in [
+        "tre init [--template <postgres|saas>] <new-app-dir>",
+        "tre dev [--inspect] [--mcp <addr>] [routes_dir] [addr]",
+        "tre build <routes_dir> <out_dir> [--css=inline-small|--css=external]",
+        "tre serve <out_dir> [addr]",
+        "tre check <routes_dir>",
+        "tre migrate --file <migration.sql>",
+        "tre auth create <email> [--password-stdin]",
+        "tre doctor --no-js [routes_dir]",
+        "tre bench <http(s)-url> [--rps <rate>] [--seconds <duration>] [--json]",
+    ] {
+        assert!(
+            help.lines().any(|line| line.trim_start().starts_with(signature)),
+            "missing public CLI signature: {signature}",
+        );
+    }
+}
+
+#[test]
 fn bench_reports_http_errors_and_scheduled_arrivals() {
     use std::io::{BufRead, BufReader, Write};
     use std::net::TcpListener;

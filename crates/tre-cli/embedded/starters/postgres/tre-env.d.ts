@@ -46,7 +46,7 @@ declare module "@tre/ui" {
   export function Navigation(props: { label: string; children?: unknown }): JSX.Element;
   export function Button(props: {
     type?: "button" | "submit" | "reset";
-    variant?: "primary" | "secondary" | "ghost" | "danger" | (string & {});
+    variant?: "primary" | "secondary" | "outline" | "ghost" | "danger" | (string & {});
     disabled?: boolean;
     children?: unknown;
   }): JSX.Element;

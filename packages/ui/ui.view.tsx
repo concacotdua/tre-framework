@@ -10,8 +10,13 @@ export function Navigation(props: { label: string; children?: unknown }) {
   return <nav class="tre-ui-nav" aria-label={props.label}><Slot /></nav>;
 }
 
-export function Button(props: { type?: "button" | "submit" | "reset"; disabled?: boolean; children?: unknown }) {
-  return <button class="tre-ui-button" type={props.type} disabled={props.disabled}><Slot /></button>;
+export function Button(props: {
+  type?: "button" | "submit" | "reset";
+  variant?: "primary" | "secondary" | "outline" | "ghost" | "danger" | (string & {});
+  disabled?: boolean;
+  children?: unknown;
+}) {
+  return <button class="tre-ui-button" type={props.type} data-variant={props.variant} disabled={props.disabled}><Slot /></button>;
 }
 
 export function Field(props: { id?: string; label: string; name?: string; required?: boolean; maxLength?: number; value?: string;

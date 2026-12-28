@@ -21,5 +21,6 @@ if [ -z "${TRE_TEST_DATABASE_URL:-}" ]; then
     printf '%s\n' 'PostgreSQL integration tests require TRE_TEST_DATABASE_URL for a disposable database.' >&2
 fi
 
+./scripts/check-public-api.sh
 cargo test --locked "$@"
 bun test ./packages
