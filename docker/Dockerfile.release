@@ -49,6 +49,8 @@ COPY --from=default-app /release /app/dist
 
 FROM build AS slim-files
 ARG TRE_IMAGE_VERSION=0.4.0
+RUN CARGO_PROFILE_RELEASE_LTO=thin CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1 \
+    cargo build --locked --release -p tre-cli
 # Keep the builder's matching glibc loader and shared libraries with the CLI.
 RUN set -eu; \
     install -D target/release/tre-cli /rootfs/usr/local/bin/tre; \
