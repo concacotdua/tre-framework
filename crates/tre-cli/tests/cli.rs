@@ -10,6 +10,46 @@ fn temp_dir(name: &str) -> PathBuf {
 }
 
 #[test]
+fn bench_reports_http_errors_and_scheduled_arrivals() {
+    use std::io::{BufRead, BufReader, Write};
+    use std::net::TcpListener;
+    use std::process::Command;
+    use std::time::Duration;
+
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let url = format!("http://{}/probe", listener.local_addr().unwrap());
+    let server = std::thread::spawn(move || {
+        for status in ["200 OK", "503 Service Unavailable"] {
+            let (mut stream, _) = listener.accept().unwrap();
+            stream.set_read_timeout(Some(Duration::from_secs(3))).unwrap();
+            let mut request = BufReader::new(&mut stream);
+            assert!(request.read_line(&mut String::new()).unwrap() > 0);
+            loop {
+                let mut header = String::new();
+                assert!(request.read_line(&mut header).unwrap() > 0);
+                if header == "\r\n" {
+                    break;
+                }
+            }
+            write!(stream, "HTTP/1.1 {status}\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok").unwrap();
+        }
+    });
+    let output = Command::new(env!("CARGO_BIN_EXE_tre-cli"))
+        .args(["bench", &url, "--rps", "2", "--seconds", "1", "--json"])
+        .output().unwrap();
+    assert_eq!(output.status.code(), Some(1));
+    let report: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap_or_else(|_| {
+        panic!("unexpected bench output: {output:?}");
+    });
+    assert_eq!(report["offered"], 2);
+    assert_eq!(report["successful"], 1);
+    assert_eq!(report["statuses"]["503"], 1);
+    assert_eq!(report["scheduler_drops"], 0);
+    assert!(report["p99_ms"].as_f64().is_some());
+    server.join().unwrap();
+}
+
+#[test]
 fn scaffolded_apps_check_and_build_identically_from_different_paths() {
     let base = temp_dir("init");
     let binary = env!("CARGO_BIN_EXE_tre-cli");

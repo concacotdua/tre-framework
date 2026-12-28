@@ -46,3 +46,40 @@ COPY --from=tre_app migrations /app/migrations
 
 FROM runtime AS release
 COPY --from=default-app /release /app/dist
+
+FROM build AS slim-files
+ARG TRE_IMAGE_VERSION=0.4.0
+# Keep the builder's matching glibc loader and shared libraries with the CLI.
+RUN set -eu; \
+    install -D target/release/tre-cli /rootfs/usr/local/bin/tre; \
+    strip --strip-unneeded /rootfs/usr/local/bin/tre; \
+    test "$(/rootfs/usr/local/bin/tre --version)" = "tre $TRE_IMAGE_VERSION"; \
+    ldd /rootfs/usr/local/bin/tre > /tmp/tre-libs; \
+    if grep -F 'not found' /tmp/tre-libs; then exit 1; fi; \
+    awk '$2 == "=>" && $3 ~ /^\// { print $3 } $1 ~ /^\// { print $1 }' /tmp/tre-libs > /tmp/tre-lib-paths; \
+    test -s /tmp/tre-lib-paths; \
+    while IFS= read -r library; do install -D "$library" "/rootfs$library"; done < /tmp/tre-lib-paths; \
+    install -D -m 0644 /etc/ssl/certs/ca-certificates.crt /rootfs/etc/ssl/certs/ca-certificates.crt; \
+    for package in libc6 libgcc-s1 ca-certificates; do \
+      install -D -m 0644 "/usr/share/doc/$package/copyright" "/rootfs/usr/share/doc/$package/copyright"; \
+    done; \
+    printf 'hosts: files dns\n' > /rootfs/etc/nsswitch.conf; \
+    install -d -m 1777 /rootfs/tmp
+
+FROM scratch AS application-slim
+ARG TRE_IMAGE_VERSION=0.4.0
+ARG TRE_REVISION=unknown
+ARG GIONG_REVISION=unknown
+ARG TRE_APP_REVISION=unknown
+LABEL org.opencontainers.image.version=$TRE_IMAGE_VERSION \
+      org.opencontainers.image.revision=$TRE_REVISION \
+      dev.tre.giong.revision=$GIONG_REVISION \
+      dev.tre.app.revision=$TRE_APP_REVISION
+COPY --from=slim-files /rootfs/ /
+COPY --from=external-app /release /app/dist
+COPY --from=tre_app migrations /app/migrations
+WORKDIR /app
+ENV GIONG_DRIVER=epoll TRE_REQUIRE_DATABASE=1
+USER 65532:65532
+EXPOSE 8080
+ENTRYPOINT ["tre", "serve", "/app/dist", "0.0.0.0:8080"]

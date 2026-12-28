@@ -34,7 +34,7 @@ tre-router.workspace = true
 tre-live.workspace = true
 tre-mcp.workspace = true
 giong.workspace = true
-giong-http.workspace = true
+giong-http = { workspace = true, features = ["client"] }
 giong-web.workspace = true
 serde_json.workspace = true
 serde.workspace = true

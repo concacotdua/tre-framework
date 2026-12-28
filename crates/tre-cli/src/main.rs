@@ -4,6 +4,7 @@ use std::process;
 use tre_cli::{build_project_with_style_delivery, StyleDelivery, check_project, explain_code, generate_error_docs, run_dev_server_with_inspect, run_release_server};
 
 mod auth;
+mod bench;
 mod doctor;
 mod task_board;
 mod starter;
@@ -96,6 +97,14 @@ fn main() {
                 process::exit(1);
             }
         }
+        "bench" => match bench::run(&args[2..]) {
+            Ok(true) => {}
+            Ok(false) => process::exit(1),
+            Err(error) => {
+                eprintln!("tre bench failed: {error}");
+                process::exit(1);
+            }
+        },
         "check" => {
             let root = args.get(2).map(String::as_str).unwrap_or("src/routes");
             match check_project(Path::new(root)) {
@@ -181,7 +190,7 @@ fn main() {
             println!("{}", tre_mcp::LLMS_TXT);
         }
         _ => {
-            println!("Tre Framework CLI (`tre`)\nUsage:\n  tre --version\n  tre init [--template <postgres|saas>] <new-app-dir>\n  tre dev [--inspect] [--mcp <addr>] [routes_dir] [addr]\n  tre serve <out_dir> [addr] [task-board]\n  tre migrate --file <migration.sql>\n  tre migrate task-board\n  tre auth create <email> [--password-stdin]\n  tre check <routes_dir>\n  tre doctor --no-js [routes_dir]\n  tre build <routes_dir> <out_dir> [--css=inline-small|--css=external]\n  tre explain <TRE-Qxxxx>\n  tre gen-docs [out_dir]\n  tre llms-txt\n\nSet TRE_MCP_ADDR and TRE_MCP_TOKEN to enable the release MCP listener.");
+            println!("Tre Framework CLI (`tre`)\nUsage:\n  tre --version\n  tre init [--template <postgres|saas>] <new-app-dir>\n  tre dev [--inspect] [--mcp <addr>] [routes_dir] [addr]\n  tre serve <out_dir> [addr] [task-board]\n  tre migrate --file <migration.sql>\n  tre migrate task-board\n  tre auth create <email> [--password-stdin]\n  tre check <routes_dir>\n  tre bench <http(s)-url> [--rps <rate>] [--seconds <duration>] [--json]\n  tre doctor --no-js [routes_dir]\n  tre build <routes_dir> <out_dir> [--css=inline-small|--css=external]\n  tre explain <TRE-Qxxxx>\n  tre gen-docs [out_dir]\n  tre llms-txt\n\nSet TRE_MCP_ADDR and TRE_MCP_TOKEN to enable the release MCP listener.");
         }
     }
 }

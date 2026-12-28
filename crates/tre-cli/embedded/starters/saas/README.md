@@ -32,3 +32,26 @@ This launch profile gives short database stalls room to drain. Tre still
 bounds concurrent loaders per worker and keeps the same deadline. Recheck
 tail latency and memory with your own workload before using these settings
 for another app.
+
+Measure a running copy using scheduled HTTP GETs:
+
+```sh
+tre bench http://127.0.0.1:8080/ --rps 300 --seconds 10 --json
+```
+
+The report includes status counts, latency percentiles and missed arrivals.
+The command exits unsuccessfully if any planned GET fails or is dropped.
+
+For a small non-root deployment image, build from a Tre source checkout
+with its Gióng submodule initialized. Point the named context at the
+generated application directory:
+
+```sh
+docker build -f docker/Dockerfile.release --target application-slim \
+  --build-context tre_app=/absolute/path/to/my-saas -t tre-saas:local .
+```
+
+The image includes the compiled app and migrations. Run migrations with
+`--entrypoint tre` and pass `TRE_DATABASE_URL` to both migration and serve
+containers. Use the host name of the PostgreSQL service reachable from
+the container.
