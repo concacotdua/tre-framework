@@ -43,6 +43,39 @@ fn scaffolded_apps_check_and_build_identically_from_different_paths() {
 }
 
 #[test]
+fn saas_template_generates_a_buildable_app_without_overwriting() {
+    let base = temp_dir("init-saas");
+    let init = |args: &[&str]| {
+        std::process::Command::new(env!("CARGO_BIN_EXE_tre-cli"))
+            .current_dir(&base)
+            .arg("init")
+            .args(args)
+            .output()
+            .unwrap()
+    };
+    let created = init(&["--template", "saas", "app"]);
+    assert!(created.status.success(), "{:?}", created);
+    let app = base.join("app");
+    assert!(app.join("migrations/001_saas.sql").is_file());
+    let routes = app.join("src/routes");
+    let artifact = build_project(&routes, &app.join("dist")).unwrap();
+    assert!(artifact.manifest.routes.contains_key("/"));
+    assert!(artifact.assets.values().any(|asset| {
+        String::from_utf8_lossy(asset).contains(".saas-frame")
+    }));
+
+    let marker = app.join("README.md");
+    fs::write(&marker, "existing file").unwrap();
+    assert!(!init(&["app", "--template", "saas"]).status.success());
+    assert_eq!(fs::read_to_string(marker).unwrap(), "existing file");
+    assert!(!init(&["--template", "unknown", "other"]).status.success());
+    assert!(!base.join("other").exists());
+    assert!(!init(&["--template", "saas"]).status.success());
+    assert!(init(&["--help"]).status.success());
+    fs::remove_dir_all(base).unwrap();
+}
+
+#[test]
 fn bundled_ui_build_omits_absent_and_false_boolean_attributes() {
     let source = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../packages/ui/test/routes");
     let checked = tre_cli::check_project(&source).unwrap();

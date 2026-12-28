@@ -12,7 +12,6 @@ export default function SaasLayout() {
             <a href="/" aria-current="page">Projects</a>
             <a href="/?status=active">Active</a>
             <a href="/?status=paused">Paused</a>
-            <a href="/login">Sign in</a>
           </nav>
           <div class="saas-sidebar-foot">
             <button
@@ -29,7 +28,7 @@ export default function SaasLayout() {
 
         <div class="saas-main">
           <header class="saas-topbar">
-            <span>Workspace · Production</span>
+            <span>Workspace · Local demo</span>
             <code>Gióng Runtime · Zero-JS Safe</code>
           </header>
           <main class="saas-content">
@@ -45,7 +44,6 @@ export default function SaasLayout() {
           <a href="/">All projects</a>
           <a href="/?status=active">Filter: Active projects</a>
           <a href="/?status=paused">Filter: Paused projects</a>
-          <a href="/login">Account / Sign in</a>
         </nav>
         <form method="dialog">
           <button type="submit" class="tre-ui-button" data-variant="ghost">Close (Esc)</button>

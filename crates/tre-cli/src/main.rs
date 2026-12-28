@@ -47,15 +47,10 @@ fn main() {
     match cmd {
         "version" | "--version" | "-V" => println!("tre {}", env!("CARGO_PKG_VERSION")),
         "init" => {
-            let result = match &args[2..] {
-                [dir] => starter::init_postgres(Path::new(dir)),
-                _ => Err(std::io::Error::new(std::io::ErrorKind::InvalidInput, "usage: tre init <new-app-dir>")),
-            };
-            if let Err(error) = result {
+            if let Err(error) = starter::run(&args[2..]) {
                 eprintln!("tre init failed: {error}");
                 process::exit(1);
             }
-            println!("Created {} from the PostgreSQL starter. See its README.md to get started.", args[2]);
         }
         "dev" => {
             if let Err(e) = dev(&args[2..]) {
@@ -186,7 +181,7 @@ fn main() {
             println!("{}", tre_mcp::LLMS_TXT);
         }
         _ => {
-            println!("Tre Framework CLI (`tre`)\nUsage:\n  tre --version\n  tre init <new-app-dir>\n  tre dev [--inspect] [--mcp <addr>] [routes_dir] [addr]\n  tre serve <out_dir> [addr] [task-board]\n  tre migrate --file <migration.sql>\n  tre migrate task-board\n  tre auth create <email> [--password-stdin]\n  tre check <routes_dir>\n  tre doctor --no-js [routes_dir]\n  tre build <routes_dir> <out_dir> [--css=inline-small|--css=external]\n  tre explain <TRE-Qxxxx>\n  tre gen-docs [out_dir]\n  tre llms-txt\n\nSet TRE_MCP_ADDR and TRE_MCP_TOKEN to enable the release MCP listener.");
+            println!("Tre Framework CLI (`tre`)\nUsage:\n  tre --version\n  tre init [--template <postgres|saas>] <new-app-dir>\n  tre dev [--inspect] [--mcp <addr>] [routes_dir] [addr]\n  tre serve <out_dir> [addr] [task-board]\n  tre migrate --file <migration.sql>\n  tre migrate task-board\n  tre auth create <email> [--password-stdin]\n  tre check <routes_dir>\n  tre doctor --no-js [routes_dir]\n  tre build <routes_dir> <out_dir> [--css=inline-small|--css=external]\n  tre explain <TRE-Qxxxx>\n  tre gen-docs [out_dir]\n  tre llms-txt\n\nSet TRE_MCP_ADDR and TRE_MCP_TOKEN to enable the release MCP listener.");
         }
     }
 }

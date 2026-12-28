@@ -219,10 +219,10 @@ const inputs = [
   "bench/fixtures/qwik-saas/src/root.tsx",
   "bench/fixtures/qwik-saas/src/routes/index.tsx",
   "packages/ui/ui.css",
-  "starters/saas/migrations/001_saas.sql",
-  "starters/saas/src/routes/index.tsx",
-  "starters/saas/src/routes/layout.tsx",
-  "starters/saas/src/routes/saas.css",
+  `${scratch}/app/migrations/001_saas.sql`,
+  `${scratch}/app/src/routes/index.tsx`,
+  `${scratch}/app/src/routes/layout.tsx`,
+  `${scratch}/app/src/routes/saas.css`,
 ];
 writeFileSync(join(output, "inputs.sha256"), inputs.map(path =>
   `${createHash("sha256").update(readFileSync(path)).digest("hex")}  ${path}\n`).join(""));

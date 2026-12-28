@@ -72,13 +72,14 @@ else
   cli="$(realpath "$TRE_SAAS_CLI")"
 fi
 [[ -x "$cli" ]]
+"$cli" init --template saas "$scratch/app" >"$output/tre-init.log"
 mkdir -p "$scratch/qwik/src"
 base="$root/bench/fixtures/qwik-city"
 cp "$base/"{bun.lock,package.json,vite.config.ts} "$scratch/qwik/"
 cp "$base/src/"{entry.server.ts,entry.ssr.tsx} "$scratch/qwik/src/"
 cp -R "$root/bench/fixtures/qwik-saas/src/." "$scratch/qwik/src/"
 cp "$root/packages/ui/ui.css" "$scratch/qwik/src/tre-ui.css"
-cp "$root/starters/saas/src/routes/saas.css" "$scratch/qwik/src/saas.css"
+cp "$scratch/app/src/routes/saas.css" "$scratch/qwik/src/saas.css"
 sed 's/Qwik City Task Board/Qwik City SaaS/' "$base/src/entry.server.ts" >"$scratch/qwik/src/entry.server.ts"
 (
   cd "$scratch/qwik"
@@ -92,10 +93,10 @@ sed 's/Qwik City Task Board/Qwik City SaaS/' "$base/src/entry.server.ts" >"$scra
     }
   fi
 )
-"$cli" doctor --no-js starters/saas/src/routes >"$output/tre-doctor.log" 2>&1 || {
+"$cli" doctor --no-js "$scratch/app/src/routes" >"$output/tre-doctor.log" 2>&1 || {
   cat "$output/tre-doctor.log" >&2; exit 1;
 }
-{ time -p "$cli" build starters/saas/src/routes "$scratch/tre"; } >"$output/tre-build.log" 2>&1 || {
+{ time -p "$cli" build "$scratch/app/src/routes" "$scratch/tre"; } >"$output/tre-build.log" 2>&1 || {
   cat "$output/tre-build.log" >&2; exit 1;
 }
 (
@@ -142,7 +143,7 @@ if (facts[0].instance !== facts[1].instance || facts[0].database === facts[1].da
 console.log(facts[0].version);
 JS
 for url in "$tre_db" "$qwik_db"; do
-  TRE_DATABASE_URL="$url" GIONG_DRIVER="$driver" "$cli" migrate --file starters/saas/migrations/001_saas.sql >>"$output/seed.log"
+  TRE_DATABASE_URL="$url" GIONG_DRIVER="$driver" "$cli" migrate --file "$scratch/app/migrations/001_saas.sql" >>"$output/seed.log"
   TRE_DATABASE_URL="$url" GIONG_DRIVER="$driver" "$cli" migrate --file bench/fixtures/qwik-saas/seed.sql >>"$output/seed.log"
 done
 export TRE_DB_POOL_PER_WORKER="${TRE_SAAS_POOL:-2}"
