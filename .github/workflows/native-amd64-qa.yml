@@ -1,0 +1,75 @@
+name: Native AMD64 package QA
+
+on:
+  push:
+    branches: ['qa/v060-native-amd64']
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: tre_qa
+          POSTGRES_PASSWORD: tre-package-test
+          POSTGRES_DB: tre_qa
+        ports:
+          - 5432/tcp
+        options: --health-cmd "pg_isready -U tre_qa -d tre_qa" --health-interval 2s --health-timeout 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - name: Build and verify the native AMD64 archive
+        env:
+          TRE_TEST_DATABASE_URL: postgresql://tre_qa:tre-package-test@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/tre_qa?sslmode=disable
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/tre-amd64-qa"
+          mkdir -p "$evidence"
+          uname -smr | tee "$evidence/runner.txt"
+          test "$(uname -s)/$(uname -m)" = Linux/x86_64
+          test "$(docker info --format '{{.OSType}}/{{.Architecture}}')" = linux/x86_64
+          test "$(git rev-parse HEAD:Giong)" = "$(git -C Giong rev-parse HEAD)"
+          version="$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml","rb"))["workspace"]["package"]["version"])')"
+          docker build -f docker/Dockerfile.release --target runtime \
+            --build-arg "TRE_IMAGE_VERSION=$version" --build-arg "TRE_REVISION=$GITHUB_SHA" \
+            --build-arg "GIONG_REVISION=$(git rev-parse HEAD:Giong)" -t tre-native-package:qa .
+          container="$(docker create tre-native-package:qa)"
+          trap 'docker rm "$container" >/dev/null' EXIT
+          docker cp "$container:/usr/local/bin/tre" "$RUNNER_TEMP/tre"
+          LC_ALL=C readelf -h "$RUNNER_TEMP/tre" | tee "$evidence/elf.txt"
+          grep -Fq 'Advanced Micro Devices X86-64' "$evidence/elf.txt"
+          bash scripts/package-release.sh "$RUNNER_TEMP/tre" "$evidence"
+          for driver in epoll io_uring; do
+            TRE_SMOKE_DRIVER="$driver" bash scripts/smoke-preview.sh "$evidence/"*.tar.gz \
+              | tee -a "$evidence/archive-smoke.log"
+          done
+          "$RUNNER_TEMP/tre" init --template saas "$RUNNER_TEMP/tre-saas"
+      - name: Verify the slim AMD64 SaaS image
+        env:
+          TRE_TEST_DATABASE_URL: postgresql://tre_qa:tre-package-test@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/tre_qa?sslmode=disable
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/tre-amd64-qa"
+          version="$("$RUNNER_TEMP/tre" --version)"
+          app_revision="$(sha256sum "$RUNNER_TEMP/tre-saas/src/routes/index.tsx" | cut -d' ' -f1)"
+          docker build -f docker/Dockerfile.release --target application-slim \
+            --build-context "tre_app=$RUNNER_TEMP/tre-saas" --build-arg "TRE_IMAGE_VERSION=${version#tre }" \
+            --build-arg "TRE_REVISION=$GITHUB_SHA" --build-arg "GIONG_REVISION=$(git rev-parse HEAD:Giong)" \
+            --build-arg "TRE_APP_REVISION=$app_revision" -t tre-native-saas:qa .
+          bash scripts/smoke-oci-saas.sh tre-native-saas:qa | tee "$evidence/oci-smoke.log"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: native-amd64-qa
+          path: ${{ runner.temp }}/tre-amd64-qa/
+          if-no-files-found: error
+          retention-days: 7

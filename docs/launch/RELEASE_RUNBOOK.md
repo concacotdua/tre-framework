@@ -16,8 +16,9 @@ free tools and a disposable PostgreSQL instance they control.
 2. On native AMD64 and ARM64, install the exact package. Run the Tre Dots
    migration, build and serve the starter, then submit a form and read the
    saved note from PostgreSQL. Record evidence for each architecture.
-3. Once the package jobs pass, start the five-hour Catalog load gate on
-   each architecture at 300 scheduled GET/s. The Catalog archive records
+3. For a release that requires a soak, dispatch the five-hour Catalog
+   load gate on the locked commit. It runs on each architecture at
+   300 scheduled GET/s after the package jobs pass. The Catalog archive records
    the shipped CLI archive digest and the job compares both CLI binaries
    before serving. Require 600 passing windows, a terminal completion
    record, unchanged replica identities and a successful ingress ID join.
@@ -31,14 +32,16 @@ free tools and a disposable PostgreSQL instance they control.
    runs independently under Community Verification.
 
 Public pushes and pull requests run the native macOS checks and Linux
-smoke matrix. Pushes to public main, version tags and public CI dispatches also run
-the five-hour matrix. Package builds run in separate jobs from the soak
-to leave time for setup and ingress reconciliation within the hosted
-runner limit. [GitHub Actions limits](https://docs.github.com/en/actions/reference/limits)
+smoke matrix. The five-hour matrix requires a manual dispatch with
+`accelerated_soak` enabled and `TRE_RELEASE_COMMIT` matching the run SHA.
+Package builds run in separate jobs from the soak to leave time for setup
+and ingress reconciliation within the hosted runner limit. [GitHub Actions limits](https://docs.github.com/en/actions/reference/limits)
 
 For an official release, set `TRE_RELEASE_COMMIT` to the exact source
 revision and dispatch **Linux preview** on the branch that contains it.
-After both Linux package and soak lanes, and the hosted macOS job, pass,
+For an official release that requires a soak, select `accelerated_soak`
+and record the run ID. After both Linux package and soak lanes, and the
+hosted macOS job, pass,
 the workflow checks the version, digest, Gióng revision, smoke results
 and per-window evidence. It attaches the verified files to a GitHub
 draft for maintainer review. Publish the draft in GitHub after approval.
@@ -65,10 +68,32 @@ sources against that tag. The live transport uses `BodySender::send_shared`
 and `Listener::set_auto_reconnect(false)`.
 
 Commit the final, clean checkout. Set `TRE_RELEASE_COMMIT` to its exact
-SHA. Dispatch **Linux preview** once on that branch and record the run ID.
+SHA. Dispatch **Linux preview** once on that branch with `accelerated_soak`
+enabled and record the run ID.
 The locked run checks upstream ancestry, macOS native tests, Linux
 AMD64/ARM64 workspace and starter verification, the retained 50,000 SSE
 gate and the five-hour Catalog soak on both exact Linux archives. Require
 600/600 windows per architecture and verify the uploaded
 `tre-verified-release` checksums against the run provenance. Review the
 assembly and evidence before any release tag or publication.
+
+## Tre 1.0 release candidate
+
+Before locking `1.0.0-rc.1`, check the [public API freeze](../PUBLIC_API.md),
+both native Linux packages, macOS and the browser matrix. Verify the transport
+features with real Tre routes. Check the parallel gRPC loader against the
+HTTP/1.1 JSON control on epoll and io_uring with sustained post-warm-up RSS.
+Require the agreed p99 advantage and a stable RSS delta below 1 MiB. Verify
+HTTP/3 negotiation on the actual Tre listener. The public SaaS comparison
+records the snapshot it measured.
+
+Once those checks pass, pin the official Gióng dependency and the source
+revision. Dispatch the accelerated Catalog matrix once for that locked RC.
+Require 600/600 windows per Linux architecture on matching archive hashes
+and the exact ARM64 archive to pass Live Regions. If the gate fails, retain
+the job logs and artifacts for diagnosis.
+
+Stable promotion requires audited version metadata and fresh packaging
+checks. The stable archives have their own checksums. The five-hour evidence
+identifies the tested RC archives and its source revision. Reconcile the
+tag, registry and release assets before announcing stable.

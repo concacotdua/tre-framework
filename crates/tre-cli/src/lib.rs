@@ -1217,6 +1217,12 @@ fn run_release_server_inner<A: ReleaseApp>(
     let release = Arc::new(release);
     let asset_root = Arc::new(out_dir.canonicalize()?);
     let addr = http_addr.to_owned();
+    // Keep an OS-assigned socket open from allocation through server startup.
+    // For a fixed port, retain the runtime's per-worker listener behavior.
+    let ephemeral_listener = match http_addr.parse::<std::net::SocketAddr>() {
+        Ok(addr) if addr.port() == 0 => Some(std::net::TcpListener::bind(addr)?),
+        _ => None,
+    };
     let live_hub = LiveHub::new();
     let mut builder = giong::Builder::new()
         .shutdown_on_signals(true)
@@ -1275,6 +1281,9 @@ fn run_release_server_inner<A: ReleaseApp>(
         let asset_root = asset_root.clone();
         let app = Rc::new(new_worker_app());
         let addr = addr.clone();
+        let listener = ephemeral_listener.as_ref().map(|listener| {
+            TcpListener::from_std(listener.try_clone().expect("duplicate tre serve listener"))
+        });
         let hub = live_hub.clone();
         let regions = region_hub.clone();
         let region_rx = if worker == 0 { region_rx.lock().unwrap().take() } else { None };
@@ -1306,8 +1315,9 @@ fn run_release_server_inner<A: ReleaseApp>(
                 .layer(giong_web::middleware::RequestId::new())
                 .layer(giong_web::middleware::Timeout::new(Duration::from_secs(5)))
                 .build(ReleaseState { release, asset_root, live, app, profile_routes });
-            let listener = TcpListener::bind(&addr).expect("bind tre serve");
-            eprintln!("[tre serve] worker={worker} driver={} listening on http://{addr} spin_us={spin_us}", giong::driver_kind());
+            let listener = listener.unwrap_or_else(|| TcpListener::bind(&addr).expect("bind tre serve"));
+            let bound = listener.local_addr().expect("read tre serve address");
+            eprintln!("[tre serve] worker={worker} driver={} listening on http://{bound} spin_us={spin_us}", giong::driver_kind());
             Server::new().max_connections(10_000usize.max(region_limit + 1024)).serve(listener, app).await;
         }
     })
@@ -2589,8 +2599,17 @@ impl ReleaseApp for JsReleaseApp {
             // Cap the expensive outstanding GET loader futures in DB-backed
             // releases before either JS or SQL starts. Form submissions and
             // readiness probes keep their existing independent semantics.
-            let _slot = if self.db.is_some() && req.method() == "GET" {
-                Some(self.loader_slots.acquire()?)
+            let _slot = if let Some(pool) = self.db.as_ref().filter(|_| req.method() == "GET") {
+                Some(self.loader_slots.acquire().map_err(|full| {
+                    let db = pool.stats();
+                    eprintln!("{}", json!({
+                        "type": "loader-overload", "route": route_owned, "status": 503,
+                        "in_flight": full.in_flight, "loader_limit": full.loader_limit,
+                        "wait_ms": full.wait_ms, "pool_connections": db.connections,
+                        "pool_in_flight": db.in_flight, "pool_waiting": db.waiting,
+                    }));
+                    TreError::from_code(TreCode::Q0304, "Concurrent loader capacity exhausted")
+                })?)
             } else { None };
             let profile = req.extension::<Rc<route_profile::RouteProfile>>().map(Rc::as_ref);
             let mut prefetched = None;

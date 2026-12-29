@@ -84,6 +84,7 @@
 .tre-ui-button:disabled { opacity: .48; cursor: not-allowed; box-shadow: none; transform: none; }
 
 .tre-ui-button[data-variant="outline"],
+.tre-ui-button[data-variant="secondary"],
 .tre-ui-button[data-variant="ghost"] {
   background: var(--tre-ui-surface);
   color: var(--tre-ui-text);
@@ -92,6 +93,7 @@
 }
 .tre-ui-button[data-variant="ghost"] { background: transparent; border-color: transparent; box-shadow: none; }
 .tre-ui-button[data-variant="outline"]:hover:not(:disabled),
+.tre-ui-button[data-variant="secondary"]:hover:not(:disabled),
 .tre-ui-button[data-variant="ghost"]:hover:not(:disabled) {
   background: var(--tre-ui-surface-hi);
   border-color: var(--tre-ui-border-hi);

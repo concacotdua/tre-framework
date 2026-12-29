@@ -1,0 +1,29 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "preserve",
+    "strict": true,
+    "skipLibCheck": true,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "allowImportingTsExtensions": true,
+    "rootDir": "../../packages",
+    "paths": {
+      "@tre/headless": [
+        "../../packages/headless/index.ts"
+      ]
+    },
+    "resolveJsonModule": true
+  },
+  "files": [
+    "./jsx.d.ts",
+    "../../packages/ui/index.ts",
+    "../../packages/headless/index.ts",
+    "../../packages/params/index.ts",
+    "../../packages/live/index.ts",
+    "../../packages/auth/index.ts",
+    "../../packages/icons/index.ts"
+  ]
+}

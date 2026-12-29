@@ -10,6 +10,72 @@ fn temp_dir(name: &str) -> PathBuf {
 }
 
 #[test]
+fn public_help_keeps_documented_commands() {
+    let output = std::process::Command::new(env!("CARGO_BIN_EXE_tre-cli"))
+        .arg("--help")
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    let help = String::from_utf8(output.stdout).unwrap();
+    for signature in [
+        "tre init [--template <postgres|saas>] <new-app-dir>",
+        "tre dev [--inspect] [--mcp <addr>] [routes_dir] [addr]",
+        "tre build <routes_dir> <out_dir> [--css=inline-small|--css=external]",
+        "tre serve <out_dir> [addr]",
+        "tre check <routes_dir>",
+        "tre migrate --file <migration.sql>",
+        "tre auth create <email> [--password-stdin]",
+        "tre doctor --no-js [routes_dir]",
+        "tre bench <http(s)-url> [--rps <rate>] [--seconds <duration>] [--json]",
+    ] {
+        assert!(
+            help.lines().any(|line| line.trim_start().starts_with(signature)),
+            "missing public CLI signature: {signature}",
+        );
+    }
+}
+
+#[test]
+fn bench_reports_http_errors_and_scheduled_arrivals() {
+    use std::io::{BufRead, BufReader, Write};
+    use std::net::TcpListener;
+    use std::process::Command;
+    use std::time::Duration;
+
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let url = format!("http://{}/probe", listener.local_addr().unwrap());
+    let server = std::thread::spawn(move || {
+        for status in ["200 OK", "503 Service Unavailable"] {
+            let (mut stream, _) = listener.accept().unwrap();
+            stream.set_read_timeout(Some(Duration::from_secs(3))).unwrap();
+            let mut request = BufReader::new(&mut stream);
+            assert!(request.read_line(&mut String::new()).unwrap() > 0);
+            loop {
+                let mut header = String::new();
+                assert!(request.read_line(&mut header).unwrap() > 0);
+                if header == "\r\n" {
+                    break;
+                }
+            }
+            write!(stream, "HTTP/1.1 {status}\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok").unwrap();
+        }
+    });
+    let output = Command::new(env!("CARGO_BIN_EXE_tre-cli"))
+        .args(["bench", &url, "--rps", "2", "--seconds", "1", "--json"])
+        .output().unwrap();
+    assert_eq!(output.status.code(), Some(1));
+    let report: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap_or_else(|_| {
+        panic!("unexpected bench output: {output:?}");
+    });
+    assert_eq!(report["offered"], 2);
+    assert_eq!(report["successful"], 1);
+    assert_eq!(report["statuses"]["503"], 1);
+    assert_eq!(report["scheduler_drops"], 0);
+    assert!(report["p99_ms"].as_f64().is_some());
+    server.join().unwrap();
+}
+
+#[test]
 fn scaffolded_apps_check_and_build_identically_from_different_paths() {
     let base = temp_dir("init");
     let binary = env!("CARGO_BIN_EXE_tre-cli");
@@ -40,6 +106,39 @@ fn scaffolded_apps_check_and_build_identically_from_different_paths() {
     fs::write(&marker, "existing file").unwrap();
     assert!(!std::process::Command::new(binary).arg("init").arg(&apps[0]).status().unwrap().success());
     assert_eq!(fs::read_to_string(marker).unwrap(), "existing file");
+}
+
+#[test]
+fn saas_template_generates_a_buildable_app_without_overwriting() {
+    let base = temp_dir("init-saas");
+    let init = |args: &[&str]| {
+        std::process::Command::new(env!("CARGO_BIN_EXE_tre-cli"))
+            .current_dir(&base)
+            .arg("init")
+            .args(args)
+            .output()
+            .unwrap()
+    };
+    let created = init(&["--template", "saas", "app"]);
+    assert!(created.status.success(), "{:?}", created);
+    let app = base.join("app");
+    assert!(app.join("migrations/001_saas.sql").is_file());
+    let routes = app.join("src/routes");
+    let artifact = build_project(&routes, &app.join("dist")).unwrap();
+    assert!(artifact.manifest.routes.contains_key("/"));
+    assert!(artifact.assets.values().any(|asset| {
+        String::from_utf8_lossy(asset).contains(".saas-frame")
+    }));
+
+    let marker = app.join("README.md");
+    fs::write(&marker, "existing file").unwrap();
+    assert!(!init(&["app", "--template", "saas"]).status.success());
+    assert_eq!(fs::read_to_string(marker).unwrap(), "existing file");
+    assert!(!init(&["--template", "unknown", "other"]).status.success());
+    assert!(!base.join("other").exists());
+    assert!(!init(&["--template", "saas"]).status.success());
+    assert!(init(&["--help"]).status.success());
+    fs::remove_dir_all(base).unwrap();
 }
 
 #[test]

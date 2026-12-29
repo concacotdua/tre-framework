@@ -3,9 +3,15 @@ name: Linux preview
 on:
   pull_request:
   push:
-    branches: ['**']
+    branches: ['**', '!qa/v060-native-amd64']
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      accelerated_soak:
+        description: Run the five-hour matrix for the locked release commit
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -52,6 +58,15 @@ jobs:
         with:
           submodules: recursive
           persist-credentials: false
+      - name: Verify the requested soak matches the locked commit
+        if: github.event_name == 'workflow_dispatch' && inputs.accelerated_soak
+        env:
+          LOCKED_COMMIT: ${{ vars.TRE_RELEASE_COMMIT }}
+        run: |
+          if [[ "$LOCKED_COMMIT" != "$GITHUB_SHA" ]]; then
+            echo '::error::Set TRE_RELEASE_COMMIT to the exact source commit before starting the soak.'
+            exit 1
+          fi
       - name: Verify upstream prerequisites for the locked release
         if: github.event_name == 'workflow_dispatch' && vars.TRE_RELEASE_COMMIT == github.sha
         env:
@@ -79,11 +94,11 @@ jobs:
           docker cp "$id:/usr/local/bin/tre" "$RUNNER_TEMP/tre"
           bash scripts/package-release.sh "$RUNNER_TEMP/tre" "$RUNNER_TEMP/tre-artifacts"
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
-        if: github.event_name == 'workflow_dispatch' && contains(fromJSON('["0.3.0","0.4.0"]'), steps.build.outputs.version) && vars.TRE_RELEASE_COMMIT == github.sha
+        if: github.event_name == 'workflow_dispatch' && contains(fromJSON('["0.3.0","0.4.0","1.0.0-rc.1"]'), steps.build.outputs.version) && vars.TRE_RELEASE_COMMIT == github.sha
         with:
           bun-version: 1.4.3
       - name: Run the release workspace tests
-        if: github.event_name == 'workflow_dispatch' && contains(fromJSON('["0.3.0","0.4.0"]'), steps.build.outputs.version) && vars.TRE_RELEASE_COMMIT == github.sha
+        if: github.event_name == 'workflow_dispatch' && contains(fromJSON('["0.3.0","0.4.0","1.0.0-rc.1"]'), steps.build.outputs.version) && vars.TRE_RELEASE_COMMIT == github.sha
         env:
           GIONG_DRIVER: epoll
           TRE_TEST_DATABASE_URL: postgresql://tre_dots:tre-dots-test@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/tre_workspace?sslmode=disable
@@ -103,7 +118,7 @@ jobs:
               | tee -a "$RUNNER_TEMP/tre-artifacts/starter-smoke.log"
           done
       - name: Prepare the matching Catalog load-test archive
-        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref_type == 'tag' || github.event_name == 'workflow_dispatch')
+        if: github.event_name == 'workflow_dispatch' && inputs.accelerated_soak && vars.TRE_RELEASE_COMMIT == github.sha
         run: |
           set -euo pipefail
           docker compose -f bench/connector/compose.yml run --build --rm -T \
@@ -114,7 +129,7 @@ jobs:
             -e TRE_PILOT_REQUIRE_CLEAN=1 \
             tre-linux bash bench/pilot-staging.sh smoke
       - name: Stop package verification services
-        if: always() && github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref_type == 'tag' || github.event_name == 'workflow_dispatch')
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.accelerated_soak && vars.TRE_RELEASE_COMMIT == github.sha
         run: docker compose -f bench/connector/compose.yml down --volumes
       - name: Record build provenance
         run: python3 scripts/release-provenance.py record "$RUNNER_TEMP/tre-artifacts" "${{ matrix.arch }}"
@@ -130,7 +145,7 @@ jobs:
       github.event.repository.private == false &&
       github.event_name == 'workflow_dispatch' &&
       vars.TRE_RELEASE_COMMIT == github.sha &&
-      contains(fromJSON('["0.3.0","0.4.0"]'), needs.package.outputs.version)
+      contains(fromJSON('["0.3.0","0.4.0","1.0.0-rc.1"]'), needs.package.outputs.version)
     needs: package
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 20
@@ -172,7 +187,6 @@ jobs:
           "$TRE_BINARY" migrate --file examples/tre-live-board/migrations/001_tasks.sql
           docker exec "$POSTGRES_CONTAINER" psql -v ON_ERROR_STOP=1 -U tre_live -d tre_live \
             -c "INSERT INTO live_board_tasks(title) SELECT repeat('x', 80) FROM generate_series(1, 40)"
-          ulimit -n 131072
           bash bench/live-regions/run-linux.sh "$proof" | tee "$proof/harness.log"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
@@ -196,7 +210,7 @@ jobs:
       needs.package.result == 'success' &&
       needs.accelerated.result == 'success' &&
       needs.macos.result == 'success' &&
-      (!contains(fromJSON('["0.3.0","0.4.0"]'), needs.package.outputs.version) || needs.live-regions.result == 'success')
+      (!contains(fromJSON('["0.3.0","0.4.0","1.0.0-rc.1"]'), needs.package.outputs.version) || needs.live-regions.result == 'success')
     needs: [package, accelerated, macos, live-regions]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -216,7 +230,7 @@ jobs:
       - name: Assemble the verified release files
         run: python3 scripts/prepare-release.py "$RUNNER_TEMP/tre-release-input" "$RUNNER_TEMP/tre-release"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: contains(fromJSON('["0.3.0","0.4.0"]'), needs.package.outputs.version)
+        if: contains(fromJSON('["0.3.0","0.4.0","1.0.0-rc.1"]'), needs.package.outputs.version)
         with:
           name: tre-verified-release
           path: ${{ runner.temp }}/tre-release/
@@ -237,9 +251,9 @@ jobs:
   accelerated:
     if: >-
       github.event.repository.private == false &&
-      github.event_name != 'pull_request' &&
-      (github.event_name != 'push' || vars.TRE_RELEASE_COMMIT != github.sha) &&
-      (github.ref == 'refs/heads/main' || github.ref_type == 'tag' || github.event_name == 'workflow_dispatch')
+      github.event_name == 'workflow_dispatch' &&
+      inputs.accelerated_soak &&
+      vars.TRE_RELEASE_COMMIT == github.sha
     needs: package
     strategy:
       fail-fast: false

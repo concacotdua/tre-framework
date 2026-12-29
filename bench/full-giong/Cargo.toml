@@ -1,0 +1,30 @@
+[package]
+name = "tre-full-giong-pow"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[dependencies]
+anyhow = "1"
+bytes = "1"
+futures = "0.3"
+giong = { path = "../../Giong" }
+giong-grpc = { path = "../../Giong/giong-grpc" }
+giong-http = { path = "../../Giong/giong-http", features = ["client", "http3", "tls"] }
+giong-proto = { path = "../../Giong/giong-proto" }
+giong-quic = { path = "../../Giong/giong-quic" }
+giong-tls = { path = "../../Giong/giong-tls" }
+h3 = "0.0.8"
+h3-quinn = "0.0.10"
+http = "1"
+quinn = { version = "0.11.9", default-features = false, features = ["runtime-tokio", "rustls-ring"] }
+rcgen = "0.13"
+rustls = { version = "0.23.46", default-features = false, features = ["ring", "std"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt", "time"] }
+
+[build-dependencies]
+giong-grpc-build = { path = "../../Giong/giong-grpc-build" }

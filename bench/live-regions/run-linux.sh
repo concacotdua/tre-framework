@@ -20,7 +20,19 @@ limit="$((connections + 1000))"
 if ((limit > 100000)); then limit=100000; fi
 export TRE_LIVE_REGION_LIMIT="$limit"
 
-test "$(ulimit -n)" = unlimited || test "$(ulimit -n)" -ge "$((connections + 2048))"
+required_fds="$((connections + 2048))"
+soft_fds="$(ulimit -Sn)"
+hard_fds="$(ulimit -Hn)"
+if [[ "$soft_fds" != unlimited ]] && ((soft_fds < required_fds)); then
+  if [[ "$hard_fds" != unlimited ]] && ((hard_fds < required_fds)); then
+    printf 'The SSE benchmark requires at least %s open files; runner hard limit is %s.\n' \
+      "$required_fds" "$hard_fds" >&2
+    exit 1
+  fi
+  ulimit -Sn "$required_fds"
+fi
+printf 'Required open files: %s; runner soft limit: %s; hard limit: %s\n' \
+  "$required_fds" "$(ulimit -Sn)" "$hard_fds" | tee "$out/file-limits.txt"
 uname -smr > "$out/runner.txt"
 sha256sum "$tre" > "$out/tre-cli.sha256"
 "$tre" --version > "$out/tre-version.txt"

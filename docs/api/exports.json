@@ -1,0 +1,26 @@
+{
+  "@tre/auth": {
+    ".": "./index.ts"
+  },
+  "@tre/headless": {
+    ".": "./index.ts"
+  },
+  "@tre/icons": {
+    ".": "./index.ts"
+  },
+  "@tre/live": {
+    ".": "./index.ts"
+  },
+  "@tre/motion": {
+    ".": "./motion.css",
+    "./motion.css": "./motion.css"
+  },
+  "@tre/params": {
+    ".": "./index.ts"
+  },
+  "@tre/ui": {
+    ".": "./index.ts",
+    "./ui.view.tsx": "./ui.view.tsx",
+    "./ui.css": "./ui.css"
+  }
+}
