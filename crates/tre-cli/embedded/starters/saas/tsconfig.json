@@ -9,5 +9,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["tre-env.d.ts", "src/**/*.ts", "src/**/*.tsx"]
+  "include": [".tre/routes.d.ts", "tre-env.d.ts", "src/**/*.ts", "src/**/*.tsx"]
 }

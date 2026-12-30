@@ -55,3 +55,15 @@ The image includes the compiled app and migrations. Run migrations with
 `--entrypoint tre` and pass `TRE_DATABASE_URL` to both migration and serve
 containers. Use the host name of the PostgreSQL service reachable from
 the container.
+
+For an app image built from the versioned Tre CLI on crates.io:
+
+```sh
+tre build --docker
+docker build -t tre-saas dist
+docker run --rm -p 8080:8080 -e TRE_DATABASE_URL -e TRE_REQUIRE_DATABASE=1 tre-saas
+```
+
+Apply database migrations before serving. Use the build output as the Docker
+context, including when choosing a custom output path. Tre generates
+`.tre/routes.d.ts` during build and dev.

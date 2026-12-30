@@ -20,12 +20,13 @@ fn public_help_keeps_documented_commands() {
     for signature in [
         "tre init [--template <postgres|saas>] <new-app-dir>",
         "tre dev [--inspect] [--mcp <addr>] [routes_dir] [addr]",
-        "tre build <routes_dir> <out_dir> [--css=inline-small|--css=external]",
+        "tre build [routes_dir] [out_dir] [--css=inline-small|--css=external] [--docker]",
         "tre serve <out_dir> [addr]",
         "tre check <routes_dir>",
         "tre migrate --file <migration.sql>",
         "tre auth create <email> [--password-stdin]",
         "tre doctor --no-js [routes_dir]",
+        "tre typegen [routes_dir] [out_file]",
         "tre bench <http(s)-url> [--rps <rate>] [--seconds <duration>] [--json]",
     ] {
         assert!(

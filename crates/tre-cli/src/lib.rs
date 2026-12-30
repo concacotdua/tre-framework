@@ -1,5 +1,9 @@
 //! CLI engine for Tre Framework (`tre dev`, `tre check`, `tre build`, `tre explain`, `tre gen-docs`, `tre llms-txt`).
 
+pub mod docker;
+pub mod pin;
+pub mod typegen;
+
 mod pg_bridge;
 mod loader_props;
 mod loader_slots;
@@ -468,6 +472,19 @@ pub fn build_project(src_root: &Path, out_dir: &Path) -> Result<BundleArtifact, 
 pub fn build_project_with_style_delivery(
     src_root: &Path, out_dir: &Path, delivery: StyleDelivery,
 ) -> Result<BundleArtifact, Vec<TreError>> {
+    build_project_output(src_root, out_dir, delivery, false)
+}
+
+#[doc(hidden)]
+pub fn build_project_with_typegen(
+    src_root: &Path, out_dir: &Path, delivery: StyleDelivery,
+) -> Result<BundleArtifact, Vec<TreError>> {
+    build_project_output(src_root, out_dir, delivery, true)
+}
+
+fn build_project_output(
+    src_root: &Path, out_dir: &Path, delivery: StyleDelivery, typegen: bool,
+) -> Result<BundleArtifact, Vec<TreError>> {
     let plan = compile_route_plan(src_root, false)?;
     let release = ProjectGeneration::prepare(&plan, true, delivery, false)?;
     let artifact = &release.bundle;
@@ -500,6 +517,9 @@ pub fn build_project_with_style_delivery(
     write_release(out_dir, &encoded)
         .map_err(|e| vec![TreError::from_code(TreCode::Q0104, e.to_string())])?;
 
+    if typegen {
+        typegen::sync_route_types_from_modules(src_root, &plan.routes);
+    }
     Ok(release.bundle)
 }
 
@@ -1072,6 +1092,7 @@ pub struct ReleaseState<A> {
     live: LiveBroker,
     app: Rc<A>,
     profile_routes: bool,
+    media_mounts: Arc<Vec<tre_router::media::MediaMountConfig>>,
 }
 
 impl<A> ReleaseState<A> {
@@ -1201,6 +1222,7 @@ fn run_release_server_inner<A: ReleaseApp>(
     let regions = live_regions::metadata(release.pages.iter().filter_map(|(path, page)| {
         Some((path.as_str(), page.as_ref()?))
     })).map_err(|error| invalid(error.explain()))?;
+    let media_mounts = project_media_mounts(out_dir, release.bundle.manifest.routes.keys())?;
     validate_session_routes(release.bundle.manifest.routes.iter().map(|(pattern, route)| {
         (pattern.as_str(), route.session, release.mcp_tools.contains_key(pattern))
     })).map_err(|error| invalid(error.explain()))?;
@@ -1289,6 +1311,7 @@ fn run_release_server_inner<A: ReleaseApp>(
         let region_rx = if worker == 0 { region_rx.lock().unwrap().take() } else { None };
         let pg_bridge = pg_bridge.clone();
         let mcp_rx = mcp_rxs.get(worker).and_then(|slot| slot.lock().unwrap().take());
+        let media_mounts = media_mounts.clone();
         async move {
             let rx = hub.register_worker(64);
             let live = LiveBroker::new(hub).with_regions(regions.clone());
@@ -1305,16 +1328,21 @@ fn run_release_server_inner<A: ReleaseApp>(
                 drop(giong::spawn(giong::until_shutdown(serve_release_mcp(rx, app.clone(), live.clone()))));
             }
 
-            let router = Router::new()
+            let mut router = Router::new()
                 .get("/_tre/health", release_health::<A>)
                 .get("/_tre/ready", release_ready::<A>)
                 .get("/_tre/live", release_live_sse::<A>)
                 .get("/_tre/live-region", release_live_region::<A>)
                 .get("/_tre/{*path}", release_asset::<A>);
+            for mount in media_mounts.iter() {
+                let pattern = mount.wildcard_route();
+                router = router.get(&pattern, release_media_mount::<A>)
+                    .route("HEAD", &pattern, release_media_mount::<A>);
+            }
             let app = project_routes(router, &release)
                 .layer(giong_web::middleware::RequestId::new())
                 .layer(giong_web::middleware::Timeout::new(Duration::from_secs(5)))
-                .build(ReleaseState { release, asset_root, live, app, profile_routes });
+                .build(ReleaseState { release, asset_root, live, app, profile_routes, media_mounts });
             let listener = listener.unwrap_or_else(|| TcpListener::bind(&addr).expect("bind tre serve"));
             let bound = listener.local_addr().expect("read tre serve address");
             eprintln!("[tre serve] worker={worker} driver={} listening on http://{bound} spin_us={spin_us}", giong::driver_kind());
@@ -1524,6 +1552,36 @@ impl<A: ReleaseApp> giong_web::Middleware<ReleaseState<A>> for DynamicPageCompre
             Ok(next.run(req).await)
         }
     }
+}
+
+fn project_media_mounts<'a>(
+    root: &Path,
+    paths: impl Iterator<Item = &'a String>,
+) -> std::io::Result<Arc<Vec<tre_router::media::MediaMountConfig>>> {
+    let mounts = pin::find_pin(root).map(|pin| pin.media_mounts).unwrap_or_default();
+    if !mounts.is_empty() {
+        let patterns: Vec<&str> = paths.map(String::as_str).collect();
+        tre_router::media::validate_mounts(&mounts, &patterns)
+            .map_err(|message| std::io::Error::new(std::io::ErrorKind::InvalidInput, message))?;
+    }
+    Ok(Arc::new(mounts))
+}
+
+async fn release_media_mount<A>(req: Req<ReleaseState<A>>) -> Result<Response, GiongWebError> {
+    Ok(serve_request_media_mount(&req, &req.state().media_mounts))
+}
+
+fn serve_request_media_mount<S>(req: &Req<S>, mounts: &[tre_router::media::MediaMountConfig]) -> Response {
+    let range = req.header("range").and_then(|value| std::str::from_utf8(value).ok());
+    let if_range = req.header("if-range").and_then(|value| std::str::from_utf8(value).ok());
+    for mount in mounts {
+        if let Some(relative) = req.path().strip_prefix(&mount.normalized_prefix())
+            .and_then(|rest| rest.strip_prefix('/'))
+        {
+            return tre_router::media::serve_mounted_file(mount, relative, req.method(), range, if_range);
+        }
+    }
+    Response::new(404).header("cache-control", "no-store")
 }
 
 async fn release_health<A>(_: Req<ReleaseState<A>>) -> Result<Response, GiongWebError> {
@@ -2839,6 +2897,7 @@ struct DevState {
     build_status: Option<Arc<Mutex<dev_indicator::BuildStatus>>>,
     trace: Option<dev_indicator::TraceCapture>,
     route_app: RefCell<Option<(Arc<ProjectGeneration>, DevRouteApp)>>,
+    media_mounts: Arc<Vec<tre_router::media::MediaMountConfig>>,
 }
 
 /// Runs a live development server (`tre dev`) with Oxc recompilation, AOT SSR execution,
@@ -2862,6 +2921,8 @@ pub fn run_dev_server_with_inspect(
     })?;
     let initial = ProjectGeneration::prepare(&initial_plan, false, StyleDelivery::External, indicator)
         .map_err(|errs| std::io::Error::other(errs.into_iter().map(|e| e.explain()).collect::<Vec<_>>().join("\n")))?;
+    let media_mounts = project_media_mounts(src_root, initial.bundle.manifest.routes.keys())?;
+    typegen::sync_route_types_from_modules(src_root, &initial_plan.routes);
     let (region_limit, pg_bridge) = live_regions::configuration()?;
     let (region_hub, region_rx) = RegionHub::new(region_limit, &initial.bundle.manifest.live_regions);
     let region_rx = Mutex::new(Some(region_rx));
@@ -2927,7 +2988,9 @@ pub fn run_dev_server_with_inspect(
                 prev = next;
                 let started = std::time::Instant::now();
                 match compile_route_plan(&watch_root, indicator).and_then(|plan| {
-                    ProjectGeneration::prepare(&plan, false, StyleDelivery::External, indicator)
+                    let next = ProjectGeneration::prepare(&plan, false, StyleDelivery::External, indicator)?;
+                    typegen::sync_route_types_from_modules(&watch_root, &plan.routes);
+                    Ok(next)
                 }) {
                     Ok(next) => {
                         watch_tel.set_manifest(next.bundle.manifest.clone());
@@ -2998,6 +3061,10 @@ pub fn run_dev_server_with_inspect(
                 .get("/_tre/dev-source", dev_source)
                 .post("/_tre/dev-trace", dev_trace_start);
         }
+        for mount in media_mounts.iter() {
+            let pattern = mount.wildcard_route();
+            router = router.get(&pattern, dev_media_mount).route("HEAD", &pattern, dev_media_mount);
+        }
         let app = router
             .post("/_tre/dev-telemetry", dev_telemetry)
             .get("/_tre/dev-events", dev_hmr_sse)
@@ -3017,6 +3084,7 @@ pub fn run_dev_server_with_inspect(
                 build_status: build_status.clone(),
                 trace,
                 route_app: RefCell::new(None),
+                media_mounts: media_mounts.clone(),
             });
 
         let bind_addr = addr.clone();
@@ -3115,12 +3183,17 @@ async fn dev_aot_page(req: Req<DevState>) -> Result<Response, GiongWebError> {
                 live: state.live.clone(),
                 app: Rc::new(app),
                 profile_routes: false,
+                media_mounts: state.media_mounts.clone(),
             });
             *cached = Some((generation, Rc::new(routes)));
         }
         cached.as_ref().expect("dev routes").1.clone()
     };
     Ok(app.handle(req.into_http()).await)
+}
+
+async fn dev_media_mount(req: Req<DevState>) -> Result<Response, GiongWebError> {
+    Ok(serve_request_media_mount(&req, &req.state().media_mounts))
 }
 
 async fn dev_asset(req: Req<DevState>) -> Result<Response, GiongWebError> {

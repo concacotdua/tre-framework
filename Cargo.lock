@@ -215,7 +215,7 @@ dependencies = [
 
 [[package]]
 name = "giong"
-version = "1.6.39"
+version = "1.6.42"
 dependencies = [
  "libc",
  "windows-sys 0.61.2",
@@ -223,11 +223,11 @@ dependencies = [
 
 [[package]]
 name = "giong-flate"
-version = "1.6.39"
+version = "1.6.42"
 
 [[package]]
 name = "giong-http"
-version = "1.6.39"
+version = "1.6.42"
 dependencies = [
  "giong",
  "giong-flate",
@@ -238,14 +238,14 @@ dependencies = [
 
 [[package]]
 name = "giong-json"
-version = "1.6.39"
+version = "1.6.42"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "giong-mcp"
-version = "1.6.39"
+version = "1.6.42"
 dependencies = [
  "giong",
  "giong-http",
@@ -256,7 +256,7 @@ dependencies = [
 
 [[package]]
 name = "giong-postgres"
-version = "1.6.39"
+version = "1.6.42"
 dependencies = [
  "giong",
  "giong-tls",
@@ -265,7 +265,7 @@ dependencies = [
 
 [[package]]
 name = "giong-redis"
-version = "1.6.39"
+version = "1.6.42"
 dependencies = [
  "giong",
  "giong-tls",
@@ -273,7 +273,7 @@ dependencies = [
 
 [[package]]
 name = "giong-tls"
-version = "1.6.39"
+version = "1.6.42"
 dependencies = [
  "giong",
  "libc",
@@ -286,7 +286,7 @@ dependencies = [
 
 [[package]]
 name = "giong-web"
-version = "1.6.39"
+version = "1.6.42"
 dependencies = [
  "giong",
  "giong-flate",
@@ -1341,7 +1341,7 @@ dependencies = [
 
 [[package]]
 name = "tre-bundler"
-version = "1.0.0-rc.1"
+version = "1.2.0"
 dependencies = [
  "miniz_oxide",
  "ring",
@@ -1353,7 +1353,7 @@ dependencies = [
 
 [[package]]
 name = "tre-cart"
-version = "1.0.0-rc.1"
+version = "1.2.0"
 dependencies = [
  "giong",
  "giong-postgres",
@@ -1366,7 +1366,7 @@ dependencies = [
 
 [[package]]
 name = "tre-catalog"
-version = "1.0.0-rc.1"
+version = "1.2.0"
 dependencies = [
  "giong",
  "giong-postgres",
@@ -1381,7 +1381,7 @@ dependencies = [
 
 [[package]]
 name = "tre-cli"
-version = "1.0.0-rc.1"
+version = "1.2.0"
 dependencies = [
  "giong",
  "giong-http",
@@ -1406,7 +1406,7 @@ dependencies = [
 
 [[package]]
 name = "tre-compiler"
-version = "1.0.0-rc.1"
+version = "1.2.0"
 dependencies = [
  "oxc_allocator",
  "oxc_ast",
@@ -1423,7 +1423,7 @@ dependencies = [
 
 [[package]]
 name = "tre-core"
-version = "1.0.0-rc.1"
+version = "1.2.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -1431,7 +1431,7 @@ dependencies = [
 
 [[package]]
 name = "tre-demo"
-version = "1.0.0-rc.1"
+version = "1.2.0"
 dependencies = [
  "giong",
  "giong-http",
@@ -1450,7 +1450,7 @@ dependencies = [
 
 [[package]]
 name = "tre-live"
-version = "1.0.0-rc.1"
+version = "1.2.0"
 dependencies = [
  "giong",
  "giong-http",
@@ -1462,7 +1462,7 @@ dependencies = [
 
 [[package]]
 name = "tre-mcp"
-version = "1.0.0-rc.1"
+version = "1.2.0"
 dependencies = [
  "giong",
  "giong-http",
@@ -1478,7 +1478,7 @@ dependencies = [
 
 [[package]]
 name = "tre-router"
-version = "1.0.0-rc.1"
+version = "1.2.0"
 dependencies = [
  "giong",
  "giong-flate",
@@ -1498,7 +1498,7 @@ dependencies = [
 
 [[package]]
 name = "tre-ssr"
-version = "1.0.0-rc.1"
+version = "1.2.0"
 dependencies = [
  "giong",
  "giong-http",

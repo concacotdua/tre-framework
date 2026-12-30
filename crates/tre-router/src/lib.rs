@@ -6,6 +6,7 @@
 
 mod app;
 mod cache;
+pub mod media;
 pub mod csrf;
 pub mod predictor;
 mod region;

@@ -1,0 +1,42 @@
+name: Native Linux cold start
+
+on:
+  push:
+    branches: [prepare/v1.2.0]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cold-start:
+    if: github.event.repository.private == false
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            machine: x86_64
+          - runner: ubuntu-24.04-arm
+            machine: aarch64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - name: Compare Tre SaaS and Next standalone
+        env:
+          EXPECTED_MACHINE: ${{ matrix.machine }}
+        run: |
+          test "$(uname -s)/$(uname -m)" = "Linux/$EXPECTED_MACHINE"
+          test "$(docker info --format '{{.OSType}}/{{.Architecture}}')" = "linux/$EXPECTED_MACHINE"
+          bash bench/cold-start/run.sh "$RUNNER_TEMP/cold-start"
+      - name: Preserve raw measurements and profile logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: tre-cold-start-${{ matrix.machine }}
+          path: ${{ runner.temp }}/cold-start
+          if-no-files-found: error

@@ -4,9 +4,13 @@ use std::path::Path;
 
 use tre_core::{TemplateAttr, TemplateOp};
 
-const USAGE: &str = "Usage: tre doctor --no-js [routes_dir]\n  Check compiled routes for controls that depend on JavaScript. Defaults to src/routes.";
+const USAGE: &str = "Usage: tre doctor --env [project_dir] | tre doctor --no-js [routes_dir]\n  Check compiled routes for controls that depend on JavaScript. Defaults to src/routes.";
 
 pub(crate) fn run(args: &[String]) -> io::Result<()> {
+    if args.first().is_some_and(|flag| flag == "--env") && args.len() <= 2 {
+        let root = args.get(1).map(String::as_str).unwrap_or(".");
+        return tre_cli::pin::print_diagnostics(Path::new(root)).map_err(io::Error::other);
+    }
     let root = match args {
         [flag] if matches!(flag.as_str(), "--help" | "-h") => {
             println!("{USAGE}");
