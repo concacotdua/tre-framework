@@ -1,27 +1,62 @@
-# Tre SaaS (`tre-saas`) — Flagship App Shell Starter
+# Tre SaaS
 
-A production-ready **Bụi Tre** SaaS dashboard starter built to dogfood Tre `v0.4.0` → `v1.0.0` (and benchmark head-to-head against Qwik City).
+A Tre dashboard for exploring PostgreSQL-backed routes, typed URL filters,
+forms, and live activity. Search, pagination, and project creation work with
+JavaScript disabled. Live activity refreshes with SSE when JavaScript is available.
 
-## Included Primitives
-* **App Shell:** Responsive Sidebar + Sticky Topbar + `Cmd+K` Command Palette (`<dialog>` + `tre:shortcut="mod+k"`).
-* **Typed URL State (`@tre/params`):** Search, status filter, sort, and pagination stored cleanly in the URL — works identically with JavaScript disabled.
-* **Signed Cookie Auth (`@tre/auth`):** HMAC-SHA256 HTTP-only cookie sessions + session-bound CSRF tokens.
-* **Real-time Activity (`@tre/live`):** `<LiveRegion id="activity-feed" topic="saas:activity">` backed by PostgreSQL `LISTEN/NOTIFY` and Gióng SSE.
-* **Zero-JS Craft:** `@tre/icons` + `@tre/motion` (CSS View Transitions) + Bụi Tre Flagship CSS.
+Use a local PostgreSQL database. The demo dashboard and create form are public
+within the app. Keep the starter bound to loopback until you add authentication
+and authorization for your workspace.
 
-## Quickstart
 ```sh
+cd my-saas
 export TRE_DATABASE_URL='postgresql://USER:PASSWORD@127.0.0.1:5432/tre_saas'
-export TRE_SESSION_SECRET='replace-with-32-byte-random-secret'
-export TRE_LIVE_PG_CHANNEL='tre_saas_live'
+export TRE_LIVE_PG_CHANNEL=tre_saas_live
 
 tre migrate --file migrations/001_saas.sql
 tre doctor --no-js src/routes
-tre dev --inspect src/routes
+tre dev src/routes 127.0.0.1:8080
 ```
 
+Open http://127.0.0.1:8080 and create a project. To serve a production build
+locally, stop the dev server and run:
 
-## Production build
+```sh
+tre build src/routes dist
+export TRE_MAX_PENDING_LOADERS_PER_WORKER=96
+export TRE_DB_POOL_PER_WORKER=2
+tre serve dist 127.0.0.1:8080
+```
+
+This launch profile gives short database stalls room to drain. Tre still
+bounds concurrent loaders per worker and keeps the same deadline. Recheck
+tail latency and memory with your own workload before using these settings
+for another app.
+
+Measure a running copy using scheduled HTTP GETs:
+
+```sh
+tre bench http://127.0.0.1:8080/ --rps 300 --seconds 10 --json
+```
+
+The report includes status counts, latency percentiles and missed arrivals.
+The command exits unsuccessfully if any planned GET fails or is dropped.
+
+For a small non-root deployment image, build from a Tre source checkout
+with its Gióng submodule initialized. Point the named context at the
+generated application directory:
+
+```sh
+docker build -f docker/Dockerfile.release --target application-slim \
+  --build-context tre_app=/absolute/path/to/my-saas -t tre-saas:local .
+```
+
+The image includes the compiled app and migrations. Run migrations with
+`--entrypoint tre` and pass `TRE_DATABASE_URL` to both migration and serve
+containers. Use the host name of the PostgreSQL service reachable from
+the container.
+
+For an app image built from the versioned Tre CLI on crates.io:
 
 ```sh
 tre build --docker
@@ -29,7 +64,6 @@ docker build -t tre-saas dist
 docker run --rm -p 8080:8080 -e TRE_DATABASE_URL -e TRE_REQUIRE_DATABASE=1 tre-saas
 ```
 
-Migrate the PostgreSQL database before serving, and use a database URL that
-is reachable from inside the container. The image runs as UID 65532. Use
-the build output folder as Docker's context, including when choosing a
-custom output path. Tre generates `.tre/routes.d.ts` during build and dev.
+Apply database migrations before serving. Use the build output as the Docker
+context, including when choosing a custom output path. Tre generates
+`.tre/routes.d.ts` during build and dev.

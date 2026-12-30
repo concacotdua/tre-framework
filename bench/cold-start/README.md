@@ -23,7 +23,8 @@ image size under 25 MB, median cold start under 50 ms, and maximum RSS
 under 40 MB.
 
 Three extra Tre starts enable its route profiler. Timestamped container
-logs show when the TCP listener opens, and the first route profile contains
-the PostgreSQL, loader and render times. These three starts are excluded
+logs show release loading, validation, Gióng worker startup and when the
+TCP listener opens. The first route profile contains the PostgreSQL,
+loader and render times. These three starts are excluded
 from the gate. Raw samples, image IDs, source SHAs and logs remain available
 when a threshold fails.

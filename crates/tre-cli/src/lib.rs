@@ -1106,7 +1106,10 @@ impl<A> ReleaseState<A> {
 }
 
 pub fn run_release_server(out_dir: &Path, http_addr: &str) -> std::io::Result<()> {
+    let startup = route_profile::StartupProfile::from_env();
+    startup.mark("serve-entry");
     let release = load_release_file(out_dir)?;
+    startup.mark("release-loaded");
     let session_routes = release.has_session_routes();
     let require_db = session_routes || std::env::var("TRE_REQUIRE_DATABASE").as_deref() == Ok("1");
     match std::env::var("TRE_DATABASE_URL") {
@@ -1123,11 +1126,11 @@ pub fn run_release_server(out_dir: &Path, http_addr: &str) -> std::io::Result<()
     let has_mcp_handlers = !release.mcp_tools.is_empty() && std::env::var_os("TRE_MCP_ADDR").is_some();
     if require_db || !release.js_loaders.is_empty() || !release.js_actions.is_empty() || !release.js_stream_loaders.is_empty() || has_mcp_handlers {
         let js_release = release.clone();
-        return run_release_server_inner(release, out_dir, http_addr, true, move || {
+        return run_release_server_inner(release, out_dir, http_addr, true, startup, move || {
             JsReleaseApp::new(&js_release)
         });
     }
-    run_release_server_inner(release, out_dir, http_addr, false, || ())
+    run_release_server_inner(release, out_dir, http_addr, false, startup, || ())
 }
 
 /// Loads a compiled release and binds application handlers with worker-local state.
@@ -1136,8 +1139,11 @@ pub fn run_release_server_with<A: ReleaseApp>(
     http_addr: &str,
     new_worker_app: impl Fn() -> A + Send + Sync + 'static,
 ) -> std::io::Result<()> {
+    let startup = route_profile::StartupProfile::from_env();
+    startup.mark("serve-entry");
     let release = load_release_file(out_dir)?;
-    run_release_server_inner(release, out_dir, http_addr, false, new_worker_app)
+    startup.mark("release-loaded");
+    run_release_server_inner(release, out_dir, http_addr, false, startup, new_worker_app)
 }
 
 fn load_release_file(out_dir: &Path) -> std::io::Result<ProjectGeneration> {
@@ -1176,6 +1182,7 @@ fn run_release_server_inner<A: ReleaseApp>(
     out_dir: &Path,
     http_addr: &str,
     allow_js_handlers: bool,
+    startup: route_profile::StartupProfile,
     new_worker_app: impl Fn() -> A + Send + Sync + 'static,
 ) -> std::io::Result<()> {
     let invalid = |message| std::io::Error::new(std::io::ErrorKind::InvalidData, message);
@@ -1236,6 +1243,7 @@ fn run_release_server_inner<A: ReleaseApp>(
     let region_rx = Mutex::new(Some(region_rx));
     release.prepare_page_options(false).map_err(|error| invalid(error.explain()))?;
     release.prepare_static_pages().map_err(|error| invalid(error.explain()))?;
+    startup.mark("release-validated");
     let release = Arc::new(release);
     let asset_root = Arc::new(out_dir.canonicalize()?);
     let addr = http_addr.to_owned();
@@ -1261,6 +1269,7 @@ fn run_release_server_inner<A: ReleaseApp>(
         builder = builder.spin_before_park(Duration::from_micros(spin_us));
     }
     let rt = builder.build()?;
+    startup.mark("runtime-built");
     let worker_count = rt.handle().workers();
     let mut mcp_rxs = Vec::new();
     let _mcp = if let Some(mcp_addr) = std::env::var_os("TRE_MCP_ADDR") {
@@ -1297,11 +1306,17 @@ fn run_release_server_inner<A: ReleaseApp>(
         .into_iter()
         .map(|rx| Mutex::new(Some(rx)))
         .collect();
-    let profile_routes = std::env::var("TRE_PROFILE_ROUTES").as_deref() == Ok("1");
+    let profile_routes = startup.enabled();
     rt.run(move |worker| {
+        if worker == 0 {
+            startup.mark("worker-entry");
+        }
         let release = release.clone();
         let asset_root = asset_root.clone();
         let app = Rc::new(new_worker_app());
+        if worker == 0 {
+            startup.mark("worker-app-ready");
+        }
         let addr = addr.clone();
         let listener = ephemeral_listener.as_ref().map(|listener| {
             TcpListener::from_std(listener.try_clone().expect("duplicate tre serve listener"))
@@ -1345,6 +1360,9 @@ fn run_release_server_inner<A: ReleaseApp>(
                 .build(ReleaseState { release, asset_root, live, app, profile_routes, media_mounts });
             let listener = listener.unwrap_or_else(|| TcpListener::bind(&addr).expect("bind tre serve"));
             let bound = listener.local_addr().expect("read tre serve address");
+            if worker == 0 {
+                startup.mark("listener-bound");
+            }
             eprintln!("[tre serve] worker={worker} driver={} listening on http://{bound} spin_us={spin_us}", giong::driver_kind());
             Server::new().max_connections(10_000usize.max(region_limit + 1024)).serve(listener, app).await;
         }

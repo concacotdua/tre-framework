@@ -5,6 +5,29 @@ use std::time::{Duration, Instant};
 
 use serde_json::{json, Value};
 
+#[derive(Clone, Copy)]
+pub(super) struct StartupProfile(Option<Instant>);
+
+impl StartupProfile {
+    pub(super) fn from_env() -> Self {
+        let enabled = std::env::var("TRE_PROFILE_ROUTES").as_deref() == Ok("1");
+        Self(enabled.then(Instant::now))
+    }
+
+    pub(super) fn enabled(self) -> bool {
+        self.0.is_some()
+    }
+
+    pub(super) fn mark(self, phase: &str) {
+        if let Some(started) = self.0 {
+            eprintln!("{}", json!({
+                "type": "startup-profile", "phase": phase,
+                "elapsed_ms": started.elapsed().as_secs_f64() * 1e3,
+            }));
+        }
+    }
+}
+
 #[derive(Clone, Copy, Default)]
 pub(super) struct Timing {
     cpu: Option<Duration>,
