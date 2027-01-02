@@ -18,12 +18,33 @@ const POSTGRES: &[(&str, &str)] = &[
     ("test/browser.mjs", include_str!("../embedded/starters/postgres/test/browser.mjs")),
 ];
 
+const MINIMAL: &[(&str, &str)] = &[
+    (".gitignore", "dist/\n.tre/\n*.log\n"),
+    ("tre.toml", "[tre]\ncli = \"1.2.0\"\n\n[security]\nenabled = true\n"),
+    (
+        "src/routes/index.tsx",
+        "export default function Home() {\n  return (\n    <main>\n      <h1>Tre Framework</h1>\n      <p>Server-first TSX on Gióng with hybrid client islands.</p>\n    </main>\n  );\n}\n",
+    ),
+    (
+        "README.md",
+        "# Tre Minimal Starter\n\n```sh\ntre test\ntre dev\ntre build src/routes dist --docker\n```\n",
+    ),
+];
+
+pub fn init_minimal(root: &Path) -> io::Result<()> {
+    write_starter_files(root, MINIMAL)
+}
+
 pub fn init_postgres(root: &Path) -> io::Result<()> {
+    write_starter_files(root, POSTGRES)
+}
+
+fn write_starter_files(root: &Path, files: &[(&str, &str)]) -> io::Result<()> {
     use std::io::Write;
 
     // Claim only a new directory. Never truncate an existing app file.
     fs::create_dir(root).map_err(|error| io::Error::new(error.kind(), format!("{}: {error}", root.display())))?;
-    for (name, content) in POSTGRES {
+    for (name, content) in files {
         let path = root.join(name);
         fs::create_dir_all(path.parent().expect("starter file parent"))?;
         fs::OpenOptions::new().write(true).create_new(true).open(path)?.write_all(content.as_bytes())?;

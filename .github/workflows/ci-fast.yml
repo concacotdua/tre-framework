@@ -1,0 +1,26 @@
+name: Tre Fast CI Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: tre-fast-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  minor-release-gate:
+    name: Build + Unit Tests + 10k Fuzzing + Smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: Swatinem/rust-cache@v2
+      - name: Run minor-release-gate.sh
+        run: ./scripts/minor-release-gate.sh

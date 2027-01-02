@@ -49,15 +49,28 @@ fn main() {
     match cmd {
         "version" | "--version" | "-V" => println!("tre {}", env!("CARGO_PKG_VERSION")),
         "init" => {
-            let result = match &args[2..] {
-                [dir] => starter::init_postgres(Path::new(dir)),
-                _ => Err(std::io::Error::new(std::io::ErrorKind::InvalidInput, "usage: tre init <new-app-dir>")),
+            let (dir, template) = match &args[2..] {
+                [dir] => (dir.as_str(), "postgres"),
+                [dir, flag, tpl] if flag == "--template" => (dir.as_str(), tpl.as_str()),
+                [flag, tpl, dir] if flag == "--template" => (dir.as_str(), tpl.as_str()),
+                _ => {
+                    eprintln!("tre init failed: usage: tre init <new-app-dir> [--template minimal|postgres]");
+                    process::exit(1);
+                }
+            };
+            let result = match template {
+                "postgres" => starter::init_postgres(Path::new(dir)),
+                "minimal" => starter::init_minimal(Path::new(dir)),
+                other => Err(std::io::Error::new(
+                    std::io::ErrorKind::InvalidInput,
+                    format!("unknown template `{other}` (expected `minimal` or `postgres`)"),
+                )),
             };
             if let Err(error) = result {
                 eprintln!("tre init failed: {error}");
                 process::exit(1);
             }
-            println!("Created {} from the PostgreSQL starter. See its README.md to get started.", args[2]);
+            println!("Created {dir} from the `{template}` starter. Run `tre test` or `tre dev` to get started.");
         }
         "dev" => {
             if let Err(e) = dev(&args[2..]) {

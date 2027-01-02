@@ -1093,11 +1093,16 @@ pub struct ReleaseState<A> {
     app: Rc<A>,
     profile_routes: bool,
     media_mounts: Arc<Vec<tre_router::media::MediaMountConfig>>,
+    security_headers: Arc<Option<tre_router::middleware::SecurityHeaders>>,
 }
 
 impl<A> ReleaseState<A> {
     pub fn render_page(&self, route: &str, context: &AotRenderContext, status: u16) -> Result<Response, TreError> {
-        self.release.render(route, context, status)
+        let res = self.release.render(route, context, status)?;
+        Ok(match self.security_headers.as_ref() {
+            Some(sec) => sec.apply(res),
+            None => res,
+        })
     }
 
     pub async fn publish_live(&self, topic: &str, value: SnapshotValue) {
@@ -1222,9 +1227,19 @@ fn run_release_server_inner<A: ReleaseApp>(
     let regions = live_regions::metadata(release.pages.iter().filter_map(|(path, page)| {
         Some((path.as_str(), page.as_ref()?))
     })).map_err(|error| invalid(error.explain()))?;
-    let media_mounts = pin::find_pin(out_dir)
-        .map(|p| p.media_mounts)
+    let pin_cfg = pin::find_pin(out_dir);
+    let media_mounts = pin_cfg
+        .as_ref()
+        .map(|p| p.media_mounts.clone())
         .unwrap_or_default();
+    let security_headers = Arc::new(pin_cfg.as_ref().and_then(|p| p.security.as_ref()).filter(|s| s.enabled).map(|s| {
+        let mut h = tre_router::middleware::SecurityHeaders::default();
+        if let Some(csp) = &s.csp {
+            h.csp = csp.clone();
+        }
+        h.hsts_max_age_secs = s.hsts_max_age_secs;
+        h
+    }));
     if !media_mounts.is_empty() {
         let route_patterns: Vec<&str> = release
             .bundle
@@ -1317,6 +1332,7 @@ fn run_release_server_inner<A: ReleaseApp>(
         let pg_bridge = pg_bridge.clone();
         let mcp_rx = mcp_rxs.get(worker).and_then(|slot| slot.lock().unwrap().take());
         let media_mounts = media_mounts.clone();
+        let security_headers = security_headers.clone();
         async move {
             let rx = hub.register_worker(64);
             let live = LiveBroker::new(hub).with_regions(regions.clone());
@@ -1348,7 +1364,7 @@ fn run_release_server_inner<A: ReleaseApp>(
             let app = project_routes(router, &release)
                 .layer(giong_web::middleware::RequestId::new())
                 .layer(giong_web::middleware::Timeout::new(Duration::from_secs(5)))
-                .build(ReleaseState { release, asset_root, live, app, profile_routes, media_mounts: media_mounts.clone() });
+                .build(ReleaseState { release, asset_root, live, app, profile_routes, media_mounts: media_mounts.clone(), security_headers: security_headers.clone() });
             let listener = TcpListener::bind(&addr).expect("bind tre serve");
             eprintln!("[tre serve] worker={worker} driver={} listening on http://{addr} spin_us={spin_us}", giong::driver_kind());
             Server::new().max_connections(10_000usize.max(region_limit + 1024)).serve(listener, app).await;
@@ -3190,6 +3206,7 @@ async fn dev_aot_page(req: Req<DevState>) -> Result<Response, GiongWebError> {
                 app: Rc::new(app),
                 profile_routes: false,
                 media_mounts: state.media_mounts.clone(),
+                security_headers: Arc::new(None),
             });
             *cached = Some((generation, Rc::new(routes)));
         }

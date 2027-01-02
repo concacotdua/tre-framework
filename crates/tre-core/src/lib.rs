@@ -8,12 +8,14 @@
 //! - [`manifest`]: Build manifest and Markov `Link` preload hint ranking.
 
 pub mod error;
+pub mod island;
 pub mod manifest;
 pub mod qrl;
 pub mod snapshot;
 pub mod template;
 
 pub use error::{TreCode, TreError};
+pub use island::{render_island_host, ClientHydrationMode, ClientIslandMeta};
 pub use manifest::{ChunkMeta, EarlyHintEdge, RouteMeta, TreManifest};
 pub use qrl::{ContainerId, QrlId, QrlRef, SignalId};
 pub use snapshot::{Snapshot, SnapshotValue};

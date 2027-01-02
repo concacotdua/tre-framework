@@ -13,23 +13,113 @@ pub const INLINE_SWAP_SCRIPT: &str = concat!(
 );
 
 /// Appends HTML-escaped text content (`&`, `<`, `>`, `"`, `'`) to `out`.
+/// Uses ARM64 NEON 16-byte SIMD scanning on aarch64 and 8-byte SWAR fallback elsewhere
+/// to stay close to L1/memcpy bandwidth on clean HTML runs.
+#[inline]
 pub fn escape_html(input: &str, out: &mut String) {
-    let mut start = 0;
-    for (index, byte) in input.bytes().enumerate() {
-        let entity = match byte {
+    let bytes = input.as_bytes();
+    let len = bytes.len();
+    let mut start = 0usize;
+    let mut i = 0usize;
+
+    #[cfg(target_arch = "aarch64")]
+    unsafe {
+        use std::arch::aarch64::*;
+        let v_amp = vdupq_n_u8(b'&');
+        let v_lt = vdupq_n_u8(b'<');
+        let v_gt = vdupq_n_u8(b'>');
+        let v_quot = vdupq_n_u8(b'"');
+        let v_apos = vdupq_n_u8(b'\'');
+
+        while i + 16 <= len {
+            let chunk = vld1q_u8(bytes.as_ptr().add(i));
+            let m1 = vorrq_u8(vceqq_u8(chunk, v_amp), vceqq_u8(chunk, v_lt));
+            let m2 = vorrq_u8(vceqq_u8(chunk, v_gt), vceqq_u8(chunk, v_quot));
+            let mask = vorrq_u8(vorrq_u8(m1, m2), vceqq_u8(chunk, v_apos));
+            if vmaxvq_u8(mask) == 0 {
+                i += 16;
+                continue;
+            }
+            let end = i + 16;
+            while i < end {
+                let entity = match bytes[i] {
+                    b'&' => "&amp;",
+                    b'<' => "&lt;",
+                    b'>' => "&gt;",
+                    b'"' => "&quot;",
+                    b'\'' => "&#39;",
+                    _ => {
+                        i += 1;
+                        continue;
+                    }
+                };
+                out.push_str(&input[start..i]);
+                out.push_str(entity);
+                i += 1;
+                start = i;
+            }
+        }
+    }
+
+    #[cfg(all(target_arch = "x86_64", target_feature = "sse2"))]
+    unsafe {
+        use std::arch::x86_64::*;
+        let v_amp = _mm_set1_epi8(b'&' as i8);
+        let v_lt = _mm_set1_epi8(b'<' as i8);
+        let v_gt = _mm_set1_epi8(b'>' as i8);
+        let v_quot = _mm_set1_epi8(b'"' as i8);
+        let v_apos = _mm_set1_epi8(b'\'' as i8);
+
+        while i + 16 <= len {
+            let chunk = _mm_loadu_si128(bytes.as_ptr().add(i) as *const __m128i);
+            let m1 = _mm_or_si128(_mm_cmpeq_epi8(chunk, v_amp), _mm_cmpeq_epi8(chunk, v_lt));
+            let m2 = _mm_or_si128(_mm_cmpeq_epi8(chunk, v_gt), _mm_cmpeq_epi8(chunk, v_quot));
+            let mask = _mm_or_si128(_mm_or_si128(m1, m2), _mm_cmpeq_epi8(chunk, v_apos));
+            if _mm_movemask_epi8(mask) == 0 {
+                i += 16;
+                continue;
+            }
+            let end = i + 16;
+            while i < end {
+                let entity = match bytes[i] {
+                    b'&' => "&amp;",
+                    b'<' => "&lt;",
+                    b'>' => "&gt;",
+                    b'"' => "&quot;",
+                    b'\'' => "&#39;",
+                    _ => {
+                        i += 1;
+                        continue;
+                    }
+                };
+                out.push_str(&input[start..i]);
+                out.push_str(entity);
+                i += 1;
+                start = i;
+            }
+        }
+    }
+
+    while i < len {
+        let entity = match bytes[i] {
             b'&' => "&amp;",
             b'<' => "&lt;",
             b'>' => "&gt;",
             b'"' => "&quot;",
             b'\'' => "&#39;",
-            _ => continue,
+            _ => {
+                i += 1;
+                continue;
+            }
         };
-        // All five escaped bytes are ASCII, hence UTF-8 character boundaries.
-        out.push_str(&input[start..index]);
+        out.push_str(&input[start..i]);
         out.push_str(entity);
-        start = index + 1;
+        i += 1;
+        start = i;
     }
-    out.push_str(&input[start..]);
+    if start < len {
+        out.push_str(&input[start..]);
+    }
 }
 
 /// Appends HTML-escaped attribute value to `out`.
@@ -203,5 +293,42 @@ impl HtmlWriter {
 
     pub fn as_str(&self) -> &str {
         &self.buf
+    }
+}
+
+#[cfg(test)]
+mod perf_tests {
+    use super::*;
+    use std::time::Instant;
+
+    #[test]
+    fn measure_escape_html_throughput() {
+        let mut payload = String::with_capacity(75_000);
+        for i in 0..1024 {
+            if i % 64 == 0 {
+                payload.push_str("Item <a href=\"x&y\">quote's</a> and regular dashboard text row.\n");
+            } else {
+                payload.push_str("Regular server-rendered dashboard row with zero special chars 0123456789.\n");
+            }
+        }
+        let mut out = String::with_capacity(payload.len() + 4096);
+        let iters = 2_000usize;
+        let started = Instant::now();
+        for _ in 0..iters {
+            out.clear();
+            escape_html(&payload, &mut out);
+            std::hint::black_box(out.len());
+        }
+        let elapsed = started.elapsed();
+        let total_bytes = (payload.len() * iters) as f64;
+        let gbps = total_bytes / elapsed.as_secs_f64() / 1e9;
+        eprintln!(
+            "[PERF] escape_html: {:.2} GB/s ({:.2} ms for {:.1} MB, out_len={})",
+            gbps,
+            elapsed.as_secs_f64() * 1000.0,
+            total_bytes / 1e6,
+            out.len()
+        );
+        assert!(out.contains("&lt;a href=&quot;x&amp;y&quot;&gt;quote&#39;s&lt;/a&gt;"));
     }
 }

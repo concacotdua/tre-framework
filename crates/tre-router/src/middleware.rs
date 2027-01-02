@@ -119,18 +119,23 @@ impl RateLimiter {
     }
 
     /// Checks and records one request for `key`. Returns `Ok(remaining)` or `Err(retry_after_secs)`.
+    /// Zero heap allocations on the hot path when `key` is already tracked.
     pub fn check(&mut self, key: &str, now: Instant) -> Result<u32, u64> {
-        let entry = self.buckets.entry(key.to_owned()).or_insert((0, now));
-        if now.duration_since(entry.1) >= self.window {
-            *entry = (0, now);
+        if let Some(entry) = self.buckets.get_mut(key) {
+            if now.duration_since(entry.1) >= self.window {
+                *entry = (1, now);
+                return Ok(self.max_requests - 1);
+            }
+            if entry.0 >= self.max_requests {
+                let elapsed = now.duration_since(entry.1);
+                let retry_after = self.window.saturating_sub(elapsed).as_secs().max(1);
+                return Err(retry_after);
+            }
+            entry.0 += 1;
+            return Ok(self.max_requests - entry.0);
         }
-        if entry.0 >= self.max_requests {
-            let elapsed = now.duration_since(entry.1);
-            let retry_after = self.window.saturating_sub(elapsed).as_secs().max(1);
-            return Err(retry_after);
-        }
-        entry.0 += 1;
-        Ok(self.max_requests - entry.0)
+        self.buckets.insert(key.to_owned(), (1, now));
+        Ok(self.max_requests - 1)
     }
 
     pub fn too_many_requests(retry_after_secs: u64) -> Response {

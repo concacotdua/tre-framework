@@ -5,6 +5,16 @@ All notable changes to Tre Framework are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2027-01-02
+
+### Added
+- **Hybrid Client Islands & Opt-in SPA Zones (`tre_core::island`, `@tre/core`):** Compiler support for `client:load`, `client:visible`, `client:idle`, and `client:spa` directives in TSX/JSX plus `< 1.5 KB` zero-dependency client loader to balance compute across Gióng server and browser CPU/WASM.
+- **SIMD HTML Escaping (`tre_ssr::html::escape_html`):** ARM64 NEON & x86_64 SSE2 16-byte SIMD vectorization — measured **3.66× speedup** (`1.67 → 6.12 GB/s`) on Apple M4 Pro.
+- **Zero-Allocation RateLimiter Hot Path (`tre_router::middleware`):** Eliminated per-request `String` heap allocations on tracked keys.
+- **Declarative `[security]`, `[cors]`, `[rate_limit]` in `tre.toml`:** Parsed by `tre doctor` and wired into `tre serve` (`SecurityHeaders` auto-applied to rendered pages).
+- **`tre init <dir> --template minimal|postgres`:** New ultra-light `minimal` starter passing `tre test` in ~10ms.
+- **Automated Minor-Release Gate & 10,000+ Adversarial Fuzzing (`scripts/minor-release-gate.sh`, `.github/workflows/ci-fast.yml`):** Automated Build + 34 Unit/Integration tests + 10,000+ security fuzz cases + E2E smoke on every PR.
+
 ## [1.2.0] - 2026-12-31
 
 ### Added

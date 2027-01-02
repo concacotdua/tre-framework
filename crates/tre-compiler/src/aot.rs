@@ -775,6 +775,35 @@ fn lower_jsx_element(
             continue;
         }
 
+        if let Some(client_mode) = attr_name.strip_prefix("client:") {
+            match tre_core::ClientHydrationMode::from_directive(client_mode) {
+                Some(mode) => {
+                    attrs.push((
+                        "data-tre-mode".to_string(),
+                        TemplateAttr::Literal(mode.as_attr().to_string()),
+                    ));
+                    if let Some(JSXAttributeValue::StringLiteral(s)) = &attr.value {
+                        if let Some(module) = s.value.as_str() {
+                            if !module.is_empty() {
+                                attrs.push((
+                                    "data-tre-module".to_string(),
+                                    TemplateAttr::Literal(module.to_string()),
+                                ));
+                            }
+                        }
+                    }
+                    continue;
+                }
+                None => {
+                    ctx.unsupported(
+                        attr.span,
+                        "unknown client:* directive (expected client:load, client:visible, client:idle, or client:spa)",
+                    );
+                    continue;
+                }
+            }
+        }
+
         if let Some(bind_attr) = attr_name.strip_prefix("bind:") {
             if ctx.view.is_some() {
                 ctx.unsupported(attr.span, "reactive attribute inside a view");
