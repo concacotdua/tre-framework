@@ -19,6 +19,28 @@ pub enum StyleDelivery {
     External,
 }
 
+/// Rejects style assets that look like accidental TypeScript/TSX source files
+/// before publishing them as CSS.
+pub fn reject_tsx_in_css(path: &str, bytes: &[u8]) -> Result<(), TreError> {
+    let Ok(text) = std::str::from_utf8(bytes) else {
+        return Ok(());
+    };
+    for raw_line in text.lines().take(40) {
+        let line = raw_line.trim_start();
+        if line.starts_with("export default ")
+            || line.starts_with("export function ")
+            || line.starts_with("export async function ")
+            || (line.starts_with("import ") && line.contains(" from "))
+        {
+            return Err(TreError::from_code(
+                TreCode::Q0401,
+                format!("{path}: stylesheet contains TypeScript/TSX syntax (`{line}`)"),
+            ));
+        }
+    }
+    Ok(())
+}
+
 /// Conservative classification, not a general CSS parser. Unknown syntax
 /// (including URL-bearing or escaped tokens) stays external. CR/NUL and '<'
 /// would alter the exact bytes or HTML raw-text parsing; quoted strings and CSS

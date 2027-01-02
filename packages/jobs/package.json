@@ -1,0 +1,13 @@
+{
+  "name": "@tre/jobs",
+  "version": "1.1.0-alpha.0",
+  "description": "Durable PostgreSQL job queue starter with leases, heartbeats, idempotency keys, and backoff retries for Tre Framework.",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": "./index.ts"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  }
+}

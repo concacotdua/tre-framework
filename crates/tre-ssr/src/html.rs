@@ -197,7 +197,7 @@ impl HtmlWriter {
         self.buf.into_bytes()
     }
 
-    pub(crate) fn into_string(self) -> String {
+    pub fn into_string(self) -> String {
         self.buf
     }
 

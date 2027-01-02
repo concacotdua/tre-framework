@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: GitHub Discussions
+    url: https://github.com/concacotdua/tre-framework/discussions
+    about: Ask questions, share ideas, and discuss Tre Framework with the community.
+  - name: Tre Framework Documentation
+    url: https://concacotdua.github.io/tre-framework/
+    about: Read the quickstart, Tre UI guide, and benchmark reports.
+  - name: Security Advisories
+    url: https://github.com/concacotdua/tre-framework/security/advisories/new
+    about: Privately report a security vulnerability.

@@ -3,6 +3,8 @@ name = "tre-mcp"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+homepage.workspace = true
+repository.workspace = true
 description = "Unified AI Agent MCP server combining Giong runtime observability and Tre web/resumability introspection"
 
 [dependencies]

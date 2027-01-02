@@ -1,8 +1,11 @@
 use std::path::Path;
 use std::process;
 
-use tre_cli::{build_project_with_style_delivery, StyleDelivery, check_project, explain_code, generate_error_docs, run_dev_server_with_inspect, run_release_server};
+use tre_cli::{build_project_with_typegen, StyleDelivery, check_project, explain_code, generate_error_docs, run_dev_server_with_inspect, run_release_server};
 
+use tre_cli::pin;
+
+mod auth;
 mod doctor;
 mod task_board;
 mod starter;
@@ -82,6 +85,12 @@ fn main() {
                 process::exit(1);
             }
         }
+        "auth" => {
+            if let Err(error) = auth::run(&args[2..]) {
+                eprintln!("tre auth: {error}");
+                process::exit(1);
+            }
+        }
         "migrate" => {
             let result = match &args[2..] {
                 [target] if target == "task-board" => task_board::migrate(),
@@ -108,25 +117,63 @@ fn main() {
                 }
             }
         }
+        "routes" => {
+            let root = args.get(2).map(String::as_str).unwrap_or("src/routes");
+            match check_project(Path::new(root)) {
+                Ok(mods) => {
+                    println!("{:<28} {:<12} {}", "ROUTE", "METHODS", "MODULE");
+                    for m in &mods {
+                        let methods = if m.output.has_action { "GET, POST" } else { "GET" };
+                        println!("{:<28} {:<12} {}", m.route_pattern, methods, m.output.module_path);
+                    }
+                    println!("\n{} route(s) in {}", mods.len(), root);
+                }
+                Err(errs) => {
+                    for e in errs {
+                        eprintln!("{}", e.explain());
+                    }
+                    process::exit(1);
+                }
+            }
+        }
         "build" => {
-            let src = args.get(2).map(String::as_str).unwrap_or("src/routes");
-            let out = args.get(3).map(String::as_str).unwrap_or("dist");
-            let delivery = match args.get(4).map(String::as_str) {
-                None | Some("--css=inline-small") => StyleDelivery::InlineSmall,
-                Some("--css=external") => StyleDelivery::External,
-                _ => { eprintln!("usage: tre build <routes_dir> <out_dir> [--css=inline-small|--css=external]"); process::exit(1); }
-            };
-            if args.len() > 5 {
-                eprintln!("usage: tre build <routes_dir> <out_dir> [--css=inline-small|--css=external]");
+            let mut positionals = Vec::new();
+            let mut delivery = StyleDelivery::InlineSmall;
+            let mut emit_docker = false;
+            for arg in args[2..].iter().map(String::as_str) {
+                match arg {
+                    "--css=inline-small" => delivery = StyleDelivery::InlineSmall,
+                    "--css=external" => delivery = StyleDelivery::External,
+                    "--docker" => emit_docker = true,
+                    path if !path.starts_with('-') && positionals.len() < 2 => positionals.push(path),
+                    _ => {
+                        eprintln!("usage: tre build [routes_dir] [out_dir] [--css=inline-small|--css=external] [--docker]");
+                        process::exit(1);
+                    }
+                }
+            }
+            let src = positionals.first().copied().unwrap_or("src/routes");
+            let out = positionals.get(1).copied().unwrap_or("dist");
+            if let Err(err) = pin::check_pin(Path::new(src)) {
+                eprintln!("tre build blocked: {err}");
                 process::exit(1);
             }
-            match build_project_with_style_delivery(Path::new(src), Path::new(out), delivery) {
+            match build_project_with_typegen(Path::new(src), Path::new(out), delivery) {
                 Ok(artifact) => {
                     println!(
                         "tre build: {} route(s), {} QRL asset(s) written to {out}",
                         artifact.manifest.routes.len(),
                         artifact.assets.len()
                     );
+                    if emit_docker {
+                        match tre_cli::docker::write_docker_pack(Path::new(out)) {
+                            Ok((df, _)) => println!("tre build: wrote container packaging to {}", df.display()),
+                            Err(e) => {
+                                eprintln!("tre build --docker failed: {e}");
+                                process::exit(1);
+                            }
+                        }
+                    }
                 }
                 Err(errs) => {
                     for e in errs {
@@ -159,8 +206,38 @@ fn main() {
         "llms-txt" => {
             println!("{}", tre_mcp::LLMS_TXT);
         }
+        "test" => {
+            let root = args.get(2).map(String::as_str).unwrap_or("src/routes");
+            match tre_cli::test_runner::run_in_memory_tests(Path::new(root)) {
+                Ok(summary) => {
+                    println!(
+                        "tre test: PASS ({} route(s) verified, {} static SSR page(s) rendered in-memory, {} media mount(s) validated in {}ms)",
+                        summary.routes_checked,
+                        summary.ssr_rendered,
+                        summary.media_mounts_checked,
+                        summary.elapsed_ms,
+                    );
+                }
+                Err(e) => {
+                    eprintln!("tre test failed: {e}");
+                    process::exit(1);
+                }
+            }
+        }
+        "typegen" => {
+            let root = args.get(2).map(String::as_str).unwrap_or("src/routes");
+            let out = args.get(3).map(std::path::PathBuf::from)
+                .unwrap_or_else(|| tre_cli::typegen::default_typegen_path(Path::new(root)));
+            match tre_cli::typegen::write_route_types(Path::new(root), &out) {
+                Ok(n) => println!("tre typegen: wrote typed declarations for {n} route(s) to {}", out.display()),
+                Err(e) => {
+                    eprintln!("tre typegen failed: {e}");
+                    process::exit(1);
+                }
+            }
+        }
         _ => {
-            println!("Tre Framework CLI (`tre`)\nUsage:\n  tre --version\n  tre init <new-app-dir>\n  tre dev [--inspect] [--mcp <addr>] [routes_dir] [addr]\n  tre serve <out_dir> [addr] [task-board]\n  tre migrate --file <migration.sql>\n  tre migrate task-board\n  tre check <routes_dir>\n  tre doctor --no-js [routes_dir]\n  tre build <routes_dir> <out_dir> [--css=inline-small|--css=external]\n  tre explain <TRE-Qxxxx>\n  tre gen-docs [out_dir]\n  tre llms-txt\n\nSet TRE_MCP_ADDR and TRE_MCP_TOKEN to enable the release MCP listener.");
+            println!("Tre Framework CLI (`tre`)\nUsage:\n  tre --version\n  tre init <new-app-dir>\n  tre dev [--inspect] [--mcp <addr>] [routes_dir] [addr]\n  tre serve <out_dir> [addr] [task-board]\n  tre migrate --file <migration.sql>\n  tre migrate task-board\n  tre auth create <email> [--password-stdin]\n  tre check <routes_dir>\n  tre typegen [routes_dir] [out_file]\n  tre doctor --no-js [routes_dir]\n  tre build [routes_dir] [out_dir] [--css=inline-small|--css=external] [--docker]\n  tre explain <TRE-Qxxxx>\n  tre gen-docs [out_dir]\n  tre llms-txt\n\nSet TRE_MCP_ADDR and TRE_MCP_TOKEN to enable the release MCP listener.");
         }
     }
 }

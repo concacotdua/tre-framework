@@ -64,7 +64,7 @@ pub(crate) struct ViewGraph<'a> {
 }
 
 pub(crate) fn is_view_path(path: &str) -> bool {
-    path.ends_with(".view.tsx") || matches!(path, crate::TRE_UI | crate::TRE_HEADLESS | crate::TRE_LIVE)
+    path.ends_with(".view.tsx") || matches!(path, crate::TRE_UI | crate::TRE_HEADLESS | crate::TRE_LIVE | crate::TRE_ICONS)
 }
 
 pub(crate) fn diagnostic(path: &str, source: &str, span: Span, message: impl Into<String>) -> TreError {
@@ -116,7 +116,7 @@ impl<'a> Linker<'a, '_> {
                 continue;
             }
             let error = |message| diagnostic(path, source, decl.span, message);
-            if !(specifier.starts_with("./") || specifier.starts_with("../") || matches!(specifier, crate::TRE_UI | crate::TRE_UI_VIEW | crate::TRE_HEADLESS | crate::TRE_LIVE)) {
+            if !(specifier.starts_with("./") || specifier.starts_with("../") || matches!(specifier, crate::TRE_UI | crate::TRE_UI_VIEW | crate::TRE_HEADLESS | crate::TRE_LIVE | crate::TRE_ICONS)) {
                 return Err(error("view imports must be relative paths or a bundled Tre package".to_owned()));
             }
             let Some(bindings) = &decl.specifiers else {

@@ -6,7 +6,7 @@ function percentile(sorted, quantile) {
 }
 
 /** Schedules arrivals independently of request completion. Suitable for a separate load host. */
-export async function runOpenLoop({ url, rps, seconds, maxInflight, timeoutMs }, fetcher = fetch) {
+export async function runOpenLoop({ url, rps, seconds, maxInflight, timeoutMs, onSample }, fetcher = fetch) {
   if (!Number.isSafeInteger(rps) || rps < 1 || !Number.isFinite(seconds) || seconds <= 0 ||
       !Number.isSafeInteger(maxInflight) || maxInflight < 1 ||
       !Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 2 ** 31 - 1) {
@@ -26,20 +26,27 @@ export async function runOpenLoop({ url, rps, seconds, maxInflight, timeoutMs },
   let transportErrors = 0;
   let peakSchedulerLagMs = 0;
 
-  async function request(scheduledAt) {
+  async function request(scheduledAt, index, lag) {
     const signal = AbortSignal.timeout(timeoutMs);
+    let outcome, status, latencyMs;
     try {
       const response = await fetcher(url, { signal, redirect: "manual" });
+      status = response.status;
       const body = await response.arrayBuffer();
-      if (response.status !== 200 || body.byteLength === 0) {
+      if (status !== 200 || body.byteLength === 0) {
         badResponses++;
-        return;
+        outcome = "response";
+      } else {
+        outcome = "ok";
+        latencyMs = performance.now() - scheduledAt;
+        latencies.push(latencyMs);
       }
-      latencies.push(performance.now() - scheduledAt);
     } catch {
+      outcome = signal.aborted ? "timeout" : "transport";
       if (signal.aborted) timeouts++;
       else transportErrors++;
     }
+    onSample?.({ index, outcome, status, lagMs: lag, latencyMs });
   }
 
   for (let index = 0; index < offered; index++) {
@@ -52,10 +59,12 @@ export async function runOpenLoop({ url, rps, seconds, maxInflight, timeoutMs },
     peakSchedulerLagMs = Math.max(peakSchedulerLagMs, lag);
     if (lag > maxLag) {
       schedulerDrops++;
+      onSample?.({ index, outcome: "scheduler-drop", lagMs: lag });
     } else if (active.size >= maxInflight) {
       inflightDrops++;
+      onSample?.({ index, outcome: "inflight-drop", lagMs: lag });
     } else {
-      const pending = request(scheduledAt).finally(() => active.delete(pending));
+      const pending = request(scheduledAt, index, lag).finally(() => active.delete(pending));
       active.add(pending);
     }
   }

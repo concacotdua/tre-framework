@@ -1,7 +1,9 @@
+import type { SessionContext } from "@tre/auth";
+
 // The subset of Tre's route context used by this starter.
-export interface NotesContext {
+export interface NotesContext extends SessionContext {
   params: Record<string, string>;
-  query: Record<string, string>;
+  searchParams: Array<[string, string]>;
   form: { all(): Record<string, string> };
   pg: {
     query<Row>(sql: string, params?: unknown[]): Promise<Row[]>;

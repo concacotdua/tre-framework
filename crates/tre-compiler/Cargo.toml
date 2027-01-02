@@ -3,6 +3,8 @@ name = "tre-compiler"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+homepage.workspace = true
+repository.workspace = true
 description = "Oxc-based TSX/TS analyzer, $() QRL splitter, static capture verifier, AOT SSR compiler, and ESM transpiler"
 
 [dependencies]

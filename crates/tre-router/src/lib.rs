@@ -7,9 +7,13 @@
 mod app;
 mod cache;
 pub mod csrf;
+pub mod media;
+pub mod middleware;
+pub mod otel;
 pub mod predictor;
 mod region;
 pub mod telemetry;
+pub mod transport;
 
 use std::cell::RefCell;
 use std::collections::BTreeMap;

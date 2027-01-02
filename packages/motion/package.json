@@ -1,0 +1,11 @@
+{
+  "name": "@tre/motion",
+  "version": "0.4.0-alpha.0",
+  "description": "Zero-JS CSS View Transitions, scroll-driven parallax, and top-layer motion primitives for Tre Framework.",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": "./motion.css",
+    "./motion.css": "./motion.css"
+  }
+}

@@ -1,0 +1,6 @@
+[[media.mounts]]
+prefix = "/media/runs"
+root = "runs"
+segments = "{hex32}/{version}"
+allow = ["cut.webm", "cut.mp4", "poster.jpg"]
+cache_control = "private, max-age=3600"

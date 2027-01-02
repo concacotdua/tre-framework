@@ -158,3 +158,61 @@ temporary routes after the suite. It checks form submission with and without JS,
 draft preservation after a 503, overlapping navigation, history and the editor
 link for a thrown TSX handler. Set `TRE_CLI` to test a different CLI build, or pass
 a browser name to `node browser.mjs` to run one engine.
+
+## Tre SaaS against Qwik City
+
+Run from the workspace that contains `starters/saas`. Install Rust, Bun,
+Node.js, curl and Docker. The harness builds the Tre CLI and both apps
+natively. Docker runs one disposable PostgreSQL 17 container bound to
+loopback, with a separate database per app. The Qwik adapter and lockfile
+come from the existing Qwik City fixture.
+
+```sh
+bash bench/saas-frameworks.sh --smoke
+bash bench/saas-frameworks.sh
+```
+
+The benchmark checks that both dashboards return the same project rows,
+filters, page links, activity and persisted form submission. It exercises
+validation and draft recovery with JavaScript enabled and disabled.
+The full run checks Chromium, Firefox and WebKit. The smoke uses Chromium
+and a short load lane to verify the wiring.
+
+The timed workload is a public dashboard GET and a filtered, sorted second
+page. Each app queries the same seed of 240 generated projects plus the
+starter's seed row and the same activity data. The harness uses one Tre
+worker and the same PostgreSQL pool limit on both sides. It warms each arm
+and alternates order across repetitions at 50, 150 and 300 GET/s over
+HTTP/1.1 loopback. Scheduled-arrival latency includes client scheduling lag.
+A pair with dropped or failed arrivals has no p99 comparison ratio.
+
+`target/saas-benchmark/` contains the environment, build time, emitted
+directory sizes, session-level cold Chromium timings and transfer totals,
+CPU time and sampled RSS before/after each run, and raw scheduled-arrival
+outcomes. Review `summary.md`, `parity.jsonl`, `browser.jsonl`,
+`load.jsonl` and `load-samples.jsonl`. `inputs.sha256` records the main
+fixture, seed and dependency inputs. The smoke is a harness check.
+Chromium reports lab paint timings, encoded bytes for external scripts,
+and raw inline executable script bytes separately. CPU and RSS are for
+the two app processes. Emitted directory sizes use each stack's
+build output and exclude the CLI, Bun and installed npm dependencies.
+
+This fixture compares dashboard reads and the native create form. Auth,
+SSE delivery, HTTP/3 and gRPC need their own parity fixtures. Background SSE is
+blocked during browser timing, while any framework script bytes the page
+requests remain in the transfer totals.
+
+Useful settings include `TRE_SAAS_CLI` for a prebuilt binary,
+`TRE_SAAS_DRIVER=epoll|io_uring` on Linux, `TRE_SAAS_RATES=50,150,300`,
+`TRE_SAAS_RUNS`, `TRE_SAAS_SECONDS`, `TRE_SAAS_BROWSER_RUNS`,
+`TRE_SAAS_POOL`, `TRE_SAAS_TRE_PORT`, `TRE_SAAS_QWIK_PORT` and
+`TRE_SAAS_OUTPUT_DIR` for a new output directory.
+Set `TRE_SAAS_BROWSERS_READY=1` when the pinned browser builds are installed.
+A Linux machine that lacks browser system libraries can install them using
+`bunx playwright install --with-deps` in the pinned Qwik City fixture.
+
+For a Linux runner container, point `TRE_SAAS_DATABASE_URL` and
+`TRE_SAAS_QWIK_DATABASE_URL` at two fresh databases on one reachable
+PostgreSQL instance. This path needs no Docker client inside the runner.
+Each run seeds both databases and verifies the selected driver in Tre's
+startup log.

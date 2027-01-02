@@ -14,7 +14,7 @@ export function Button(props: { type?: "button" | "submit" | "reset"; disabled?:
   return <button class="tre-ui-button" type={props.type} disabled={props.disabled}><Slot /></button>;
 }
 
-export function Field(props: { id?: string; label: string; name?: string; required?: boolean; maxLength?: number;
+export function Field(props: { id?: string; label: string; name?: string; required?: boolean; maxLength?: number; value?: string;
   as?: "input" | "textarea"; rows?: number; placeholder?: string; preserveDraft?: boolean; children?: unknown }) {
   return (
     <div class="tre-ui-field">
@@ -88,7 +88,7 @@ export function SmartForm(props: { action: string; labelledBy: string; children?
   return <form class="tre-ui-form" method="post" action={props.action} aria-labelledby={props.labelledBy} tre:enhance><Slot /></form>;
 }
 
-export function Form(props: { action?: string; id?: string; formKey?: string | number; labelledBy?: string; label?: string; children?: unknown }) {
+export function Form(props: { action?: string; id?: string; formKey?: string | number; labelledBy?: string; label?: string; native?: boolean; children?: unknown }) {
   return <form class="tre-ui-form" id={props.id} method="post" action={props.action}
-    aria-labelledby={props.labelledBy} tre:enhance><Slot /></form>;
+    aria-labelledby={props.labelledBy} data-tre-native={props.native} tre:enhance><Slot /></form>;
 }

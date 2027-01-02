@@ -13,6 +13,7 @@
 //! 4. Emits split client QRL ESM chunks + server metadata for `tre-bundler` and `tre-ssr`.
 
 pub mod aot;
+pub mod icons;
 pub mod loader_plan;
 pub mod transpile;
 mod views;
@@ -23,7 +24,7 @@ use oxc_allocator::Allocator;
 use oxc_ast::ast::{
     ArrowFunctionBody, BindingPattern, Declaration, ExportDefaultDeclarationKind, Expression,
     ImportDeclarationSpecifier, JSXAttributeName, JSXAttributeValue, JSXExpression,
-    ObjectPropertyKind, PropertyKey, Statement, VariableDeclarator,
+    ObjectPropertyKind, PropertyKey, Statement, VariableDeclarationKind, VariableDeclarator,
 };
 use oxc_ast::AstKind;
 use oxc_parser::Parser;
@@ -39,6 +40,10 @@ pub const TRE_LIVE: &str = "@tre/live";
 pub const TRE_LIVE_MODULE: &str = "/@tre/live/region.view.tsx";
 pub const TRE_HEADLESS: &str = "@tre/headless";
 pub const TRE_HEADLESS_MODULE: &str = "/@tre/headless/primitives.view.tsx";
+pub const TRE_ICONS: &str = "@tre/icons";
+pub const TRE_ICONS_MODULE: &str = "/@tre/icons/icon.view.tsx";
+pub const TRE_MOTION: &str = "@tre/motion";
+pub const TRE_MOTION_CSS: &str = "@tre/motion/motion.css";
 pub const TRE_UI: &str = "@tre/ui";
 pub const TRE_UI_VIEW: &str = "@tre/ui/ui.view.tsx";
 
@@ -121,6 +126,8 @@ pub struct CompileOutput {
     pub dev_handler_offsets: BTreeMap<&'static str, u32>,
     #[serde(default)]
     pub js_loader: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub session: Option<tre_core::manifest::SessionPolicy>,
     #[serde(default)]
     pub js_action: Option<String>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
@@ -204,6 +211,7 @@ pub fn compile_module_with_source_maps(
     let mut has_loader = false;
     let mut has_action = false;
     let mut js_loader = None;
+    let mut session = None;
     let mut js_action = None;
     let mut dev_handler_offsets = BTreeMap::new();
     let mut js_stream_loaders = BTreeMap::new();
@@ -290,7 +298,9 @@ pub fn compile_module_with_source_maps(
         match &exp.declaration {
             Declaration::FunctionDeclaration(f) => {
                 if let Some(id) = &f.id {
-                    if id.name == "stream" {
+                    if id.name == "session" {
+                        errors.push(session_export_error(module_path));
+                    } else if id.name == "stream" {
                         errors.push(deferred_error(module_path, "export `stream` as an object of named loaders"));
                     } else {
                         record_verb(id.name.as_str(), id.span.start, &|| extract_js_handler_from_fn(f, source_text));
@@ -299,10 +309,25 @@ pub fn compile_module_with_source_maps(
             }
             Declaration::VariableDeclaration(vars) => {
                 for var in &vars.declarations {
-                    let (Some(sym), Some(init)) = (binding_symbol_id(var, semantic), &var.init) else {
-                        continue;
-                    };
+                    let Some(sym) = binding_symbol_id(var, semantic) else { continue };
                     let name = semantic.scoping().symbol_name(sym);
+                    if name == "session" {
+                        use tre_core::manifest::SessionPolicy;
+                        session = match (&var.init, vars.kind) {
+                            (Some(Expression::StringLiteral(value)), VariableDeclarationKind::Const) => match value.value.as_str() {
+                                Some("login") => Some(SessionPolicy::Login),
+                                Some("required") => Some(SessionPolicy::Required),
+                                Some("logout") => Some(SessionPolicy::Logout),
+                                _ => None,
+                            },
+                            _ => None,
+                        };
+                        if session.is_none() {
+                            errors.push(session_export_error(module_path));
+                        }
+                        continue;
+                    }
+                    let Some(init) = &var.init else { continue };
                     if name == "stream" {
                         match extract_stream_loaders(init, source_text, module_path) {
                             Ok(loaders) => js_stream_loaders = loaders,
@@ -592,6 +617,26 @@ pub fn compile_module_with_source_maps(
         next_suspense_id = aot_ctx.next_suspense_id;
         errors.extend(aot_ctx.diagnostics);
     }
+    if matches!(session, Some(tre_core::manifest::SessionPolicy::Login | tre_core::manifest::SessionPolicy::Logout)) {
+        if has_action {
+            errors.push(TreError::from_code(TreCode::Q0104,
+                "login and logout session routes provide their own POST handler").with_location(module_path));
+        }
+        has_action = true;
+    }
+
+    match params_module_bindings(&program, module_path, source_text) {
+        Ok(bindings) if !bindings.is_empty() => {
+            for code in js_loader.iter_mut().chain(js_action.iter_mut())
+                .chain(js_stream_loaders.values_mut())
+                .chain(mcp_tools.iter_mut().filter_map(|tool| tool.handler_js.as_mut()))
+            {
+                *code = format!("(function(){{{bindings}return {code};}})()");
+            }
+        }
+        Ok(_) => {}
+        Err(error) => errors.push(error),
+    }
     match aot_components.first().map(AotComponent::deferred_slots).transpose() {
         Ok(slots) => {
             let slots = slots.unwrap_or_default();
@@ -612,6 +657,16 @@ pub fn compile_module_with_source_maps(
         return Err(errors);
     }
 
+    // The compiled Icon has no browser implementation. Keep resumable
+    // handlers, but omit the shadow component chunk once AOT has lowered it.
+    if views.modules.contains_key(TRE_ICONS_MODULE) {
+        qrl_chunks.retain(|chunk| {
+            chunk.kind != BoundaryKind::Component || !aot_components.iter().any(|component| {
+                component.qrl_id == chunk.id.as_str() && icons::has_icons(component)
+            })
+        });
+    }
+
     let server_stub = emit_server_stub(module_path, &qrl_chunks, has_loader, has_action, &live_topics);
 
     Ok(CompileOutput {
@@ -624,6 +679,7 @@ pub fn compile_module_with_source_maps(
         has_action,
         dev_handler_offsets,
         js_loader,
+        session,
         js_action,
         js_stream_loaders,
         mcp_tools,
@@ -636,6 +692,116 @@ pub fn compile_module_with_source_maps(
     })
 }
 
+fn session_export_error(module_path: &str) -> TreError {
+    TreError::from_code(TreCode::Q0104, "declare export const session as the literal login, required or logout")
+        .with_location(module_path)
+}
+
+fn params_module_bindings(
+    program: &oxc_ast::ast::Program<'_>, module_path: &str, source: &str,
+) -> Result<String, TreError> {
+    let mut prelude = String::new();
+    let mut imports = BTreeMap::new();
+    let mut namespaces = BTreeSet::new();
+    for statement in &program.body {
+        let Statement::ImportDeclaration(import) = statement else { continue };
+        if import.source.value.as_str() != Some("@tre/params") || import.import_kind.is_type() {
+            continue;
+        }
+        for specifier in import.specifiers.iter().flatten() {
+            match specifier {
+                ImportDeclarationSpecifier::ImportNamespaceSpecifier(ns) => {
+                    namespaces.insert(ns.local.name.as_str());
+                    prelude.push_str(&format!("const {}=__treParams;", ns.local.name));
+                }
+                ImportDeclarationSpecifier::ImportSpecifier(named) if !named.import_kind.is_type() => {
+                    let name = named.imported.name().as_str();
+                    imports.insert(named.local.name.as_str(), name);
+                    prelude.push_str(&format!("const {}=__treParams[{}];", named.local.name,
+                        serde_json::to_string(name).expect("import name")));
+                }
+                _ => {}
+            }
+        }
+    }
+    if prelude.is_empty() {
+        return Ok(prelude);
+    }
+    let imported = |callee: &Expression<'_>| {
+        match callee {
+            Expression::Identifier(id) => imports.get(id.name.as_str()).copied(),
+            Expression::StaticMemberExpression(member) => match &member.object {
+                Expression::Identifier(ns) if namespaces.contains(ns.name.as_str()) => {
+                    // Match fixed exported spellings so the result borrows no AST node.
+                    match member.property.name.as_str() {
+                        "defineParams" => Some("defineParams"),
+                        "string" => Some("string"),
+                        "int" => Some("int"),
+                        "bool" => Some("bool"),
+                        "oneOf" => Some("oneOf"),
+                        "list" => Some("list"),
+                        _ => None,
+                    }
+                }
+                _ => None,
+            },
+            _ => None,
+        }
+    };
+
+    let mut schemas = String::new();
+    for statement in &program.body {
+        let vars = match statement {
+            Statement::VariableDeclaration(vars) => vars,
+            Statement::ExportDeclaration(export) => {
+                let Declaration::VariableDeclaration(vars) = &export.declaration else { continue };
+                vars
+            }
+            _ => continue,
+        };
+        for var in &vars.declarations {
+            let Some(Expression::CallExpression(call)) = &var.init else { continue };
+            if imported(&call.callee) != Some("defineParams") {
+                continue;
+            }
+            let argument = call.arguments.first().and_then(|arg| arg.as_expression()).map(Expression::get_inner_expression);
+            let schema = match argument {
+                Some(Expression::ObjectExpression(obj)) if call.arguments.len() == 1 => obj.properties.iter().all(|prop| {
+                    let ObjectPropertyKind::ObjectProperty(prop) = prop else { return false };
+                    let Expression::CallExpression(codec) = prop.value.get_inner_expression() else { return false };
+                    !prop.computed && !prop.method && !prop.shorthand
+                        && matches!(imported(&codec.callee), Some("string" | "int" | "bool" | "oneOf" | "list"))
+                        && codec.arguments.iter().all(|arg| arg.as_expression().is_some_and(params_literal))
+                }),
+                _ => false,
+            };
+            if vars.kind != VariableDeclarationKind::Const || !schema
+                || !matches!(var.id, BindingPattern::BindingIdentifier(_))
+            {
+                return Err(views::diagnostic(module_path, source, var.span,
+                    "use a top-level const schema with inline built-in @tre/params codecs and literal options"));
+            }
+            schemas.push_str("const ");
+            schemas.push_str(slice_span(source, var.span));
+            schemas.push_str(";\n");
+        }
+    }
+    if !schemas.is_empty() {
+        prelude.push_str(&transpile_ts_to_esm(module_path, &schemas)?);
+    }
+    Ok(prelude)
+}
+
+fn params_literal(expression: &Expression<'_>) -> bool {
+    let expression = expression.get_inner_expression();
+    match expression {
+        Expression::UnaryExpression(unary) => matches!(unary.operator.as_str(), "-" | "+")
+            && matches!(unary.argument.get_inner_expression(), Expression::NumericLiteral(_)),
+        // Reuse the JSON literal checks, excluding dynamic values and spreads.
+        _ => expr_to_json_literal(expression).is_some(),
+    }
+}
+
 fn collect_css_imports(
     program: &oxc_ast::ast::Program<'_>,
     module_path: &str,
@@ -644,14 +810,16 @@ fn collect_css_imports(
     let mut css_imports = Vec::new();
     for statement in &program.body {
         let Statement::ImportDeclaration(import) = statement else { continue };
-        let Some(path) = import.source.value.as_str().filter(|path| path.ends_with(".css")) else { continue };
-        if !(path.starts_with("./") || path.starts_with("../"))
+        let Some(path) = import.source.value.as_str() else { continue };
+        let motion = matches!(path, TRE_MOTION | TRE_MOTION_CSS);
+        if !motion && !path.ends_with(".css") { continue; }
+        if !(motion || path.starts_with("./") || path.starts_with("../"))
             || import.specifiers.as_ref().is_some_and(|specifiers| !specifiers.is_empty())
         {
             return Err(views::diagnostic(module_path, source, import.span,
-                "CSS requires a local side-effect import"));
+                "CSS requires a local side-effect import or the bundled @tre/motion stylesheet"));
         }
-        css_imports.push(path.to_owned());
+        css_imports.push(if motion { TRE_MOTION_CSS } else { path }.to_owned());
     }
     Ok(css_imports)
 }

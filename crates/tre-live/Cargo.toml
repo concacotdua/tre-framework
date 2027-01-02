@@ -3,6 +3,8 @@ name = "tre-live"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+homepage.workspace = true
+repository.workspace = true
 description = "Live Signal binary delta broker over SSE and cross-worker Giong channels"
 
 [dependencies]

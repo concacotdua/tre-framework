@@ -3,6 +3,8 @@ name = "tre-core"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+homepage.workspace = true
+repository.workspace = true
 description = "Core primitives, QRL identity, TRES binary snapshot codec, and RFC 9457 coded errors for Tre Framework"
 
 [dependencies]

@@ -3,6 +3,8 @@ name = "tre-bundler"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+homepage.workspace = true
+repository.workspace = true
 description = "QRL chunk clustering, minification/gzip sizing, and TreManifest builder"
 
 [dependencies]

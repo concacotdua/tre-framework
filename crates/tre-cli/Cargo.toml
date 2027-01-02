@@ -3,7 +3,17 @@ name = "tre-cli"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+readme.workspace = true
+keywords.workspace = true
+categories.workspace = true
 description = "Tre Framework CLI (dev, build, check, explain, docs, llms-txt)"
+
+[package.metadata.binstall]
+pkg-url = "{ repo }/releases/download/v{ version }/tre-{ target }.tar.gz"
+bin-dir = "tre{ binary-ext }"
+pkg-fmt = "tgz"
 
 [dependencies]
 tre-core.workspace = true
@@ -21,6 +31,9 @@ serde.workspace = true
 libdeflater = { version = "=1.26.1", default-features = false }
 miniz_oxide = "0.9"
 oxc_sourcemap = "10.0.0"
+subtle = "2.6"
+rpassword = "7.5"
+zeroize = "1"
 
 [target.'cfg(target_os = "linux")'.dependencies]
 libc = "0.2"

@@ -4,9 +4,13 @@ use std::path::Path;
 
 use tre_core::{TemplateAttr, TemplateOp};
 
-const USAGE: &str = "Usage: tre doctor --no-js [routes_dir]\n  Check compiled routes for controls that depend on JavaScript. Defaults to src/routes.";
+const USAGE: &str = "Usage: tre doctor [--env | --no-js] [routes_dir]\n  --env prints executable, CLI/compiler version, driver, and tre.toml pin status.\n  --no-js checks compiled routes for controls that depend on JavaScript. Defaults to src/routes.";
 
 pub(crate) fn run(args: &[String]) -> io::Result<()> {
+    if args.is_empty() || matches!(args, [flag] if flag == "--env") {
+        let start = Path::new(".");
+        return tre_cli::pin::print_diagnostics(start).map_err(io::Error::other);
+    }
     let root = match args {
         [flag] if matches!(flag.as_str(), "--help" | "-h") => {
             println!("{USAGE}");
@@ -16,6 +20,7 @@ pub(crate) fn run(args: &[String]) -> io::Result<()> {
         [flag, root] if flag == "--no-js" && !root.starts_with('-') => Path::new(root),
         _ => return Err(io::Error::new(io::ErrorKind::InvalidInput, USAGE)),
     };
+    tre_cli::pin::check_pin(root).map_err(io::Error::other)?;
     let routes = tre_cli::check_project(root).map_err(|errors| {
         for error in errors {
             eprintln!("{}", error.explain());

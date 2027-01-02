@@ -1,0 +1,47 @@
+name: Feature Request
+description: Suggest a new feature, primitive, or improvement for Tre Framework
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Have an idea for Tre Framework? Check the [Roadmap](https://github.com/concacotdua/tre-framework/blob/main/docs/ROADMAP.md) and [Docs](https://concacotdua.github.io/tre-framework/) first to see if it is already planned.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Statement
+      description: What problem or use case does this feature solve?
+      placeholder: I'm trying to build... and currently...
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: Describe the API, CLI command, or behavior you'd like to see.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Compiler / TSX (`tre-compiler`)
+        - Runtime / SSR / Router (`tre-ssr`, `tre-router`, Gióng)
+        - Live Regions (`@tre/live`, `tre-live`)
+        - UI / Headless (`@tre/ui`, `@tre/headless`)
+        - CLI / Dev Tools (`tre-cli`)
+        - Documentation / Starters
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered
+      description: Any workarounds or alternative designs you considered.
