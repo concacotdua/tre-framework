@@ -3,67 +3,58 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Tre Framework v1.3.0: compiler-driven TSX lowered onto Gióng’s Rust io_uring runtime. 6.12 GB/s SIMD HTML escaping, 0.00 KB streaming SSR JS, < 1.5 KB hybrid islands, and 10,000+ fuzz CI cases.">
-  <meta name="theme-color" content="#07090A">
-  <title>Tre Framework v1.3.0 · Build in TSX. Run on Gióng.</title>
+  <meta name="description" content="Write TSX and stream HTML on Gióng, a Rust runtime. Build a PostgreSQL app that works without JavaScript and add interactive client islands where needed.">
+  <meta name="theme-color" content="#06090a">
+  <title>Tre Framework v1.3.1 · Write TSX. Ship HTML.</title>
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Tre Framework">
-  <meta property="og:title" content="Tre Framework v1.3.0 · Build in TSX. Run on Gióng.">
-  <meta property="og:description" content="6.12 GB/s SIMD HTML escaping, 0.00 KB Zero-JS streaming SSR, < 1.5 KB hybrid islands, 316 KB production dist, and Gióng’s Rust io_uring runtime.">
+  <meta property="og:title" content="Tre Framework v1.3.1 · Write TSX. Ship HTML.">
+  <meta property="og:description" content="Write TSX and stream HTML on Gióng, a Rust runtime. Build a PostgreSQL app that works without JavaScript and add interactive client islands where needed.">
   <meta property="og:url" content="https://concacotdua.github.io/tre-framework/">
-  <meta property="og:image" content="https://concacotdua.github.io/tre-framework/assets/tre-og-v030.jpg">
-  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image" content="https://concacotdua.github.io/tre-framework/assets/tre-jade-social.png">
+  <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Tre Framework bamboo emblem beside Build in TSX. Run on Gióng.">
+  <meta property="og:image:alt" content="Tre Framework bamboo emblem beside Write TSX. Ship HTML.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://concacotdua.github.io/tre-framework/assets/tre-og-v030.jpg">
-  <meta name="twitter:image:alt" content="Tre Framework bamboo emblem beside Build in TSX. Run on Gióng.">
+  <meta name="twitter:image" content="https://concacotdua.github.io/tre-framework/assets/tre-jade-social.png">
+  <meta name="twitter:image:alt" content="Tre Framework bamboo emblem beside Write TSX. Ship HTML.">
   <link rel="icon" type="image/png" sizes="48x48" href="./assets/favicon.png">
   <link rel="icon" type="image/svg+xml" sizes="any" href="./assets/favicon.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112.5,600;112.5,700&family=Be+Vietnam+Pro:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <script>document.documentElement.classList.add("js")</script>
+  <link rel="preload" href="./assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <script>try{if(localStorage.getItem("tre-theme")==="light") document.documentElement.dataset.theme="light"}catch{}</script>
   <link rel="stylesheet" href="./docs.css">
-  <link rel="stylesheet" href="./launch.css">
   <script src="./launch.js" defer></script>
+  <script type="module" data-tre-island-runtime src="./assets/islands-1.3.1.js"></script>
+  <link rel="stylesheet" href="./launch.css">
 </head>
 <body class="launch">
   <a class="skip" href="#content">Skip to content</a>
 
   <header class="site-header">
     <div class="wrap">
-      <div class="brand-group">
-        <a class="brand" href="./" aria-label="Tre Framework home">
-          <img class="brand-mark" src="./assets/tre-logo.svg" alt="" width="30" height="30">
-          <span>tre</span>
-        </a>
-        <a class="ver-badge" href="https://github.com/concacotdua/tre-framework/releases/tag/v1.3.0">v1.3.0</a>
-      </div>
-
+      <a class="brand" aria-label="Tre Framework home" href="./"><img src="./assets/tre-logo.svg" width="44" height="44" alt="">tre</a>
       <nav class="site-nav" aria-label="Primary">
         <a href="./quickstart.html">Quickstart</a>
         <a href="./install.html">Install</a>
         <a href="./ui.html">Tre UI</a>
-        <a href="./postgres.html">Postgres</a>
+        <a href="./postgres.html">PostgreSQL</a>
         <a href="./benchmarks.html">Benchmarks</a>
       </nav>
-
       <div class="hdr-actions">
-        <a href="https://github.com/concacotdua/tre-framework">GitHub <span aria-hidden="true">↗</span></a>
-        <a class="hdr-ember" href="https://giong.run/"><span class="ember-dot" aria-hidden="true"></span>giong.run <span aria-hidden="true">↗</span></a>
+        <a class="version" href="https://github.com/concacotdua/tre-framework/releases/tag/v1.3.1" aria-label="Tre v1.3.1 release notes">v1.3.1 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+        <a href="https://github.com/concacotdua/tre-framework" class="icon" aria-label="Tre on GitHub"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 1a11.2 11.2 0 0 0-3.54 21.82c.56.1.76-.24.76-.54v-2.1c-3.12.68-3.77-1.33-3.77-1.33-.5-1.3-1.25-1.64-1.25-1.64-1.02-.7.08-.68.08-.68 1.12.08 1.71 1.16 1.71 1.16 1 1.71 2.62 1.22 3.26.93.1-.72.39-1.21.71-1.49-2.49-.28-5.11-1.25-5.11-5.54 0-1.23.44-2.23 1.16-3.02-.11-.28-.5-1.43.11-2.97 0 0 .95-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.13-1.45 3.07-1.15 3.07-1.15.62 1.54.23 2.69.12 2.97.72.79 1.15 1.79 1.15 3.02 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.03.76 2.08v3.08c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 1Z"/></svg></a>
+        <button class="icon theme" aria-label="Light theme" aria-pressed="false" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg></button>
         <details class="nav-menu">
-          <summary aria-label="Toggle navigation menu">Menu</summary>
+          <summary aria-label="Navigation menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary>
           <nav class="nav-drawer" aria-label="Mobile navigation">
             <a href="./quickstart.html">Quickstart</a>
-            <a href="./install.html">Install</a>
-            <a href="./ui.html">Tre UI</a>
-            <a href="./postgres.html">Postgres</a>
-            <a href="./benchmarks.html">Benchmarks</a>
-            <hr>
-            <a href="https://github.com/concacotdua/tre-framework">GitHub <span aria-hidden="true">↗</span></a>
-            <a class="hdr-ember" href="https://giong.run/"><span class="ember-dot" aria-hidden="true"></span>giong.run <span aria-hidden="true">↗</span></a>
+        <a href="./install.html">Install</a>
+        <a href="./ui.html">Tre UI</a>
+        <a href="./postgres.html">PostgreSQL</a>
+        <a href="./benchmarks.html">Benchmarks</a>
+            <hr><a href="https://giong.run/">Gióng runtime <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
           </nav>
         </details>
       </div>
@@ -71,152 +62,76 @@
   </header>
 
   <main id="content" tabindex="-1">
-    <!-- 1. HERO STAGE -->
-    <section class="hero-stage" aria-labelledby="hero-heading">
+    <section class="intro" aria-labelledby="hero-heading">
       <div class="wrap hero">
-        <div class="hero-copy">
-          <p class="eyebrow">v1.3.0 · HYBRID ISLANDS · 6.12 GB/S SIMD · 10K+ FUZZ CI</p>
-          <h1 id="hero-heading">Build in TSX.<br><em>Run on <span class="giong-word">Gióng</span>.</em></h1>
-          <p class="lead">Compiler-driven TSX lowered straight onto Gióng’s Rust <code>io_uring</code> runtime. Zero-JS Declarative Shadow DOM streaming by default; sub-1.5&nbsp;KB client islands only where you opt in.</p>
-
-          <div class="cmd-box" aria-label="Install or scaffold Tre v1.3.0">
-            <div class="cmd-bar">
-              <div class="cmd-switch" role="group" aria-label="Select command">
-                <button type="button" class="cmd-tab" data-cmd-btn="install" aria-pressed="true">01 · Install CLI</button>
-                <button type="button" class="cmd-tab" data-cmd-btn="init" aria-pressed="false">02 · Scaffold App</button>
-              </div>
-              <button type="button" id="copy-cmd" class="cmd-copy" aria-label="Copy active command">Copy</button>
-            </div>
-            <div class="cmd-rows">
-              <div class="cmd-row" data-cmd-row="install" data-active="true">
-                <span class="cmd-tag">install</span>
-                <span class="cmd-prompt" aria-hidden="true">$</span>
-                <code>cargo install tre-cli --version 1.3.0 --locked</code>
-              </div>
-              <div class="cmd-row" data-cmd-row="init">
-                <span class="cmd-tag">scaffold</span>
-                <span class="cmd-prompt" aria-hidden="true">$</span>
-                <code>tre init my-app --template minimal</code>
-              </div>
-            </div>
-          </div>
-          <span class="sr-only" id="copy-status" role="status" aria-live="polite"></span>
-
-          <div class="cmd-meta">
-            <a href="https://crates.io/crates/tre-cli">crates.io/tre-cli <span aria-hidden="true">↗</span></a>
-            <a href="./install.html">Prebuilt archives &amp; Docker</a>
-            <a href="https://github.com/concacotdua/tre-framework/releases/tag/v1.3.0">v1.3.0 release notes <span aria-hidden="true">↗</span></a>
-          </div>
-
+        <div class="pitch">
+          <h1 id="hero-heading">Write TSX.<br><span>Ship HTML.</span></h1>
+          <p>Tre is a web framework built on <a href="https://giong.run/">Gióng</a>, a Rust runtime. Stream HTML without JavaScript. Add <a href="#panel-islands">client islands</a> when you need interactivity.</p>
           <div class="actions">
-            <a class="btn-primary" href="./quickstart.html">Start in 5 minutes <span aria-hidden="true">→</span></a>
-            <a class="btn-ghost" href="./benchmarks.html">Inspect benchmarks</a>
+            <a class="primary" href="./quickstart.html">Get started <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+            <a class="secondary" href="#demo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4Z" fill="currentColor" stroke="none"/></svg> Watch demo</a>
+          </div>
+          <div class="terminal">
+            <span aria-hidden="true">$</span><code>cargo install tre-cli <span>--version 1.3.1 --locked</span></code>
+            <button class="icon copy" hidden aria-label="Copy install command"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" height="13" width="13" rx="2"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg></button>
+            <span role="status"></span>
           </div>
         </div>
-
-        <aside class="specimen" aria-label="Tre v1.3.0 compile-to-wire specimen">
-          <div class="specimen-bar">
-            <span><i class="jade-dot" aria-hidden="true"></i>routes/runs.tsx</span>
-            <code>Oxc AOT → Gióng wire</code>
-          </div>
-          <pre><code><span class="tok-k">import</span> { Suspense } <span class="tok-k">from</span> <span class="tok-s">"@tre/ssr"</span>;
-<span class="tok-k">import</span> { Player } <span class="tok-k">from</span> <span class="tok-s">"./islands/player"</span>;
-
-<span class="tok-k">export async function</span> <span class="tok-f">loader</span>({ db }) {
-  <span class="tok-k">return</span> { feed: db.query(<span class="tok-s">"SELECT id, cut FROM runs"</span>) };
-}
-
-<span class="tok-k">export default function</span> <span class="tok-f">Runs</span>({ feed }) {
-  <span class="tok-k">return</span> (
-    &lt;<span class="tok-t">Suspense</span> fallback={&lt;<span class="tok-t">p</span>&gt;Streaming…&lt;/<span class="tok-t">p</span>&gt;}&gt;
-      &lt;<span class="tok-t">RunFeed</span> promise={feed} /&gt;
-      &lt;<span class="tok-t">Player</span> <span class="tok-n">client:visible</span> src=<span class="tok-s">"/media/runs/a1b2/v1/cut.mp4"</span> /&gt;
-    &lt;/<span class="tok-t">Suspense</span>&gt;
-  );
-}</code></pre>
-          <dl class="specimen-grid">
-            <div><dt>escape_html</dt><dd><strong>6.12 GB/s</strong> <span>SIMD</span></dd></div>
-            <div><dt>streaming swap</dt><dd><strong>0.00 KB</strong> <span>client JS</span></dd></div>
-            <div><dt>tre test</dt><dd><strong>10 ms</strong> <span>0 TCP ports</span></dd></div>
-            <div><dt>dist bundle</dt><dd><strong>316 KB</strong> <span>1,149 ms Docker</span></dd></div>
-          </dl>
-        </aside>
+        <div class="sculpture" aria-hidden="true">
+          <img class="current" src="./assets/jade-wind.webp" width="1536" height="1024" fetchpriority="high" alt="">
+        </div>
       </div>
+      <ol class="flow wrap" aria-label="From route to response"><li><a href="quickstart.html"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2h9l5 5v15H5zM14 2v6h5"/><path class="lit" d="m9 12-2 2 2 2m6-4 2 2-2 2m-2-5-2 6"/></svg><span>TSX routes<small>Your app in TSX</small></span></a></li>
+<li><a href="https://oxc.rs/"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14v14H5z"/><path class="lit" d="M9 1v4m6-4v4m-6 14v4m6-4v4M1 9h4m-4 6h4M19 9h4m-4 6h4"/></svg><span>Oxc compiler<small>Compile routes</small></span></a></li>
+<li><a href="https://giong.run/"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 22q5-5 6-10l-5 2Q6 5 15 5l3-3 .5 5L23 12l-2 2-6-2q-1 5 4 10ZM16 8h.1"/><path class="lit" d="M2 11q2-8 12-9M3 17l3-1"/></svg><span>Gióng runtime<small>Run on Rust</small></span></a></li>
+<li><a href="#workbench"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 7 10-5 10 5-10 5Z"/><path class="lit" d="m2 12 10 5 10-5M2 17l10 5 10-5"/></svg><span>Native HTML<small>Stream to browsers</small></span></a></li></ol>
     </section>
-
-    <!-- 2. HOLLOW-CORE PHYSICS TELEMETRY STRIP -->
-    <section class="telemetry-band" aria-label="Tre v1.3.0 measured physics">
-      <div class="wrap">
-        <ol class="telemetry-strip">
-          <li>
-            <span class="t-idx">01</span>
-            <strong class="stat-num">6.12 GB/s</strong>
-            <span class="t-title">SIMD HTML Escaping</span>
-            <span class="t-sub">ARM64 NEON + x86_64 SSE2 · 3.66× scalar</span>
-          </li>
-          <li>
-            <span class="t-idx">02</span>
-            <strong class="stat-num">0.00 KB</strong>
-            <span class="t-title">Streaming SSR JS</span>
-            <span class="t-sub">Declarative Shadow DOM · works JS-off</span>
-          </li>
-          <li>
-            <span class="t-idx">03</span>
-            <strong class="stat-num">1–19 ms</strong>
-            <span class="t-title"><code>tre test</code> Harness</span>
-            <span class="t-sub">In-memory dispatch · 0 TCP ports</span>
-          </li>
-          <li>
-            <span class="t-idx">04</span>
-            <strong class="stat-num">316 KB</strong>
-            <span class="t-title">Production <code>dist</code></span>
-            <span class="t-sub"><code>tre build --docker</code> in 1,149 ms</span>
-          </li>
-          <li class="t-span">
-            <span class="t-idx">05</span>
-            <strong class="stat-num">10,000+</strong>
-            <span class="t-title">Adversarial Fuzz CI</span>
-            <span class="t-sub">Media, Range, CORS, XSS · Linux x86_64</span>
-          </li>
-        </ol>
+    <section id="demo" class="wrap spread" aria-labelledby="demo-heading">
+      <div>
+        <h2 id="demo-heading">Turn off JavaScript.<br>Keep writing.</h2>
+        <p>Watch Tre Dots save a note to PostgreSQL, then see what happens to an invalid form when JavaScript is off.</p>
+        <tre-island class="chapters" data-tre-mode="visible" data-tre-module="./assets/chapters.js">
+          <a data-start="0" href="./assets/tre-dots-demo.mp4#t=0"><time>00:00</time> Search and save with JS <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 4.5a.8.8 0 0 1 1.2-.68L20 11.3a.8.8 0 0 1 0 1.4L7.7 20.18a.8.8 0 0 1-1.2-.68Z"/></svg></a>
+          <a data-start="12.35" href="./assets/tre-dots-demo.mp4#t=12.35"><time>00:12</time> Submit without JS <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 4.5a.8.8 0 0 1 1.2-.68L20 11.3a.8.8 0 0 1 0 1.4L7.7 20.18a.8.8 0 0 1-1.2-.68Z"/></svg></a>
+          <a data-start="17.2" href="./assets/tre-dots-demo.mp4#t=17.2"><time>00:17</time> Keep the draft on 422 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 4.5a.8.8 0 0 1 1.2-.68L20 11.3a.8.8 0 0 1 0 1.4L7.7 20.18a.8.8 0 0 1-1.2-.68Z"/></svg></a>
+          <a data-start="21.1" href="./assets/tre-dots-demo.mp4#t=21.1"><time>00:21</time> Follow the 303 redirect <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 4.5a.8.8 0 0 1 1.2-.68L20 11.3a.8.8 0 0 1 0 1.4L7.7 20.18a.8.8 0 0 1-1.2-.68Z"/></svg></a>
+        </tre-island>
+        <a class="inline-link" href="./quickstart.html#dots">Build Tre Dots <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
       </div>
+      <figure>
+        <video id="dots-video" controls playsinline poster="./assets/dots.webp" preload="none" width="1440" height="900" aria-label="Tre Dots demo with and without JavaScript">
+          <source src="./assets/tre-dots-demo.mp4" type="video/mp4">
+          <source src="./assets/tre-dots-demo.webm" type="video/webm">
+          <track kind="captions" src="./assets/tre-dots-demo.vtt" srclang="en" label="English">
+        </video>
+        <figcaption><details><summary>Transcript</summary>
+          <p>With JavaScript on, a user filters notes by URL and saves a note. With JavaScript off, submitting an empty title returns HTTP 422 and preserves the draft. Adding a title and submitting returns HTTP 303 and opens the saved note.</p>
+        </details><a href="./assets/tre-dots-demo.mp4" download>Download MP4</a></figcaption>
+      </figure>
     </section>
-
-    <!-- 3. INTERACTIVE HYBRID ARCHITECTURE WORKBENCH -->
     <section id="workbench" class="band" aria-labelledby="workbench-heading">
       <div class="wrap">
-        <div class="section-head">
-          <div>
-            <p class="eyebrow">01 · HYBRID ARCHITECTURE</p>
-            <h2 id="workbench-heading">Zero-JS by default. Islands on demand.</h2>
-          </div>
-          <p class="lead">Every layer in Tre v1.3.0 compiles down to native HTML, standard HTTP semantics, and zero-allocation Rust paths on Gióng.</p>
-        </div>
-
+        <h2 id="workbench-heading">How Tre works</h2>
         <div class="workbench">
-          <div class="wb-tabs" role="tablist" aria-label="Tre v1.3.0 architecture layers">
-            <button type="button" role="tab" id="tab-ssr" aria-controls="panel-ssr" aria-selected="true" tabindex="0" data-wb-tab="ssr">01 · Zero-JS SSR</button>
-            <button type="button" role="tab" id="tab-islands" aria-controls="panel-islands" aria-selected="false" tabindex="-1" data-wb-tab="islands">02 · Hybrid Islands</button>
-            <button type="button" role="tab" id="tab-media" aria-controls="panel-media" aria-selected="false" tabindex="-1" data-wb-tab="media">03 · Media &amp; Security</button>
-            <button type="button" role="tab" id="tab-jobs" aria-controls="panel-jobs" aria-selected="false" tabindex="-1" data-wb-tab="jobs">04 · Durable @tre/jobs</button>
+          <div class="wb-tabs" role="tablist" aria-label="Code examples">
+            <button type="button" role="tab" id="tab-ssr" aria-controls="panel-ssr" aria-selected="true" tabindex="0" data-wb-tab="ssr">Streaming SSR</button>
+            <button type="button" role="tab" id="tab-islands" aria-controls="panel-islands" aria-selected="false" tabindex="-1" data-wb-tab="islands">Client islands</button>
+            <button type="button" role="tab" id="tab-media" aria-controls="panel-media" aria-selected="false" tabindex="-1" data-wb-tab="media">Media mounts</button>
+            <button type="button" role="tab" id="tab-jobs" aria-controls="panel-jobs" aria-selected="false" tabindex="-1" data-wb-tab="jobs">Background jobs</button>
           </div>
 
           <div class="wb-panels">
-            <section class="wb-panel" id="panel-ssr" role="tabpanel" aria-labelledby="tab-ssr" data-wb-panel="ssr" data-active="true">
+            <section class="wb-panel" id="panel-ssr" tabindex="0" role="tabpanel" aria-labelledby="tab-ssr" data-wb-panel="ssr">
               <div class="wb-info">
-                <span class="wb-kicker">tre_ssr::zero_js_stream</span>
-                <h3>Out-of-order streaming with zero client JavaScript.</h3>
-                <p>Tre emits native Declarative Shadow DOM slots as the shell flushes immediately, then streams deferred database chunks directly into matching named slots—no hydration runtime, no inline swap scripts.</p>
-                <dl class="wb-specs">
-                  <div><dt>Swap script</dt><dd><code>0.00 KB</code> (0 <code>&lt;script&gt;</code> tags)</dd></div>
-                  <div><dt>HTML escaper</dt><dd><code>6.12 GB/s</code> NEON / SSE2 SIMD</dd></div>
-                  <div><dt>Shell TTFB</dt><dd><code>&lt; 5 ms</code> before slow queries finish</dd></div>
-                </dl>
-                <a class="inline-link" href="./quickstart.html">Read Quickstart <span aria-hidden="true">→</span></a>
+
+                <h3>Send the shell first.</h3>
+                <p>Tre sends the page before a slow query finishes. When the rows arrive, the browser places them in a named slot using Declarative Shadow DOM. The swap needs zero bytes of JavaScript.</p>
+
+                <a class="inline-link" href="./quickstart.html">Read Quickstart <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
               </div>
               <div class="wb-code">
                 <div class="code-bar"><span>HTTP chunked response · text/html</span><code>0 B JS</code></div>
-                <pre><code><span class="tok-c">&lt;!-- Flush 1: shell arrives in &lt; 5 ms --&gt;</span>
+                <pre tabindex="0"><code><span class="tok-c">&lt;!-- Flush 1: page shell --&gt;</span>
 &lt;<span class="tok-t">tre-stream</span>&gt;
   &lt;<span class="tok-t">template</span> shadowrootmode=<span class="tok-s">"open"</span>&gt;
     &lt;<span class="tok-t">main</span>&gt;
@@ -227,55 +142,49 @@
 
   <span class="tok-c">&lt;!-- Flush 2: resolves out-of-order, swaps natively --&gt;</span>
   &lt;<span class="tok-t">div</span> slot=<span class="tok-s">"feed"</span>&gt;
-    &lt;<span class="tok-t">article</span>&gt;Escaped at 6.12 GB/s via SIMD.&lt;/<span class="tok-t">article</span>&gt;
+    &lt;<span class="tok-t">article</span>&gt;Your feed is ready.&lt;/<span class="tok-t">article</span>&gt;
   &lt;/<span class="tok-t">div</span>&gt;
 &lt;/<span class="tok-t">tre-stream</span>&gt;</code></pre>
               </div>
             </section>
 
-            <section class="wb-panel" id="panel-islands" role="tabpanel" aria-labelledby="tab-islands" data-wb-panel="islands">
+            <section class="wb-panel" id="panel-islands" tabindex="0" role="tabpanel" aria-labelledby="tab-islands" data-wb-panel="islands">
               <div class="wb-info">
-                <span class="wb-kicker">@tre/core · Hybrid Client Islands</span>
-                <h3>Hydrate only the interactive island, never the whole page.</h3>
-                <p>Annotate any component with <code>client:load</code>, <code>client:visible</code>, <code>client:idle</code>, or <code>client:spa</code>. The Oxc compiler strips server code, verifies JSON props against XSS, and wires a sub-1.5&nbsp;KB zero-dep loader.</p>
-                <dl class="wb-specs">
-                  <div><dt>Loader size</dt><dd><code>&lt; 1.5 KB</code> zero-dependency JS</dd></div>
-                  <div><dt>Directives</dt><dd><code>load</code> · <code>visible</code> · <code>idle</code> · <code>spa</code></dd></div>
-                  <div><dt>Prop safety</dt><dd><code>2,000+</code> island XSS fuzz cases</dd></div>
-                </dl>
-                <a class="inline-link" href="./ui.html">Explore Tre UI &amp; Islands <span aria-hidden="true">→</span></a>
+
+                <h3>Load the video controls on demand.</h3>
+                <p>The chapter links above work without JavaScript. When they scroll into view, Tre loads a small module so you can jump between scenes without leaving this page.</p>
+                <a class="inline-link" href="./assets/chapters.js">Read the module</a> ·
+                <a class="inline-link" href="./quickstart.html#islands">Use client islands</a>
               </div>
               <div class="wb-code">
-                <div class="code-bar"><span>TSX directive → compiled &lt;tre-island&gt;</span><code>&lt; 1.5 KB loader</code></div>
-                <pre><code><span class="tok-c">// Source TSX</span>
-&lt;<span class="tok-t">MetricsGrid</span> <span class="tok-n">client:visible</span> range=<span class="tok-s">"24h"</span> /&gt;
-&lt;<span class="tok-t">StudioCanvas</span> <span class="tok-n">client:spa</span> projectId={id} /&gt;
-
-<span class="tok-c">&lt;!-- Lowered HTML output --&gt;</span>
-&lt;<span class="tok-t">tre-island</span>
-  data-tre-mode=<span class="tok-s">"visible"</span>
-  data-tre-module=<span class="tok-s">"/_tre/islands/grid.js"</span>
-  data-tre-props=<span class="tok-s">'{"range":"24h"}'</span>&gt;
-  <span class="tok-c">&lt;!-- Server-rendered fallback stays readable with JS off --&gt;</span>
-&lt;/<span class="tok-t">tre-island</span>&gt;</code></pre>
+                <div class="code-bar"><span>walkthrough.tsx</span><code>client:visible</code></div>
+                <pre tabindex="0"><code><span class="tok-k">export default function</span> Walkthrough() {
+  return (
+    &lt;<span class="tok-t">main</span>&gt;
+      &lt;video id=<span class="tok-s">"dots-video"</span> controls
+        src=<span class="tok-s">"/demo.mp4"</span> /&gt;
+      &lt;<span class="tok-t">tre-island</span> client:visible=<span class="tok-s">"/chapters.js"</span>&gt;
+        &lt;a href=<span class="tok-s">"/demo.mp4#t=17.2"</span> data-start=<span class="tok-s">"17.2"</span>&gt;
+          Keep the draft on 422
+        &lt;/a&gt;
+      &lt;/<span class="tok-t">tre-island</span>&gt;
+    &lt;/<span class="tok-t">main</span>&gt;
+  )
+}</code></pre>
               </div>
             </section>
 
-            <section class="wb-panel" id="panel-media" role="tabpanel" aria-labelledby="tab-media" data-wb-panel="media">
+            <section class="wb-panel" id="panel-media" tabindex="0" role="tabpanel" aria-labelledby="tab-media" data-wb-panel="media">
               <div class="wb-info">
-                <span class="wb-kicker wb-kicker-ember">tre.toml · Gióng kernel fast path</span>
-                <h3>Declarative Media Mounts and zero-alloc edge hardening.</h3>
-                <p>Serve video and image artifacts straight from disk with typed path segments, allowlisted filenames, RFC byte-range <code>206</code>/<code>416</code> streaming, and canonical symlink-escape <code>403</code> rejection—plus declarative <code>[security]</code>, <code>[cors]</code>, and <code>[rate_limit]</code>.</p>
-                <dl class="wb-specs">
-                  <div><dt>Byte ranges</dt><dd>HTTP <code>206 Partial Content</code> / <code>416</code></dd></div>
-                  <div><dt>Traversal</dt><dd><code>403</code> canonical path &amp; symlink guard</dd></div>
-                  <div><dt>CI fuzzing</dt><dd><code>8,000+</code> media, CORS &amp; rate cases</dd></div>
-                </dl>
-                <a class="inline-link" href="./install.html">Check <code>tre doctor --env</code> <span aria-hidden="true">→</span></a>
+
+                <h3>Serve a slice of a file.</h3>
+                <p>Declare a directory and the filenames browsers can request. A video player can seek with HTTP byte ranges. Tre returns <code>206</code> for partial content and <code>416</code> for an invalid range.</p>
+
+                <a class="inline-link" href="./install.html">Check <code>tre doctor --env</code> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
               </div>
               <div class="wb-code">
-                <div class="code-bar"><span>tre.toml</span><code>206 / 416 · 0-alloc</code></div>
-                <pre><code>[[<span class="tok-k">media.mounts</span>]]
+                <div class="code-bar"><span>tre.toml</span><code>HTTP 206 / 416</code></div>
+                <pre tabindex="0"><code>[[<span class="tok-k">media.mounts</span>]]
 prefix   = <span class="tok-s">"/media/runs"</span>
 root     = <span class="tok-s">"./artifacts/runs"</span>
 segments = <span class="tok-s">"{hex32}/{version}"</span>
@@ -294,21 +203,17 @@ burst = <span class="tok-n">240</span></code></pre>
               </div>
             </section>
 
-            <section class="wb-panel" id="panel-jobs" role="tabpanel" aria-labelledby="tab-jobs" data-wb-panel="jobs">
+            <section class="wb-panel" id="panel-jobs" tabindex="0" role="tabpanel" aria-labelledby="tab-jobs" data-wb-panel="jobs">
               <div class="wb-info">
-                <span class="wb-kicker">@tre/jobs · 002_job_progress.sql</span>
-                <h3>Durable background job progress backed purely by PostgreSQL.</h3>
-                <p>No Redis, no BullMQ sidecar. Workers emit lease-fenced updates through <code>SQL.reportProgress</code> with same-transaction <code>pg_notify</code> and a 1-second throttle, while <code>SQL.getProgress</code> hydrates SSR and reconnects cleanly.</p>
-                <dl class="wb-specs">
-                  <div><dt>Write throttle</dt><dd><code>1,000</code> updates/10s → <code>≤ 11</code> SQL writes</dd></div>
-                  <div><dt>Safety</dt><dd>Lease-fenced <code>reportProgress</code> + <code>pg_notify</code></dd></div>
-                  <div><dt>Reconnect</dt><dd><code>SQL.getProgress</code> (works JS-off SSR)</dd></div>
-                </dl>
-                <a class="inline-link" href="./postgres.html#jobs">Read Postgres &amp; @tre/jobs <span aria-hidden="true">→</span></a>
+
+                <h3>Follow a job across reloads.</h3>
+                <p>A worker records progress in PostgreSQL and sends a notification in the same transaction. Read the latest value on the server when a user comes back. Throttle writes while the job runs.</p>
+
+                <a class="inline-link" href="./postgres.html#jobs">Read Postgres &amp; @tre/jobs <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
               </div>
               <div class="wb-code">
-                <div class="code-bar"><span>jobs/render.ts · 002_job_progress.sql</span><code>0 Redis</code></div>
-                <pre><code><span class="tok-k">import</span> { SQL, ProgressThrottler } <span class="tok-k">from</span> <span class="tok-s">"@tre/jobs"</span>;
+                <div class="code-bar"><span>jobs/render.ts · 002_job_progress.sql</span><code>PostgreSQL</code></div>
+                <pre tabindex="0"><code><span class="tok-k">import</span> { SQL, ProgressThrottler } <span class="tok-k">from</span> <span class="tok-s">"@tre/jobs"</span>;
 
 <span class="tok-k">export async function</span> <span class="tok-f">handleRender</span>(ctx, job) {
   <span class="tok-k">const</span> progress = <span class="tok-k">new</span> <span class="tok-t">ProgressThrottler</span>(ctx.db, job, <span class="tok-n">1000</span>);
@@ -326,278 +231,56 @@ burst = <span class="tok-n">240</span></code></pre>
       </div>
     </section>
 
-    <!-- 4. MEASURED PHYSICS SHOWDOWN -->
-    <section id="showdown" class="band band-ruled" aria-labelledby="showdown-heading">
-      <div class="wrap">
-        <div class="section-head">
-          <div>
-            <p class="eyebrow">02 · MEASURED PROOF-OF-WORK</p>
-            <h2 id="showdown-heading">Measured on bare metal, not slide decks.</h2>
-          </div>
-          <p class="lead">Every number below comes from <code>bench/showdown.sh</code>, GitHub Actions Linux x86_64 CI, matched ARM64 dogfooding, and five-hour soak runs.</p>
-        </div>
 
-        <div class="pbar-grid" aria-label="Proportional benchmark scale comparisons">
-          <article class="pbar-card">
-            <div class="pbar-head">
-              <span class="pbar-label">HTML Escaping (<code>escape_html</code>)</span>
-              <span class="tag">3.66× faster</span>
-            </div>
-            <div class="sbar-list">
-              <div class="sbar sbar-jade" style="--w:100%">
-                <span>Tre v1.3.0 SIMD (NEON/SSE2)</span>
-                <div class="sbar-track"><i></i></div>
-                <strong>6.12 GB/s</strong>
-              </div>
-              <div class="sbar" style="--w:27.3%">
-                <span>Scalar Rust baseline</span>
-                <div class="sbar-track"><i></i></div>
-                <strong>1.67 GB/s</strong>
-              </div>
-            </div>
-          </article>
-
-          <article class="pbar-card">
-            <div class="pbar-head">
-              <span class="pbar-label">Production <code>dist</code> Footprint</span>
-              <span class="tag">47×–142× smaller</span>
-            </div>
-            <div class="sbar-list">
-              <div class="sbar sbar-jade" style="--w:2.1%">
-                <span>Tre v1.3.0 (<code>tre build --docker</code>)</span>
-                <div class="sbar-track"><i></i></div>
-                <strong>316 KB</strong>
-              </div>
-              <div class="sbar" style="--w:100%">
-                <span>Next.js Standalone baseline</span>
-                <div class="sbar-track"><i></i></div>
-                <strong>15–45 MB</strong>
-              </div>
-            </div>
-          </article>
-
-          <article class="pbar-card">
-            <div class="pbar-head">
-              <span class="pbar-label">Dashboard Peak RSS @ 300 GET/s</span>
-              <span class="tag tag--ember">8.1× lower RSS</span>
-            </div>
-            <div class="sbar-list">
-              <div class="sbar sbar-ember" style="--w:12.4%">
-                <span>Tre SaaS (Gióng <code>io_uring</code>)</span>
-                <div class="sbar-track"><i></i></div>
-                <strong>13.9 MiB</strong>
-              </div>
-              <div class="sbar" style="--w:100%">
-                <span>Qwik City 1.20.2 (Node)</span>
-                <div class="sbar-track"><i></i></div>
-                <strong>112.4 MiB</strong>
-              </div>
-            </div>
-          </article>
-        </div>
-
-        <div class="data-table" tabindex="0" role="region" aria-labelledby="showdown-caption">
-          <table>
-            <caption id="showdown-caption">Tre v1.3.0 vs Next.js Standalone — measured via <code>bench/showdown.sh</code> &amp; <code>Tre Fast CI Gate</code></caption>
-            <thead>
-              <tr>
-                <th scope="col">Workload / Invariant</th>
-                <th scope="col">Tre Framework v1.3.0</th>
-                <th scope="col">Next.js Standalone*</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><th scope="row">In-memory test suite (<code>tre test</code>)</th><td class="val-tre">1–19 ms (20 ms PG · 0 TCP ports)</td><td>1,800–6,000 ms (server + client runner)</td></tr>
-              <tr><th scope="row">Production build + Docker image</th><td class="val-tre">1,149 ms (<code>tre build --docker</code>)</td><td>8,000–25,000 ms</td></tr>
-              <tr><th scope="row">Production <code>dist</code> size</th><td class="val-tre">316 KB</td><td>15–45 MB</td></tr>
-              <tr><th scope="row">Client JavaScript payload</th><td class="val-tre">28.67 KB full app (&lt; 1.5 KB island loader)</td><td>85–180 KB (React runtime baseline)</td></tr>
-              <tr><th scope="row">Out-of-order streaming swap JS</th><td class="val-tre">0.00 KB (Declarative Shadow DOM)</td><td>~85 KB (RSC client runtime)</td></tr>
-              <tr><th scope="row">HTML escaping throughput</th><td class="val-tre">6.12 GB/s (NEON + SSE2 SIMD · 3.66×)</td><td>Scalar JS string escaping</td></tr>
-              <tr><th scope="row">Runtime infrastructure</th><td class="val-tre">0 sidecars (1 static binary + PostgreSQL)</td><td>Node.js + Redis / BullMQ</td></tr>
-              <tr><th scope="row">Adversarial security fuzz gate</th><td class="val-tre">10,000+ cases · 1m50s (Ubuntu x86_64 CI)</td><td>External / manual setup</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="scope-note">*Next.js Standalone figures represent typical production baseline ranges; Tre v1.3.0 numbers are direct <code>bench/showdown.sh</code> and public GitHub Actions <code>Tre Fast CI Gate</code> measurements. <a href="./benchmarks.html#v130">Full v1.3.0 evidence →</a></p>
-
-        <div class="ledger-grid" aria-label="Kernel and dogfooding benchmark ledger">
-          <article class="ledger-cell">
-            <span class="ledger-tag">TRE SAAS VS QWIK CITY</span>
-            <strong class="ledger-stat">1.444 ms <span>p99 · 13,920 KiB RSS</span></strong>
-            <p>Matched PostgreSQL dashboard on Linux ARM64 vs Qwik City 1.20.2 (<code>3.203 ms</code> / <code>112,448 KiB</code>). Cold Chromium transfer: <code>3,157 / 9,644 B</code> vs <code>21,087 / 81,129 B</code>; JS-off passes 3/3 browsers.</p>
-            <a class="inline-link" href="./benchmarks.html#saas">Dogfood methodology <span aria-hidden="true">→</span></a>
-          </article>
-
-          <article class="ledger-cell">
-            <span class="ledger-tag ledger-tag-ember">GIÓNG 1.6.36 · IO_URING</span>
-            <strong class="ledger-stat ledger-stat-ember">-70% <span>tracked wait-cache</span></strong>
-            <p>Idle connection memory dropped by ~580 B/conn between Gióng 1.6.35 and 1.6.36 on native Linux while holding first-request p99 flat under paired load.</p>
-            <a class="inline-link inline-link-ember" href="./benchmarks.html#idle">Inspect paired runs <span aria-hidden="true">→</span></a>
-          </article>
-
-          <article class="ledger-cell">
-            <span class="ledger-tag ledger-tag-ember">5-HOUR CATALOG SOAK · EPOLL</span>
-            <strong class="ledger-stat ledger-stat-ember">5.4M <span>GETs/arch · 0 errors</span></strong>
-            <p>600 windows at 300 GET/s per architecture with zero dropped connections: worst window p99 <code>2.071 ms</code> on ARM64 and <code>2.792 ms</code> on AMD64.</p>
-            <a class="inline-link inline-link-ember" href="./benchmarks.html#soak">Download soak archives <span aria-hidden="true">→</span></a>
-          </article>
-        </div>
+    <section id="showdown" class="wrap spread" aria-labelledby="showdown-heading">
+      <div>
+        <h2 id="showdown-heading">One dashboard.<br>Two frameworks.</h2>
+        <p>Tre SaaS and Qwik City served the same PostgreSQL dashboard at 300 GET/s on a Linux ARM64 guest. These results cover three paired runs with Tre on <code>io_uring</code>.</p>
+        <p>Development snapshot <code>fb1a551</code>. The raw logs include missed arrivals from the load generator.</p>
+        <a class="inline-link" href="./benchmarks.html#saas">Method and raw data <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+      </div>
+      <div class="comparison">
+        <h3>Median window p99</h3>
+        <div class="measure"><b>Tre</b><i style="--n:45.08%"></i>1.444 ms</div>
+        <div class="measure"><b>Qwik City</b><i></i>3.203 ms</div>
+        <h3>Peak process memory</h3>
+        <div class="measure"><b>Tre</b><i style="--n:12.38%"></i>13,920 KiB</div>
+        <div class="measure"><b>Qwik City</b><i></i>112,448 KiB</div>
       </div>
     </section>
-
-    <!-- 5. ARCHITECTURE SCHEMATIC + LIVE PROGRESSIVE LAB -->
-    <section id="demo" class="band band-ruled" aria-labelledby="demo-heading">
-      <div class="wrap">
-        <div class="section-head">
-          <div>
-            <p class="eyebrow">03 · COMPILER PIPELINE &amp; PROGRESSIVE LAB</p>
-            <h2 id="demo-heading">From TSX to bare-metal <code>io_uring</code>.</h2>
+    <nav class="wrap further" aria-label="More measurements">
+      <a href="./benchmarks.html#v130">HTML escaping, build and test timings <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+      <a href="./benchmarks.html#idle">Gióng idle memory <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+      <a href="./benchmarks.html#soak">Five-hour soak logs <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+    </nav>
+    <section class="band origin" aria-labelledby="legend-heading">
+      <div class="wrap spread">
+        <div>
+          <h2 id="legend-heading">Why Tre?</h2>
+          <p><em lang="vi">Tre</em> means bamboo in Vietnamese. In the legend of Thánh Gióng, the hero’s iron rod breaks mid-battle. He reaches down, pulls up a clump of bamboo and rides on.</p>
+          <p>That’s how our two projects got their names. Gióng is the Rust runtime. Tre is the web framework built on it.</p>
+          <div class="actions">
+            <a class="primary" href="./quickstart.html">Get started <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+            <a class="secondary" href="https://giong.run/">Explore Gióng <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
           </div>
-          <p class="lead">No hydration waterfall. The Oxc AOT compiler lowers routes directly onto Gióng’s Rust runtime so every form, redirect, and stream works even with JavaScript disabled.</p>
         </div>
-
-        <figure class="schematic-frame" tabindex="0" role="region" aria-label="Tre v1.3.0 compile-to-wire architecture diagram">
-          <svg class="schematic-svg" viewBox="0 0 960 212" width="960" height="212" role="img" aria-labelledby="arch-t arch-d" xmlns="http://www.w3.org/2000/svg">
-            <title id="arch-t">Tre Framework v1.3.0 four-stage architecture pipeline</title>
-            <desc id="arch-d">01 TSX and client directives to 02 Oxc AOT and 6.12 GB/s SIMD to 03 Gióng io_uring and tre.toml to 04 0 KB Shadow DOM and sub-1.5 KB islands.</desc>
-            <rect width="960" height="212" fill="#090D0E"/>
-            <line x1="0" y1="34" x2="960" y2="34" stroke="#1B2423"/>
-            <text x="18" y="22" fill="#7B8D87" font-family="JetBrains Mono,monospace" font-size="11" letter-spacing="1">TRE v1.3.0 · COMPILE-TO-WIRE SCHEMATIC</text>
-            <text x="942" y="22" text-anchor="end" fill="#6EE09A" font-family="JetBrains Mono,monospace" font-size="11">BỤI TRE × GIÓNG</text>
-            <g stroke="#2E483C" stroke-width="1.5">
-              <line x1="226" y1="124" x2="252" y2="124"/><line x1="237" y1="116" x2="237" y2="132" stroke="#6EE09A" stroke-width="2"/><polygon points="250,119 258,124 250,129" fill="#6EE09A" stroke="none"/>
-              <line x1="466" y1="124" x2="492" y2="124" stroke="#4A2B1D"/><line x1="477" y1="116" x2="477" y2="132" stroke="#F0824B" stroke-width="2"/><polygon points="490,119 498,124 490,129" fill="#F0824B" stroke="none"/>
-              <line x1="706" y1="124" x2="732" y2="124"/><line x1="717" y1="116" x2="717" y2="132" stroke="#6EE09A" stroke-width="2"/><polygon points="730,119 738,124 730,129" fill="#6EE09A" stroke="none"/>
-            </g>
-            <g transform="translate(18,52)">
-              <rect width="208" height="142" rx="4" fill="#0C1011" stroke="#2E483C"/>
-              <rect width="3" height="60" fill="#6EE09A"/><rect y="68" width="3" height="74" fill="#3B8E5E"/>
-              <text x="14" y="24" fill="#6EE09A" font-family="JetBrains Mono,monospace" font-size="11" font-weight="600">01 · AUTHOR</text>
-              <text x="14" y="50" fill="#E8EBF2" font-family="Archivo,sans-serif" font-size="18" font-weight="700">TSX + client:*</text>
-              <text x="14" y="75" fill="#96A6A1" font-family="Be Vietnam Pro,sans-serif" font-size="12">Routes, loaders, actions</text>
-              <text x="14" y="94" fill="#96A6A1" font-family="Be Vietnam Pro,sans-serif" font-size="12">Native &lt;form&gt; &amp; &lt;dialog&gt;</text>
-              <line x1="14" y1="110" x2="194" y2="110" stroke="#1B2423"/>
-              <text x="14" y="129" fill="#7B8D87" font-family="JetBrains Mono,monospace" font-size="10.5">tre typegen · routes.d.ts</text>
-            </g>
-            <g transform="translate(258,52)">
-              <rect width="208" height="142" rx="4" fill="#0C1011" stroke="#2E483C"/>
-              <rect width="3" height="60" fill="#6EE09A"/><rect y="68" width="3" height="74" fill="#3B8E5E"/>
-              <text x="14" y="24" fill="#6EE09A" font-family="JetBrains Mono,monospace" font-size="11" font-weight="600">02 · COMPILE</text>
-              <text x="14" y="50" fill="#E8EBF2" font-family="Archivo,sans-serif" font-size="18" font-weight="700">Oxc AOT + SIMD</text>
-              <text x="14" y="75" fill="#96A6A1" font-family="Be Vietnam Pro,sans-serif" font-size="12">6.12 GB/s NEON/SSE2</text>
-              <text x="14" y="94" fill="#96A6A1" font-family="Be Vietnam Pro,sans-serif" font-size="12">tre test in-memory (1–19 ms)</text>
-              <line x1="14" y1="110" x2="194" y2="110" stroke="#1B2423"/>
-              <text x="14" y="129" fill="#A9F5C6" font-family="JetBrains Mono,monospace" font-size="10.5">316 KB dist · 1,149 ms</text>
-            </g>
-            <g transform="translate(498,52)">
-              <rect width="208" height="142" rx="4" fill="#0C1011" stroke="#4A2B1D"/>
-              <rect width="3" height="60" fill="#F0824B"/><rect y="68" width="3" height="74" fill="#9E3E14"/>
-              <text x="14" y="24" fill="#F0824B" font-family="JetBrains Mono,monospace" font-size="11" font-weight="600">03 · GIÓNG KERNEL</text>
-              <text x="14" y="50" fill="#E8EBF2" font-family="Archivo,sans-serif" font-size="18" font-weight="700">io_uring + tre.toml</text>
-              <text x="14" y="75" fill="#96A6A1" font-family="Be Vietnam Pro,sans-serif" font-size="12">Media mounts (206 / 416)</text>
-              <text x="14" y="94" fill="#96A6A1" font-family="Be Vietnam Pro,sans-serif" font-size="12">[security] [cors] [rate_limit]</text>
-              <line x1="14" y1="110" x2="194" y2="110" stroke="#1B2423"/>
-              <text x="14" y="129" fill="#F0824B" font-family="JetBrains Mono,monospace" font-size="10.5">-70% idle · @tre/jobs PG</text>
-            </g>
-            <g transform="translate(738,52)">
-              <rect width="204" height="142" rx="4" fill="#0C1011" stroke="#2E483C"/>
-              <rect width="3" height="60" fill="#6EE09A"/><rect y="68" width="3" height="74" fill="#3B8E5E"/>
-              <text x="14" y="24" fill="#6EE09A" font-family="JetBrains Mono,monospace" font-size="11" font-weight="600">04 · WIRE OUTPUT</text>
-              <text x="14" y="50" fill="#E8EBF2" font-family="Archivo,sans-serif" font-size="18" font-weight="700">0 KB + Islands</text>
-              <text x="14" y="75" fill="#96A6A1" font-family="Be Vietnam Pro,sans-serif" font-size="12">Declarative Shadow DOM</text>
-              <text x="14" y="94" fill="#96A6A1" font-family="Be Vietnam Pro,sans-serif" font-size="12">&lt; 1.5 KB opt-in loader</text>
-              <line x1="14" y1="110" x2="190" y2="110" stroke="#1B2423"/>
-              <text x="14" y="129" fill="#A9F5C6" font-family="JetBrains Mono,monospace" font-size="10.5">404 · 422 · 303 · 206</text>
-            </g>
-          </svg>
-        </figure>
-
-        <div class="lab-grid">
-          <div class="lab-spec">
-            <div class="lab-head">
-              <h3>Same app. JavaScript optional.</h3>
-              <div class="js-toggle" role="group" aria-label="Simulate browser JavaScript state">
-                <span>Browser JS:</span>
-                <button type="button" id="js-toggle-btn" aria-pressed="true">ON</button>
-              </div>
-            </div>
-            <p class="lab-desc" id="js-mode-desc">With <strong>JavaScript ON</strong>, Tre enhances navigation, live regions, and opt-in islands smoothly while keeping native HTTP semantics underneath.</p>
-            <dl class="http-ledger">
-              <div><dt>URL</dt><dd>DataTable keeps search, sorting, and pagination in the address bar.</dd></div>
-              <div><dt>404</dt><dd>A missing record returns a real HTTP Not Found status.</dd></div>
-              <div><dt>422</dt><dd>SmartForm preserves your draft body when validation fails.</dd></div>
-              <div><dt>303</dt><dd>A valid write redirects cleanly to the saved PostgreSQL row.</dd></div>
-              <div><dt>206</dt><dd>Declarative <code>[[media.mounts]]</code> streams resumable byte ranges natively.</dd></div>
-            </dl>
-            <div class="lab-links">
-              <a class="inline-link" href="./ui.html">Explore Tre UI <span aria-hidden="true">→</span></a>
-              <a class="inline-link" href="./postgres.html">Loaders, Actions &amp; @tre/jobs <span aria-hidden="true">→</span></a>
-            </div>
-          </div>
-
-          <figure class="demo-player">
-            <div class="product-chrome">
-              <span><i class="jade-dot" aria-hidden="true"></i>Tre Dots · 25s walkthrough</span>
-              <code id="js-mode-badge">JS: ON · Enhanced</code>
-            </div>
-            <video controls playsinline preload="none" width="1440" height="900" poster="./assets/tre-dots-poster.png" aria-label="Tre Dots demo running with JavaScript on and off" aria-describedby="demo-caption">
-              <source src="./assets/tre-dots-demo.mp4" type="video/mp4">
-              <track kind="captions" src="./assets/tre-dots-demo.vtt" srclang="en" label="English">
-              <a href="./assets/tre-dots-demo.mp4">Download the Tre Dots demo video</a>.
-            </video>
-            <figcaption id="demo-caption">Recorded on Tre · <a href="./assets/tre-dots-demo.mp4" download>Download MP4 (402 KB)</a></figcaption>
-            <details>
-              <summary>Read demo transcript</summary>
-              <p>With JavaScript on, a note is saved, opened, and found through the DataTable search URL. With JavaScript off, a blank title returns 422 and preserves the draft body. After a valid title is entered, the POST returns 303 and the saved note opens.</p>
-            </details>
-          </figure>
-        </div>
-      </div>
-    </section>
-
-    <!-- 6. THE LEGEND · BỤI TRE & THÁNH GIÓNG -->
-    <section class="band band-ruled" aria-labelledby="legend-heading">
-      <div class="wrap">
-        <div class="legend-card">
-          <div class="legend-copy">
-            <div class="legend-mark-row">
-              <img class="legend-emblem" src="./assets/tre-logo-on-dark.svg" alt="Tre Framework Bụi Tre emblem" width="40" height="40" loading="lazy" decoding="async">
-              <p class="eyebrow">04 · THE LEGEND · BỤI TRE × THÁNH GIÓNG</p>
-            </div>
-            <h2 id="legend-heading">Hollow at the core.<br>Unbreakable at load.</h2>
-            <p class="lead">In Vietnamese folklore, <strong>Thánh Gióng</strong> uprooted a cluster of bamboo (<em>bụi tre</em>) when his iron rod broke—turning something hollow, segmented, and resilient into an unstoppable force.</p>
-            <ul class="legend-pillars">
-              <li><strong>Tre (Bamboo):</strong> Hollow core, zero client bloat. Bends gracefully when JavaScript is off without breaking forms, streaming, or navigation.</li>
-              <li class="pillar-ember"><strong>Gióng (Forged Iron):</strong> Rust + Linux <code>io_uring</code> engine built to carry millions of requests with minimal kernel cache.</li>
-            </ul>
-            <div class="actions">
-              <a class="btn-primary" href="./quickstart.html">Build your first app <span aria-hidden="true">→</span></a>
-              <a class="btn-ember" href="https://giong.run/">Explore Gióng runtime <span aria-hidden="true">↗</span></a>
-            </div>
-          </div>
-
-          <figure class="legend-art">
-            <img src="./assets/tre-giong-legend.jpg" width="1344" height="756" loading="lazy" decoding="async" alt="Geometric emerald bamboo stalks rising against a forged dark iron grid, symbolizing Thánh Gióng uprooting bamboo.">
-            <figcaption><span>Bụi Tre · Forged for bare-metal load</span><code>MIT · Rust + Oxc + Gióng</code></figcaption>
-          </figure>
-        </div>
+        <img src="./assets/bamboo.webp" loading="lazy" decoding="async" width="1344" height="756" alt="Bamboo and forged iron in the legend of Thánh Gióng">
       </div>
     </section>
   </main>
-
   <footer class="site-footer">
     <div class="wrap">
-      <span class="footer-meta"><strong>Tre Framework</strong> · v1.3.0 · MIT</span>
+      <span class="footer-meta"><strong>Tre Framework</strong> · v1.3.1 · MIT</span>
       <nav class="footer-links" aria-label="Footer">
         <a href="./quickstart.html">Quickstart</a>
         <a href="./install.html">Install</a>
         <a href="./ui.html">Tre UI</a>
-        <a href="./postgres.html">Postgres</a>
+        <a href="./postgres.html">PostgreSQL</a>
         <a href="./benchmarks.html">Benchmarks</a>
         <a href="./blog/introducing-tre-v0.2.0/">Blog</a>
-        <a href="https://crates.io/crates/tre-cli">crates.io <span aria-hidden="true">↗</span></a>
-        <a href="https://github.com/concacotdua/tre-framework">GitHub <span aria-hidden="true">↗</span></a>
-        <a class="footer-ember" href="https://giong.run/"><span class="ember-dot" aria-hidden="true"></span>Built on Gióng <span aria-hidden="true">↗</span></a>
+        <a href="https://crates.io/crates/tre-cli">crates.io <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+        <a href="https://github.com/concacotdua/tre-framework">GitHub <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+        <a href="https://giong.run/"><span class="ember-dot"></span>Gióng <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
       </nav>
     </div>
   </footer>

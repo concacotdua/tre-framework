@@ -3,61 +3,55 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Install Tre Framework v1.3.0 via crates.io or release archives, inspect environments with tre doctor --env, and package distroless containers with tre build --docker.">
-  <meta name="theme-color" content="#07090A">
-  <title>Install Tre v1.3.0 · Tre Docs</title>
+  <meta name="description" content="Install Tre Framework v1.3.1 via crates.io or release archives, inspect environments with tre doctor --env, and package distroless containers with tre build --docker.">
+  <meta name="theme-color" content="#06090a">
+  <title>Install Tre v1.3.1 · Tre Docs</title>
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Tre Framework">
-  <meta property="og:title" content="Install Tre v1.3.0 · Tre Docs">
-  <meta property="og:description" content="Install Tre Framework v1.3.0 via crates.io or release archives, run tre doctor --env, and emit distroless containers with tre build --docker.">
+  <meta property="og:title" content="Install Tre v1.3.1 · Tre Docs">
+  <meta property="og:description" content="Install Tre Framework v1.3.1 via crates.io or release archives, run tre doctor --env, and emit distroless containers with tre build --docker.">
   <meta property="og:url" content="https://concacotdua.github.io/tre-framework/install.html">
-  <meta property="og:image" content="https://concacotdua.github.io/tre-framework/assets/tre-social.png">
+  <meta property="og:image" content="https://concacotdua.github.io/tre-framework/assets/tre-jade-social.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Tre Framework’s green bamboo emblem beside Build in TSX. Run on Gióng.">
+  <meta property="og:image:alt" content="Tre Framework bamboo emblem beside Write TSX. Ship HTML.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://concacotdua.github.io/tre-framework/assets/tre-social.png">
-  <meta name="twitter:image:alt" content="Tre Framework’s green bamboo emblem beside Build in TSX. Run on Gióng.">
+  <meta name="twitter:image" content="https://concacotdua.github.io/tre-framework/assets/tre-jade-social.png">
+  <meta name="twitter:image:alt" content="Tre Framework bamboo emblem beside Write TSX. Ship HTML.">
   <link rel="icon" type="image/png" sizes="48x48" href="./assets/favicon.png">
   <link rel="icon" type="image/svg+xml" sizes="any" href="./assets/favicon.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112.5,600;112.5,700&family=Be+Vietnam+Pro:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="preload" href="./assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <script>try{if(localStorage.getItem("tre-theme")==="light") document.documentElement.dataset.theme="light"}catch{}</script>
   <link rel="stylesheet" href="./docs.css">
+  <script src="./launch.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
   <header class="site-header">
     <div class="wrap">
-      <div class="brand-group">
-        <a class="brand" href="./" aria-label="Tre Framework home">
-          <img class="brand-mark" src="./assets/tre-logo.svg" alt="" width="30" height="30">
-          <span>tre</span>
-        </a>
-        <a class="ver-badge" href="https://github.com/concacotdua/tre-framework/releases/tag/v1.3.0">v1.3.0</a>
-      </div>
+      <a class="brand" aria-label="Tre Framework home" href="./"><img src="./assets/tre-logo.svg" width="44" height="44" alt="">tre</a>
       <nav class="site-nav" aria-label="Primary">
         <a href="./quickstart.html">Quickstart</a>
         <a href="./install.html" aria-current="page">Install</a>
         <a href="./ui.html">Tre UI</a>
-        <a href="./postgres.html">Postgres</a>
+        <a href="./postgres.html">PostgreSQL</a>
         <a href="./benchmarks.html">Benchmarks</a>
       </nav>
       <div class="hdr-actions">
-        <a href="https://github.com/concacotdua/tre-framework">GitHub <span aria-hidden="true">↗</span></a>
-        <a class="hdr-ember" href="https://giong.run/"><span class="ember-dot" aria-hidden="true"></span>giong.run <span aria-hidden="true">↗</span></a>
+        <a class="version" href="https://github.com/concacotdua/tre-framework/releases/tag/v1.3.1" aria-label="Tre v1.3.1 release notes">v1.3.1 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+        <a href="https://github.com/concacotdua/tre-framework" class="icon" aria-label="Tre on GitHub"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 1a11.2 11.2 0 0 0-3.54 21.82c.56.1.76-.24.76-.54v-2.1c-3.12.68-3.77-1.33-3.77-1.33-.5-1.3-1.25-1.64-1.25-1.64-1.02-.7.08-.68.08-.68 1.12.08 1.71 1.16 1.71 1.16 1 1.71 2.62 1.22 3.26.93.1-.72.39-1.21.71-1.49-2.49-.28-5.11-1.25-5.11-5.54 0-1.23.44-2.23 1.16-3.02-.11-.28-.5-1.43.11-2.97 0 0 .95-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.13-1.45 3.07-1.15 3.07-1.15.62 1.54.23 2.69.12 2.97.72.79 1.15 1.79 1.15 3.02 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.03.76 2.08v3.08c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 1Z"/></svg></a>
+        <button class="icon theme" aria-label="Light theme" aria-pressed="false" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg></button>
         <details class="nav-menu">
-          <summary aria-label="Toggle navigation menu">Menu</summary>
+          <summary aria-label="Navigation menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary>
           <nav class="nav-drawer" aria-label="Mobile navigation">
             <a href="./quickstart.html">Quickstart</a>
-            <a href="./install.html" aria-current="page">Install</a>
-            <a href="./ui.html">Tre UI</a>
-            <a href="./postgres.html">Postgres</a>
-            <a href="./benchmarks.html">Benchmarks</a>
-            <hr>
-            <a href="https://github.com/concacotdua/tre-framework">GitHub <span aria-hidden="true">↗</span></a>
-            <a class="hdr-ember" href="https://giong.run/"><span class="ember-dot" aria-hidden="true"></span>giong.run <span aria-hidden="true">↗</span></a>
+        <a href="./install.html" aria-current="page">Install</a>
+        <a href="./ui.html">Tre UI</a>
+        <a href="./postgres.html">PostgreSQL</a>
+        <a href="./benchmarks.html">Benchmarks</a>
+            <hr><a href="https://giong.run/">Gióng runtime <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
           </nav>
         </details>
       </div>
@@ -76,9 +70,8 @@
     </nav>
 
     <main id="content" tabindex="-1">
-      <p class="eyebrow">Tre CLI · v1.3.0</p>
       <h1>Install Tre</h1>
-      <p class="lead">Install the single-binary Tre v1.3.0 CLI from <code>crates.io</code> or a checksum-verified release archive, inspect your runtime driver with <code>tre doctor --env</code>, and emit distroless containers with <code>tre build --docker</code>.</p>
+      <p class="lead">Install the single-binary Tre v1.3.1 CLI from <code>crates.io</code> or a checksum-verified release archive, inspect your runtime driver with <code>tre doctor --env</code>, and emit distroless containers with <code>tre build --docker</code>.</p>
 
       <nav class="pills" aria-label="On this page">
         <a href="#cargo">Cargo (crates.io)</a>
@@ -89,23 +82,23 @@
       </nav>
 
       <div class="tre-callout" id="cargo">
-        <b>Recommended · crates.io · v1.3.0</b>
-        <p><strong>Tre v1.3.0</strong> is published on <a href="https://crates.io/crates/tre-cli">crates.io</a> with locked dependencies and native ARM64 NEON / x86_64 SSE2 SIMD escaping built in.</p>
+        <b>Recommended · crates.io · v1.3.1</b>
+        <p><strong>Tre v1.3.1</strong> is published on <a href="https://crates.io/crates/tre-cli">crates.io</a> with locked dependencies and native ARM64 NEON / x86_64 SSE2 SIMD escaping built in.</p>
       </div>
 
       <div class="panel well">
-        <div class="bar-head"><strong>Cargo install</strong><span>crates.io · v1.3.0</span></div>
-        <pre><code><span class="tok-k">cargo</span> install tre-cli --version <span class="tok-n">1.3.0</span> --locked
+        <div class="bar-head"><strong>Cargo install</strong><span>crates.io · v1.3.1</span></div>
+        <pre tabindex="0"><code><span class="tok-k">cargo</span> install tre-cli --version <span class="tok-n">1.3.1</span> --locked
 <span class="tok-k">tre-cli</span> --version
-<span class="tok-c"># tre 1.3.0</span></code></pre>
+<span class="tok-c"># tre 1.3.1</span></code></pre>
       </div>
-      <p>Cargo installs the executable as <code>tre-cli</code>. Prebuilt release archives and source installs place it on your <code>PATH</code> as <code>tre</code>. Both binaries accept the exact same subcommands and flags.</p>
+      <p>Cargo installs the executable as <code>tre-cli</code>. Prebuilt release archives and source installs place it on your <code>PATH</code> as <code>tre</code>. If you used Cargo, replace <code>tre</code> with <code>tre-cli</code> in the examples below.</p>
 
       <h2 id="archive">Prebuilt release archives</h2>
-      <p>Download the Tre v1.3.0 archive for Linux ARM64, Linux AMD64, or Apple Silicon macOS along with its matching <code>.sha256</code> file from <a href="https://github.com/concacotdua/tre-framework/releases/tag/v1.3.0">GitHub Releases</a>. Verify the checksum before extracting.</p>
+      <p>Download the Tre v1.3.1 archive for Linux ARM64, Linux AMD64, or Apple Silicon macOS along with its matching <code>.sha256</code> file from <a href="https://github.com/concacotdua/tre-framework/releases/tag/v1.3.1">GitHub Releases</a>. Verify the checksum before extracting.</p>
       <div class="panel well">
         <div class="bar-head"><strong>Linux ARM64 / AMD64 archive</strong><span>sha256 verified</span></div>
-        <pre><code>archive=<span class="tok-s">tre-1.3.0-linux-arm64.tar.gz</span>   <span class="tok-c"># or tre-1.3.0-linux-amd64.tar.gz</span>
+        <pre tabindex="0"><code>archive=<span class="tok-s">tre-1.3.1-linux-arm64.tar.gz</span>   <span class="tok-c"># or tre-1.3.1-linux-amd64.tar.gz</span>
 <span class="tok-k">sha256sum</span> -c <span class="tok-s">"$archive.sha256"</span>
 <span class="tok-k">tar</span> -xzf <span class="tok-s">"$archive"</span>
 <span class="tok-k">mkdir</span> -p <span class="tok-s">"$HOME/.local/bin"</span>
@@ -113,7 +106,7 @@
 <span class="tok-k">export</span> PATH=<span class="tok-s">"$HOME/.local/bin:$PATH"</span>
 <span class="tok-k">tre</span> --version</code></pre>
       </div>
-      <p>On Apple Silicon macOS, download <code>tre-1.3.0-darwin-arm64.tar.gz</code> and verify with <code>shasum -a 256 -c "$archive.sha256"</code>.</p>
+      <p>On Apple Silicon macOS, download <code>tre-1.3.1-darwin-arm64.tar.gz</code> and verify with <code>shasum -a 256 -c "$archive.sha256"</code>.</p>
       <div class="tre-callout ember">
         <b>Runtime &amp; Platform Notes · Gióng</b>
         <p>Linux archives target glibc distributions compatible with Debian 12 with system OpenSSL 3 libraries. Linux defaults to Gióng’s <code>epoll</code> driver and supports opt-in <code>io_uring</code> on modern kernels; macOS Apple Silicon uses <code>kqueue</code> automatically. <a href="https://github.com/concacotdua/tre-framework/blob/main/docs/INSTALL.md">Read Linux installation details ↗</a></p>
@@ -123,7 +116,7 @@
       <p>Before running builds or deploying a release binary, run <code>tre doctor --env</code> inside an app directory. It prints the resolved executable path, CLI/compiler version, active Gióng I/O driver, and parsed <code>tre.toml</code> pin, <code>[security]</code>, and <code>[[media.mounts]]</code> configuration.</p>
       <div class="panel well">
         <div class="bar-head"><strong>Environment &amp; No-JS diagnostics</strong><span>tre doctor</span></div>
-        <pre><code><span class="tok-c"># Print executable, CLI/compiler version, Gióng driver &amp; tre.toml status</span>
+        <pre tabindex="0"><code><span class="tok-c"># Print executable, CLI/compiler version, Gióng driver &amp; tre.toml status</span>
 <span class="tok-k">tre</span> doctor --env
 
 <span class="tok-c"># Static progressive-enhancement audit across compiled routes</span>
@@ -131,19 +124,19 @@
       </div>
 
       <h2 id="docker">Distroless container packaging (<code>tre build --docker</code>)</h2>
-      <p>Tre v1.3.0 compiles TSX routes, writes <code>.tre/routes.d.ts</code>, emits the production bundle (<code>316 KB</code> dist for the PostgreSQL starter in <code>1,149 ms</code>), and generates a minimal multi-stage distroless <code>Dockerfile</code> + <code>.dockerignore</code> with zero Node.js or Redis runtime dependencies.</p>
+      <p>Tre v1.3.1 compiles TSX routes, writes <code>.tre/routes.d.ts</code>, emits the production bundle, and generates a minimal multi-stage distroless <code>Dockerfile</code> + <code>.dockerignore</code> with zero Node.js or Redis runtime dependencies.</p>
       <div class="panel well">
         <div class="bar-head"><strong>Build &amp; pack container</strong><span>1 Binary + PostgreSQL</span></div>
-        <pre><code><span class="tok-k">tre</span> build src/routes dist --docker
+        <pre tabindex="0"><code><span class="tok-k">tre</span> build src/routes dist --docker
 <span class="tok-k">docker</span> build -t my-tre-app dist</code></pre>
       </div>
-      <p>See the measured build timing and bundle footprint against Next.js standalone in <a href="./benchmarks.html#v130">v1.3.0 Benchmarks</a>.</p>
+      <p>See the measured build time, output size and Next.js reference ranges in <a href="./benchmarks.html#v130">v1.3.0 benchmarks</a>.</p>
 
       <h2 id="source">Build from source</h2>
       <p>Install a stable Rust toolchain, a native C compiler, and Bun (optional for browser tests). On Apple Silicon macOS, install Xcode Command Line Tools.</p>
       <div class="panel well">
         <div class="bar-head"><strong>Source build</strong><span>git · cargo --locked</span></div>
-        <pre><code><span class="tok-k">git</span> clone --recurse-submodules --branch v1.3.0 \
+        <pre tabindex="0"><code><span class="tok-k">git</span> clone --recurse-submodules --branch v1.3.1 \
   https://github.com/concacotdua/tre-framework.git
 <span class="tok-k">cd</span> tre-framework
 <span class="tok-k">cargo</span> build --locked --release -p tre-cli
@@ -154,7 +147,7 @@
       </div>
 
       <div class="doc-next">
-        <span>Ready to scaffold your first v1.3.0 app?</span>
+        <span>Ready to scaffold your first v1.3.1 app?</span>
         <a href="./quickstart.html">Continue to Quickstart →</a>
       </div>
     </main>
@@ -162,17 +155,17 @@
 
   <footer class="site-footer">
     <div class="wrap">
-      <span class="footer-meta"><strong>Tre Framework</strong> · v1.3.0 · MIT</span>
+      <span class="footer-meta"><strong>Tre Framework</strong> · v1.3.1 · MIT</span>
       <nav class="footer-links" aria-label="Footer">
         <a href="./quickstart.html">Quickstart</a>
-        <a href="./install.html">Install</a>
+        <a href="./install.html" aria-current="page">Install</a>
         <a href="./ui.html">Tre UI</a>
-        <a href="./postgres.html">Postgres</a>
+        <a href="./postgres.html">PostgreSQL</a>
         <a href="./benchmarks.html">Benchmarks</a>
         <a href="./blog/introducing-tre-v0.2.0/">Blog</a>
-        <a href="https://crates.io/crates/tre-cli">crates.io <span aria-hidden="true">↗</span></a>
-        <a href="https://github.com/concacotdua/tre-framework">GitHub <span aria-hidden="true">↗</span></a>
-        <a class="footer-ember" href="https://giong.run/"><span class="ember-dot" aria-hidden="true"></span>Built on Gióng <span aria-hidden="true">↗</span></a>
+        <a href="https://crates.io/crates/tre-cli">crates.io <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+        <a href="https://github.com/concacotdua/tre-framework">GitHub <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+        <a href="https://giong.run/"><span class="ember-dot"></span>Gióng <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
       </nav>
     </div>
   </footer>

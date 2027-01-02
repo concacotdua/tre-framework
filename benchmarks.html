@@ -3,61 +3,55 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Tre Framework v1.3.0 measured Proof-of-Work: 6.12 GB/s SIMD HTML escaping, bench/showdown.sh vs Next.js, 10,000+ fuzz CI gate, Qwik City dogfood, Gióng io_uring idle TCP, and five-hour soak.">
-  <meta name="theme-color" content="#07090A">
+  <meta name="description" content="Tre Framework v1.3.0 measurements: 6.12 GB/s SIMD HTML escaping, bench/showdown.sh vs Next.js, 10,000+ fuzz CI gate, Qwik City dogfood, Gióng io_uring idle TCP, and five-hour soak.">
+  <meta name="theme-color" content="#06090a">
   <title>Benchmarks · Tre Framework v1.3.0</title>
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Tre Framework">
   <meta property="og:title" content="Benchmarks · Tre Framework v1.3.0">
-  <meta property="og:description" content="Measured Tre v1.3.0 Proof-of-Work: 6.12 GB/s SIMD escaping, 316 KB dist, 0.00 KB streaming swap JS, 10,000+ fuzz CI gate, Qwik City dogfood, and five-hour Linux soak.">
+  <meta property="og:description" content="Measured Tre v1.3.0 measurements: 6.12 GB/s SIMD escaping, 316 KB dist, 0.00 KB streaming swap JS, 10,000+ fuzz CI gate, Qwik City dogfood, and five-hour Linux soak.">
   <meta property="og:url" content="https://concacotdua.github.io/tre-framework/benchmarks.html">
-  <meta property="og:image" content="https://concacotdua.github.io/tre-framework/assets/tre-social.png">
+  <meta property="og:image" content="https://concacotdua.github.io/tre-framework/assets/tre-jade-social.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Tre Framework’s green bamboo emblem beside Build in TSX. Run on Gióng.">
+  <meta property="og:image:alt" content="Tre Framework bamboo emblem beside Write TSX. Ship HTML.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://concacotdua.github.io/tre-framework/assets/tre-social.png">
-  <meta name="twitter:image:alt" content="Tre Framework’s green bamboo emblem beside Build in TSX. Run on Gióng.">
+  <meta name="twitter:image" content="https://concacotdua.github.io/tre-framework/assets/tre-jade-social.png">
+  <meta name="twitter:image:alt" content="Tre Framework bamboo emblem beside Write TSX. Ship HTML.">
   <link rel="icon" type="image/png" sizes="48x48" href="./assets/favicon.png">
   <link rel="icon" type="image/svg+xml" sizes="any" href="./assets/favicon.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112.5,600;112.5,700&family=Be+Vietnam+Pro:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="preload" href="./assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <script>try{if(localStorage.getItem("tre-theme")==="light") document.documentElement.dataset.theme="light"}catch{}</script>
   <link rel="stylesheet" href="./docs.css">
+  <script src="./launch.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
   <header class="site-header">
     <div class="wrap">
-      <div class="brand-group">
-        <a class="brand" href="./" aria-label="Tre Framework home">
-          <img class="brand-mark" src="./assets/tre-logo.svg" alt="" width="30" height="30">
-          <span>tre</span>
-        </a>
-        <a class="ver-badge" href="https://github.com/concacotdua/tre-framework/releases/tag/v1.3.0">v1.3.0</a>
-      </div>
+      <a class="brand" aria-label="Tre Framework home" href="./"><img src="./assets/tre-logo.svg" width="44" height="44" alt="">tre</a>
       <nav class="site-nav" aria-label="Primary">
         <a href="./quickstart.html">Quickstart</a>
         <a href="./install.html">Install</a>
         <a href="./ui.html">Tre UI</a>
-        <a href="./postgres.html">Postgres</a>
+        <a href="./postgres.html">PostgreSQL</a>
         <a href="./benchmarks.html" aria-current="page">Benchmarks</a>
       </nav>
       <div class="hdr-actions">
-        <a href="https://github.com/concacotdua/tre-framework">GitHub <span aria-hidden="true">↗</span></a>
-        <a class="hdr-ember" href="https://giong.run/"><span class="ember-dot" aria-hidden="true"></span>giong.run <span aria-hidden="true">↗</span></a>
+        <a class="version" href="https://github.com/concacotdua/tre-framework/releases/tag/v1.3.1" aria-label="Tre v1.3.1 release notes">v1.3.1 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+        <a href="https://github.com/concacotdua/tre-framework" class="icon" aria-label="Tre on GitHub"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 1a11.2 11.2 0 0 0-3.54 21.82c.56.1.76-.24.76-.54v-2.1c-3.12.68-3.77-1.33-3.77-1.33-.5-1.3-1.25-1.64-1.25-1.64-1.02-.7.08-.68.08-.68 1.12.08 1.71 1.16 1.71 1.16 1 1.71 2.62 1.22 3.26.93.1-.72.39-1.21.71-1.49-2.49-.28-5.11-1.25-5.11-5.54 0-1.23.44-2.23 1.16-3.02-.11-.28-.5-1.43.11-2.97 0 0 .95-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.13-1.45 3.07-1.15 3.07-1.15.62 1.54.23 2.69.12 2.97.72.79 1.15 1.79 1.15 3.02 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.03.76 2.08v3.08c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 1Z"/></svg></a>
+        <button class="icon theme" aria-label="Light theme" aria-pressed="false" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg></button>
         <details class="nav-menu">
-          <summary aria-label="Toggle navigation menu">Menu</summary>
+          <summary aria-label="Navigation menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary>
           <nav class="nav-drawer" aria-label="Mobile navigation">
             <a href="./quickstart.html">Quickstart</a>
-            <a href="./install.html">Install</a>
-            <a href="./ui.html">Tre UI</a>
-            <a href="./postgres.html">Postgres</a>
-            <a href="./benchmarks.html" aria-current="page">Benchmarks</a>
-            <hr>
-            <a href="https://github.com/concacotdua/tre-framework">GitHub <span aria-hidden="true">↗</span></a>
-            <a class="hdr-ember" href="https://giong.run/"><span class="ember-dot" aria-hidden="true"></span>giong.run <span aria-hidden="true">↗</span></a>
+        <a href="./install.html">Install</a>
+        <a href="./ui.html">Tre UI</a>
+        <a href="./postgres.html">PostgreSQL</a>
+        <a href="./benchmarks.html" aria-current="page">Benchmarks</a>
+            <hr><a href="https://giong.run/">Gióng runtime <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
           </nav>
         </details>
       </div>
@@ -66,11 +60,10 @@
 
   <main id="content" class="wrap bench" tabindex="-1">
     <header>
-      <p class="eyebrow">Tre v1.3.0 · Measured Proof-of-Work</p>
       <h1>Benchmarks</h1>
       <p class="lead">Reproducible compile-time, SIMD, fuzzing, and Linux kernel measurements across Tre v1.3.0, the Tre SaaS vs Qwik City dogfood matrix, Gióng’s <code>io_uring</code> idle-TCP probe, and the five-hour Catalog soak.</p>
       <nav class="pills" aria-label="On this page">
-        <a href="#v130">v1.3.0 Proof-of-Work ↓</a>
+        <a href="#v130">v1.3.0 measurements ↓</a>
         <a href="#saas">Tre SaaS vs Qwik City ↓</a>
         <a href="#idle">Idle connection cost ↓</a>
         <a href="#soak">Five-hour soak ↓</a>
@@ -79,8 +72,8 @@
 
     <section class="bench-sec" id="v130" aria-labelledby="v130-heading">
       <p class="eyebrow">Tre v1.3.0 · ARM64 NEON + x86_64 SSE2 · GitHub Actions Ubuntu x86_64</p>
-      <h2 id="v130-heading">Tre v1.3.0 Proof-of-Work</h2>
-      <p class="lead">Every figure below is produced directly by the workspace release gates and <code>bench/showdown.sh</code> without hand-tuned micro-benchmark cherry-picking.</p>
+      <h2 id="v130-heading">Tre v1.3.0 measurements</h2>
+      <p class="lead">Tre measurements come from the release checks and <code>bench/showdown.sh</code>. Next.js values are reference ranges, not results from a paired run.</p>
 
       <div class="kpi" aria-label="Tre v1.3.0 headline measurements">
         <div>
@@ -131,7 +124,7 @@
       </figure>
 
       <h3>Reproducible showdown (<code>bench/showdown.sh</code>)</h3>
-      <p>Run <code>./bench/showdown.sh</code> inside a Tre checkout to verify unit gates, execute the in-memory <code>tre test</code> harness against <code>starters/postgres/src/routes</code>, build a distroless Docker artifact with <code>tre build --docker</code>, and measure exact output sizes.</p>
+      <p>Run <code>./bench/showdown.sh</code> in the <code>v1.3.0</code> checkout to verify unit gates, execute the in-memory <code>tre test</code> harness against <code>starters/postgres/src/routes</code>, build a distroless Docker artifact with <code>tre build --docker</code>, and measure exact output sizes.</p>
       <div class="data-table" tabindex="0" role="region" aria-label="bench/showdown.sh measured table">
         <table>
           <caption>bench/showdown.sh · Tre v1.3.0 measured vs Next.js Standalone reference ranges</caption>
@@ -287,7 +280,7 @@
       </div>
       <p>Tre used one worker and 96 concurrent loader slots. Both frameworks served HTTP/1.1 over loopback. Peak RSS is the Linux process high-water mark, including earlier browser and warm-up traffic. The workload covers dashboard reads. Release qualification, live updates and gRPC use separate checks.</p>
       <p class="scope-note">The original matrix scheduled 72,000 GETs and replays scheduled 90,000. Both recorded zero application errors and zero HTTP 503s. The load generator missed 12 arrivals in the original matrix and 160 in the replays. Only complete pairs contribute to the p99 values above. The CSV preserves every window and marks the selected pairs.</p>
-      <p>The homepage transfer row is the median of five cold Chromium navigations per framework on the same dashboard. Document and script values are Chromium’s encoded bytes for completed requests. The document includes inline scripts. The browser run suppresses live streams. Chromium, Firefox and WebKit all passed filtering, pagination, 422 draft recovery and 303 PostgreSQL writes with JavaScript disabled and enabled in both apps.</p>
+      <p>The transfer measurement is the median of five cold Chromium navigations per framework on the same dashboard. Document and script values are Chromium’s encoded bytes for completed requests. The document includes inline scripts. The browser run suppresses live streams. Chromium, Firefox and WebKit all passed filtering, pagination, 422 draft recovery and 303 PostgreSQL writes with JavaScript disabled and enabled in both apps.</p>
       <p>The line count covers nonblank application <code>.ts</code> and <code>.tsx</code> lines in the SaaS routes and the equivalent Qwik fixture, including its database module. CSS, migrations, benchmark glue and framework internals are excluded.</p>
       <ul class="pills dl">
         <li><a href="./assets/tre-saas-qwik-windows.csv" download>Download paired windows CSV</a></li>
@@ -415,17 +408,17 @@
 
   <footer class="site-footer">
     <div class="wrap">
-      <span class="footer-meta"><strong>Tre Framework</strong> · v1.3.0 · MIT</span>
+      <span class="footer-meta"><strong>Tre Framework</strong> · v1.3.1 · MIT</span>
       <nav class="footer-links" aria-label="Footer">
         <a href="./quickstart.html">Quickstart</a>
         <a href="./install.html">Install</a>
         <a href="./ui.html">Tre UI</a>
-        <a href="./postgres.html">Postgres</a>
-        <a href="./benchmarks.html">Benchmarks</a>
+        <a href="./postgres.html">PostgreSQL</a>
+        <a href="./benchmarks.html" aria-current="page">Benchmarks</a>
         <a href="./blog/introducing-tre-v0.2.0/">Blog</a>
-        <a href="https://crates.io/crates/tre-cli">crates.io <span aria-hidden="true">↗</span></a>
-        <a href="https://github.com/concacotdua/tre-framework">GitHub <span aria-hidden="true">↗</span></a>
-        <a class="footer-ember" href="https://giong.run/"><span class="ember-dot" aria-hidden="true"></span>Built on Gióng <span aria-hidden="true">↗</span></a>
+        <a href="https://crates.io/crates/tre-cli">crates.io <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+        <a href="https://github.com/concacotdua/tre-framework">GitHub <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+        <a href="https://giong.run/"><span class="ember-dot"></span>Gióng <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
       </nav>
     </div>
   </footer>

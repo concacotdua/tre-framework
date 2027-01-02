@@ -3,62 +3,56 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Tre UI for Tre Framework v1.3.0: ten Bụi Tre HTML-first components for the AOT TSX compiler plus optional @tre/headless progressive enhancements.">
-  <meta name="theme-color" content="#07090A">
-  <title>Tre UI · Tre Framework v1.3.0 Docs</title>
+  <meta name="description" content="Tre UI for Tre Framework v1.3.1: ten Bụi Tre HTML-first components for the AOT TSX compiler plus optional @tre/headless progressive enhancements.">
+  <meta name="theme-color" content="#06090a">
+  <title>Tre UI · Tre Framework v1.3.1 Docs</title>
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Tre Framework">
-  <meta property="og:title" content="Tre UI · Tre Framework v1.3.0 Docs">
-  <meta property="og:description" content="Ten Bụi Tre HTML-first components for Tre v1.3.0’s ahead-of-time TSX compiler, styled in obsidian lacquer and living jade.">
+  <meta property="og:title" content="Tre UI · Tre Framework v1.3.1 Docs">
+  <meta property="og:description" content="Ten Bụi Tre HTML-first components for Tre v1.3.1’s ahead-of-time TSX compiler, styled in obsidian lacquer and living jade.">
   <meta property="og:url" content="https://concacotdua.github.io/tre-framework/ui.html">
-  <meta property="og:image" content="https://concacotdua.github.io/tre-framework/assets/tre-social.png">
+  <meta property="og:image" content="https://concacotdua.github.io/tre-framework/assets/tre-jade-social.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Tre Framework’s green bamboo emblem beside Build in TSX. Run on Gióng.">
+  <meta property="og:image:alt" content="Tre Framework bamboo emblem beside Write TSX. Ship HTML.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://concacotdua.github.io/tre-framework/assets/tre-social.png">
-  <meta name="twitter:image:alt" content="Tre Framework’s green bamboo emblem beside Build in TSX. Run on Gióng.">
+  <meta name="twitter:image" content="https://concacotdua.github.io/tre-framework/assets/tre-jade-social.png">
+  <meta name="twitter:image:alt" content="Tre Framework bamboo emblem beside Write TSX. Ship HTML.">
   <link rel="icon" type="image/png" sizes="48x48" href="./assets/favicon.png">
   <link rel="icon" type="image/svg+xml" sizes="any" href="./assets/favicon.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112.5,600;112.5,700&family=Be+Vietnam+Pro:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./ui.css">
+  <link rel="preload" href="./assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <script>try{if(localStorage.getItem("tre-theme")==="light") document.documentElement.dataset.theme="light"}catch{}</script>
   <link rel="stylesheet" href="./docs.css">
+  <script src="./launch.js" defer></script>
 </head>
 <body class="tre-ui-shell">
   <a class="skip" href="#content">Skip to content</a>
   <header class="site-header">
     <div class="wrap">
-      <div class="brand-group">
-        <a class="brand" href="./" aria-label="Tre Framework home">
-          <img class="brand-mark" src="./assets/tre-logo.svg" alt="" width="30" height="30">
-          <span>tre</span>
-        </a>
-        <a class="ver-badge" href="https://github.com/concacotdua/tre-framework/releases/tag/v1.3.0">v1.3.0</a>
-      </div>
+      <a class="brand" aria-label="Tre Framework home" href="./"><img src="./assets/tre-logo.svg" width="44" height="44" alt="">tre</a>
       <nav class="site-nav" aria-label="Primary">
         <a href="./quickstart.html">Quickstart</a>
         <a href="./install.html">Install</a>
         <a href="./ui.html" aria-current="page">Tre UI</a>
-        <a href="./postgres.html">Postgres</a>
+        <a href="./postgres.html">PostgreSQL</a>
         <a href="./benchmarks.html">Benchmarks</a>
       </nav>
       <div class="hdr-actions">
-        <a href="https://github.com/concacotdua/tre-framework">GitHub <span aria-hidden="true">↗</span></a>
-        <a class="hdr-ember" href="https://giong.run/"><span class="ember-dot" aria-hidden="true"></span>giong.run <span aria-hidden="true">↗</span></a>
+        <a class="version" href="https://github.com/concacotdua/tre-framework/releases/tag/v1.3.1" aria-label="Tre v1.3.1 release notes">v1.3.1 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+        <a href="https://github.com/concacotdua/tre-framework" class="icon" aria-label="Tre on GitHub"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 1a11.2 11.2 0 0 0-3.54 21.82c.56.1.76-.24.76-.54v-2.1c-3.12.68-3.77-1.33-3.77-1.33-.5-1.3-1.25-1.64-1.25-1.64-1.02-.7.08-.68.08-.68 1.12.08 1.71 1.16 1.71 1.16 1 1.71 2.62 1.22 3.26.93.1-.72.39-1.21.71-1.49-2.49-.28-5.11-1.25-5.11-5.54 0-1.23.44-2.23 1.16-3.02-.11-.28-.5-1.43.11-2.97 0 0 .95-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.13-1.45 3.07-1.15 3.07-1.15.62 1.54.23 2.69.12 2.97.72.79 1.15 1.79 1.15 3.02 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.03.76 2.08v3.08c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 1Z"/></svg></a>
+        <button class="icon theme" aria-label="Light theme" aria-pressed="false" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg></button>
         <details class="nav-menu">
-          <summary aria-label="Toggle navigation menu">Menu</summary>
+          <summary aria-label="Navigation menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary>
           <nav class="nav-drawer" aria-label="Mobile navigation">
             <a href="./quickstart.html">Quickstart</a>
-            <a href="./install.html">Install</a>
-            <a href="./ui.html" aria-current="page">Tre UI</a>
-            <a href="./postgres.html">Postgres</a>
-            <a href="./benchmarks.html">Benchmarks</a>
-            <hr>
-            <a href="https://github.com/concacotdua/tre-framework">GitHub <span aria-hidden="true">↗</span></a>
-            <a class="hdr-ember" href="https://giong.run/"><span class="ember-dot" aria-hidden="true"></span>giong.run <span aria-hidden="true">↗</span></a>
+        <a href="./install.html">Install</a>
+        <a href="./ui.html" aria-current="page">Tre UI</a>
+        <a href="./postgres.html">PostgreSQL</a>
+        <a href="./benchmarks.html">Benchmarks</a>
+            <hr><a href="https://giong.run/">Gióng runtime <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
           </nav>
         </details>
       </div>
@@ -77,19 +71,18 @@
     </nav>
 
     <main id="content" tabindex="-1">
-      <p class="eyebrow">Bụi Tre Design System · v1.3.0</p>
       <h1>Tre UI</h1>
-      <p class="lead">Ten <strong>Bụi Tre</strong> HTML-first components for Tre v1.3.0’s ahead-of-time TSX compiler, paired with the optional <code>~1.14 KB</code> <code>@tre/headless</code> progressive layer.</p>
+      <p class="lead">Ten <strong>Bụi Tre</strong> HTML-first components for Tre v1.3.1’s ahead-of-time TSX compiler, paired with the optional <code>~1.14 KB</code> <code>@tre/headless</code> progressive layer.</p>
 
       <div class="tre-callout">
-        <b>Bụi Tre Visual Language · v1.3.0</b>
-        <p>Every primitive compiles to semantic, accessible HTML first—styled with forged obsidian surfaces (<code>#07090A</code> / <code>#0C1011</code>) and living jade accents (<code>#6EE09A</code>). Zero client JavaScript is required for forms, tables, validation feedback, or native <code>&lt;dialog&gt;</code> modals; pair with <code>@tre/headless</code> or <code>client:visible</code> islands only when you need richer browser behavior.</p>
+        <b>Bụi Tre Visual Language · v1.3.1</b>
+        <p>Every primitive compiles to semantic, accessible HTML first—styled with forged obsidian surfaces (<code>#080a0c</code> / <code>#0C1011</code>) and living jade accents (<code>#6EE09A</code>). Zero client JavaScript is required for forms, tables, validation feedback, or native <code>&lt;dialog&gt;</code> modals; pair with <code>@tre/headless</code> or <code>client:visible</code> islands only when you need richer browser behavior.</p>
       </div>
 
-      <p>The Tre v1.3.0 CLI bundles the matching <code>@tre/ui</code> views, <code>@tre/headless</code> enhancements, and CSS. Use named imports from <code>@tre/ui</code> in any route or layout:</p>
+      <p>The Tre v1.3.1 CLI bundles the matching <code>@tre/ui</code> views, <code>@tre/headless</code> enhancements, and CSS. Use named imports from <code>@tre/ui</code> in any route or layout:</p>
       <div class="panel well">
-        <div class="bar-head"><strong>Named imports</strong><span>@tre/ui · v1.3.0</span></div>
-        <pre><code><span class="tok-k">import</span> { Card, DataTable, SmartForm } <span class="tok-k">from</span> <span class="tok-s">"@tre/ui/ui.view.tsx"</span>;</code></pre>
+        <div class="bar-head"><strong>Named imports</strong><span>@tre/ui · v1.3.1</span></div>
+        <pre tabindex="0"><code><span class="tok-k">import</span> { Card, DataTable, SmartForm } <span class="tok-k">from</span> <span class="tok-s">"@tre/ui/ui.view.tsx"</span>;</code></pre>
       </div>
       <p>The snippets below fit inside a Tre route or layout. Read the <a href="./postgres.html">PostgreSQL &amp; jobs guide</a> for loader, action, and <code>@tre/jobs</code> props, or <a href="./assets/tre-ui-example.tsx" download>download a complete gallery route</a> to open in a Tre app.</p>
 
@@ -110,12 +103,12 @@
       <h2 id="appshell">AppShell</h2>
       <p>Wrap the root layout in the Bụi Tre color, typography, and visible focus styles. Keep the shell ID unique per application.</p>
       <p class="doc-props"><strong>Props</strong> <code>id</code></p>
-      <pre><code>&lt;<span class="tok-t">AppShell</span> id=<span class="tok-s">"notes-app"</span>&gt;&lt;<span class="tok-t">Slot</span> /&gt;&lt;/<span class="tok-t">AppShell</span>&gt;</code></pre>
+      <pre tabindex="0"><code>&lt;<span class="tok-t">AppShell</span> id=<span class="tok-s">"notes-app"</span>&gt;&lt;<span class="tok-t">Slot</span> /&gt;&lt;/<span class="tok-t">AppShell</span>&gt;</code></pre>
 
       <h2 id="navigation">Navigation</h2>
       <p>Group standard links in a labelled navigation landmark. Mark the active route with <code>aria-current="page"</code>.</p>
       <p class="doc-props"><strong>Props</strong> <code>label</code></p>
-      <pre><code>&lt;<span class="tok-t">Navigation</span> label=<span class="tok-s">"Notebook"</span>&gt;
+      <pre tabindex="0"><code>&lt;<span class="tok-t">Navigation</span> label=<span class="tok-s">"Notebook"</span>&gt;
   &lt;<span class="tok-t">a</span> href=<span class="tok-s">"/notes"</span> aria-current=<span class="tok-s">"page"</span>&gt;All notes&lt;/<span class="tok-t">a</span>&gt;
   &lt;<span class="tok-t">a</span> href=<span class="tok-s">"/notes/new"</span>&gt;New note&lt;/<span class="tok-t">a</span>&gt;
 &lt;/<span class="tok-t">Navigation</span>&gt;</code></pre>
@@ -123,7 +116,7 @@
       <h2 id="card">Card</h2>
       <p>Supply the ID of a heading inside the card to give the region an accessible name.</p>
       <p class="doc-props"><strong>Props</strong> <code>labelledBy</code></p>
-      <pre><code>&lt;<span class="tok-t">Card</span> labelledBy=<span class="tok-s">"note-heading"</span>&gt;
+      <pre tabindex="0"><code>&lt;<span class="tok-t">Card</span> labelledBy=<span class="tok-s">"note-heading"</span>&gt;
   &lt;<span class="tok-t">h2</span> id=<span class="tok-s">"note-heading"</span>&gt;Note details&lt;/<span class="tok-t">h2</span>&gt;
   &lt;<span class="tok-t">p</span>&gt;Stored in PostgreSQL.&lt;/<span class="tok-t">p</span>&gt;
 &lt;/<span class="tok-t">Card</span>&gt;</code></pre>
@@ -139,12 +132,12 @@
           <button class="tre-ui-button" type="button" disabled>Disabled</button>
         </div>
       </div>
-      <pre><code>&lt;<span class="tok-t">Button</span> type=<span class="tok-s">"submit"</span>&gt;Save note&lt;/<span class="tok-t">Button</span>&gt;</code></pre>
+      <pre tabindex="0"><code>&lt;<span class="tok-t">Button</span> type=<span class="tok-s">"submit"</span>&gt;Save note&lt;/<span class="tok-t">Button</span>&gt;</code></pre>
 
       <h2 id="field">Field</h2>
       <p>Pair the visible label with the matching control ID. Reference adjacent guidance or server error text via <code>describedBy</code>.</p>
       <p class="doc-props"><strong>Props</strong> <code>id</code>, <code>label</code></p>
-      <pre><code>&lt;<span class="tok-t">Field</span> id=<span class="tok-s">"title"</span> label=<span class="tok-s">"Title"</span>&gt;
+      <pre tabindex="0"><code>&lt;<span class="tok-t">Field</span> id=<span class="tok-s">"title"</span> label=<span class="tok-s">"Title"</span>&gt;
   &lt;<span class="tok-t">Input</span> id=<span class="tok-s">"title"</span> name=<span class="tok-s">"title"</span> describedBy=<span class="tok-s">"title-hint"</span> /&gt;
   &lt;<span class="tok-t">p</span> id=<span class="tok-s">"title-hint"</span>&gt;Use up to 80 characters.&lt;/<span class="tok-t">p</span>&gt;
 &lt;/<span class="tok-t">Field</span>&gt;</code></pre>
@@ -152,13 +145,13 @@
       <h2 id="input">Input</h2>
       <p>Use <code>name</code> as the POST field key. After HTTP <code>422</code> validation, bind <code>value</code> to the submitted draft and set <code>invalid="true"</code> on the affected field.</p>
       <p class="doc-props"><strong>Props</strong> <code>id</code>, <code>name</code>. Optional <code>value</code>, <code>required</code>, <code>maxLength</code>, <code>placeholder</code>, <code>describedBy</code>, <code>invalid</code></p>
-      <pre><code>&lt;<span class="tok-t">Input</span> id=<span class="tok-s">"note-title"</span> name=<span class="tok-s">"title"</span> required={<span class="tok-k">true</span>} maxLength={<span class="tok-n">80</span>}
+      <pre tabindex="0"><code>&lt;<span class="tok-t">Input</span> id=<span class="tok-s">"note-title"</span> name=<span class="tok-s">"title"</span> required={<span class="tok-k">true</span>} maxLength={<span class="tok-n">80</span>}
   value={props.draftTitle} invalid={props.titleInvalid} /&gt;</code></pre>
 
       <h2 id="textarea">Textarea</h2>
       <p>Use for multi-line content. Restore the submitted body through <code>value</code> when a route action returns a <code>422</code> draft.</p>
       <p class="doc-props"><strong>Props</strong> Same field props as <code>Input</code>, plus optional <code>rows</code></p>
-      <pre><code>&lt;<span class="tok-t">Textarea</span> id=<span class="tok-s">"note-body"</span> name=<span class="tok-s">"body"</span> rows={<span class="tok-n">3</span>} maxLength={<span class="tok-n">240</span>}
+      <pre tabindex="0"><code>&lt;<span class="tok-t">Textarea</span> id=<span class="tok-s">"note-body"</span> name=<span class="tok-s">"body"</span> rows={<span class="tok-n">3</span>} maxLength={<span class="tok-n">240</span>}
   value={props.draftBody} /&gt;</code></pre>
 
       <h2 id="datatable">DataTable</h2>
@@ -193,7 +186,7 @@
           </tbody>
         </table>
       </div>
-      <pre><code>&lt;<span class="tok-t">DataTable</span> caption=<span class="tok-s">"Notes"</span>&gt;
+      <pre tabindex="0"><code>&lt;<span class="tok-t">DataTable</span> caption=<span class="tok-s">"Notes"</span>&gt;
   &lt;<span class="tok-t">thead</span>&gt;&lt;<span class="tok-t">tr</span>&gt;&lt;<span class="tok-t">th</span> scope=<span class="tok-s">"col"</span>&gt;Title&lt;/<span class="tok-t">th</span>&gt;&lt;/<span class="tok-t">tr</span>&gt;&lt;/<span class="tok-t">thead</span>&gt;
   &lt;<span class="tok-t">tbody</span>&gt;
     {props.notes.map((note) =&gt; (
@@ -207,7 +200,7 @@
       <h2 id="smartform">SmartForm</h2>
       <p>Renders as a standard HTML <code>POST</code> form and enhances progressively when <code>@tre/headless</code> is loaded. The <a href="./postgres.html#action">route action</a> returns draft + validation state on <code>422</code> or redirects with <code>303</code> on commit.</p>
       <p class="doc-props"><strong>Props</strong> <code>action</code>, <code>labelledBy</code></p>
-      <pre><code>&lt;<span class="tok-t">SmartForm</span> action=<span class="tok-s">"/notes"</span> labelledBy=<span class="tok-s">"write-note"</span>&gt;
+      <pre tabindex="0"><code>&lt;<span class="tok-t">SmartForm</span> action=<span class="tok-s">"/notes"</span> labelledBy=<span class="tok-s">"write-note"</span>&gt;
   &lt;<span class="tok-t">h2</span> id=<span class="tok-s">"write-note"</span>&gt;Write a note&lt;/<span class="tok-t">h2</span>&gt;
   &lt;<span class="tok-t">Field</span> id=<span class="tok-s">"note-title"</span> label=<span class="tok-s">"Title"</span>&gt;
     &lt;<span class="tok-t">Input</span> id=<span class="tok-s">"note-title"</span> name=<span class="tok-s">"title"</span> required={<span class="tok-k">true</span>} maxLength={<span class="tok-n">80</span>}
@@ -222,31 +215,31 @@
       <div class="panel well">
         <div class="bar-head"><strong>Live Preview · Native Dialog</strong><span>&lt;dialog&gt;</span></div>
         <div class="preview-body">
-          <button class="tre-ui-button" type="button" onclick="document.getElementById('live-demo-dialog').showModal()">Open Bụi Tre Dialog</button>
+          <button class="tre-ui-button" type="button" commandfor="live-demo-dialog" command="show-modal">Open Bụi Tre Dialog</button>
           <dialog id="live-demo-dialog" class="tre-ui-dialog">
             <h3>Native HTML Dialog</h3>
-            <p>Zero third-party modal library. Powered by the browser’s top-layer &lt;dialog&gt; element with Bụi Tre obsidian framing and jade focus accents.</p>
-            <button class="tre-ui-button" type="button" onclick="document.getElementById('live-demo-dialog').close()">Close</button>
+            <p>This dialog uses the browser’s native &lt;dialog&gt; element. Press Escape or choose Close to return to the example.</p>
+            <button class="tre-ui-button" type="button" commandfor="live-demo-dialog" command="close">Close</button>
           </dialog>
         </div>
       </div>
-      <pre><code>&lt;<span class="tok-t">button</span> type=<span class="tok-s">"button"</span> commandfor=<span class="tok-s">"help"</span> command=<span class="tok-s">"show-modal"</span>&gt;Help&lt;/<span class="tok-t">button</span>&gt;
+      <pre tabindex="0"><code>&lt;<span class="tok-t">button</span> type=<span class="tok-s">"button"</span> commandfor=<span class="tok-s">"help"</span> command=<span class="tok-s">"show-modal"</span>&gt;Help&lt;/<span class="tok-t">button</span>&gt;
 &lt;<span class="tok-t">Dialog</span> id=<span class="tok-s">"help"</span> title=<span class="tok-s">"Help"</span> closeLabel=<span class="tok-s">"Close"</span>&gt;
   &lt;<span class="tok-t">p</span>&gt;Choose a note to open its detail.&lt;/<span class="tok-t">p</span>&gt;
 &lt;/<span class="tok-t">Dialog</span>&gt;</code></pre>
 
       <h2 id="theme">Theme the kit</h2>
-      <p>Override <code>--tre-ui-*</code> custom properties in your route CSS. Tre v1.3.0’s Bụi Tre theme pairs obsidian lacquer (<code>#07090A</code>) with living jade (<code>#6EE09A</code>) for primary actions and visible focus rings.</p>
+      <p>Override <code>--tre-ui-*</code> custom properties in your route CSS. Tre v1.3.1’s Bụi Tre theme pairs obsidian lacquer (<code>#080a0c</code>) with living jade (<code>#6EE09A</code>) for primary actions and visible focus rings.</p>
       <div class="panel well">
-        <div class="bar-head"><strong>app.css</strong><span>Bụi Tre v1.3.0 tokens</span></div>
-        <pre><code><span class="tok-k">:root</span> {
-  <span class="tok-t">--tre-ui-bg</span>: <span class="tok-s">#07090A</span>;
+        <div class="bar-head"><strong>app.css</strong><span>Bụi Tre v1.3.1 tokens</span></div>
+        <pre tabindex="0"><code><span class="tok-k">:root</span> {
+  <span class="tok-t">--tre-ui-bg</span>: <span class="tok-s">#080a0c</span>;
   <span class="tok-t">--tre-ui-surface</span>: <span class="tok-s">#0C1011</span>;
   <span class="tok-t">--tre-ui-accent</span>: <span class="tok-s">#6EE09A</span>;
   <span class="tok-t">--tre-ui-border</span>: <span class="tok-s">#1B2423</span>;
 }</code></pre>
       </div>
-      <p><a href="https://github.com/concacotdua/tre-framework/blob/main/packages/ui/ui.view.tsx">Read the v1.3.0 component source ↗</a></p>
+      <p><a href="https://github.com/concacotdua/tre-framework/blob/v1.3.1/packages/ui/ui.view.tsx">Read the v1.3.1 component source ↗</a></p>
 
       <div class="doc-next">
         <span>Inspect measured build sizes, SIMD escaping, and soak telemetry.</span>
@@ -257,17 +250,17 @@
 
   <footer class="site-footer">
     <div class="wrap">
-      <span class="footer-meta"><strong>Tre Framework</strong> · v1.3.0 · MIT</span>
+      <span class="footer-meta"><strong>Tre Framework</strong> · v1.3.1 · MIT</span>
       <nav class="footer-links" aria-label="Footer">
         <a href="./quickstart.html">Quickstart</a>
         <a href="./install.html">Install</a>
-        <a href="./ui.html">Tre UI</a>
-        <a href="./postgres.html">Postgres</a>
+        <a href="./ui.html" aria-current="page">Tre UI</a>
+        <a href="./postgres.html">PostgreSQL</a>
         <a href="./benchmarks.html">Benchmarks</a>
         <a href="./blog/introducing-tre-v0.2.0/">Blog</a>
-        <a href="https://crates.io/crates/tre-cli">crates.io <span aria-hidden="true">↗</span></a>
-        <a href="https://github.com/concacotdua/tre-framework">GitHub <span aria-hidden="true">↗</span></a>
-        <a class="footer-ember" href="https://giong.run/"><span class="ember-dot" aria-hidden="true"></span>Built on Gióng <span aria-hidden="true">↗</span></a>
+        <a href="https://crates.io/crates/tre-cli">crates.io <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+        <a href="https://github.com/concacotdua/tre-framework">GitHub <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+        <a href="https://giong.run/"><span class="ember-dot"></span>Gióng <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
       </nav>
     </div>
   </footer>
