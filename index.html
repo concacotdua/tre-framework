@@ -89,25 +89,32 @@
     <section id="demo" class="wrap spread" aria-labelledby="demo-heading">
       <div>
         <h2 id="demo-heading">Turn off JavaScript.<br>Keep writing.</h2>
-        <p>Watch Tre Dots save a note to PostgreSQL, then see what happens to an invalid form when JavaScript is off.</p>
+        <p>In 26 seconds, watch Tre Dots save a note to PostgreSQL and recover a draft with JavaScript off.</p>
+      </div>
+      <figure>
+        <video id="dots-video" controls playsinline poster="./assets/tre-dots-film.webp" preload="none" width="1440" height="900" aria-label="Tre Dots demo with and without JavaScript">
+          <source src="./assets/tre-dots-film.mp4" type="video/mp4">
+          <source src="./assets/tre-dots-film.webm" type="video/webm">
+          <track kind="captions" src="./assets/tre-dots-film.vtt" srclang="en" label="English">
+        </video>
+        <figcaption><details><summary>Transcript</summary>
+          <p>The Tre logo assembles. With JavaScript on, a user searches for “Launch” and saves “Ready for release” to PostgreSQL. A switch clicks off. The user submits a second note with no title. Tre returns HTTP 422 and keeps the text “This draft survived the server validation error.” The user adds the title “Works with JavaScript off” and saves again. An HTTP 303 redirect opens the saved note. The film ends with “Write TSX. Ship HTML.”</p>
+        </details>
+          <div class="film-links">
+            <a href="./assets/tre-dots-demo.mp4">Original recording</a>
+            <a href="./assets/tre-dots-film.mp4" download>Download MP4</a>
+          </div>
+        </figcaption>
+      </figure>
+      <div>
         <tre-island class="chapters" data-tre-mode="visible" data-tre-module="./assets/chapters.js">
-          <a data-start="0" href="./assets/tre-dots-demo.mp4#t=0"><time>00:00</time> Search and save with JS <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 4.5a.8.8 0 0 1 1.2-.68L20 11.3a.8.8 0 0 1 0 1.4L7.7 20.18a.8.8 0 0 1-1.2-.68Z"/></svg></a>
-          <a data-start="12.35" href="./assets/tre-dots-demo.mp4#t=12.35"><time>00:12</time> Submit without JS <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 4.5a.8.8 0 0 1 1.2-.68L20 11.3a.8.8 0 0 1 0 1.4L7.7 20.18a.8.8 0 0 1-1.2-.68Z"/></svg></a>
-          <a data-start="17.2" href="./assets/tre-dots-demo.mp4#t=17.2"><time>00:17</time> Keep the draft on 422 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 4.5a.8.8 0 0 1 1.2-.68L20 11.3a.8.8 0 0 1 0 1.4L7.7 20.18a.8.8 0 0 1-1.2-.68Z"/></svg></a>
-          <a data-start="21.1" href="./assets/tre-dots-demo.mp4#t=21.1"><time>00:21</time> Follow the 303 redirect <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 4.5a.8.8 0 0 1 1.2-.68L20 11.3a.8.8 0 0 1 0 1.4L7.7 20.18a.8.8 0 0 1-1.2-.68Z"/></svg></a>
+          <a data-start="0" href="./assets/tre-dots-film.mp4#t=0"><time>00:00</time> Search and save with JS <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 4.5a.8.8 0 0 1 1.2-.68L20 11.3a.8.8 0 0 1 0 1.4L7.7 20.18a.8.8 0 0 1-1.2-.68Z"/></svg></a>
+          <a data-start="8.8" href="./assets/tre-dots-film.mp4#t=8.8"><time>00:09</time> Switch JavaScript off <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 4.5a.8.8 0 0 1 1.2-.68L20 11.3a.8.8 0 0 1 0 1.4L7.7 20.18a.8.8 0 0 1-1.2-.68Z"/></svg></a>
+          <a data-start="14.6" href="./assets/tre-dots-film.mp4#t=14.6"><time>00:15</time> Keep the draft on 422 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 4.5a.8.8 0 0 1 1.2-.68L20 11.3a.8.8 0 0 1 0 1.4L7.7 20.18a.8.8 0 0 1-1.2-.68Z"/></svg></a>
+          <a data-start="20.3" href="./assets/tre-dots-film.mp4#t=20.3"><time>00:20</time> Follow the 303 redirect <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 4.5a.8.8 0 0 1 1.2-.68L20 11.3a.8.8 0 0 1 0 1.4L7.7 20.18a.8.8 0 0 1-1.2-.68Z"/></svg></a>
         </tre-island>
         <a class="inline-link" href="./quickstart.html#dots">Build Tre Dots <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
       </div>
-      <figure>
-        <video id="dots-video" controls playsinline poster="./assets/dots.webp" preload="none" width="1440" height="900" aria-label="Tre Dots demo with and without JavaScript">
-          <source src="./assets/tre-dots-demo.mp4" type="video/mp4">
-          <source src="./assets/tre-dots-demo.webm" type="video/webm">
-          <track kind="captions" src="./assets/tre-dots-demo.vtt" srclang="en" label="English">
-        </video>
-        <figcaption><details><summary>Transcript</summary>
-          <p>With JavaScript on, a user filters notes by URL and saves a note. With JavaScript off, submitting an empty title returns HTTP 422 and preserves the draft. Adding a title and submitting returns HTTP 303 and opens the saved note.</p>
-        </details><a href="./assets/tre-dots-demo.mp4" download>Download MP4</a></figcaption>
-      </figure>
     </section>
     <section id="workbench" class="band" aria-labelledby="workbench-heading">
       <div class="wrap">
@@ -164,7 +171,7 @@
       &lt;video id=<span class="tok-s">"dots-video"</span> controls
         src=<span class="tok-s">"/demo.mp4"</span> /&gt;
       &lt;<span class="tok-t">tre-island</span> client:visible=<span class="tok-s">"/chapters.js"</span>&gt;
-        &lt;a href=<span class="tok-s">"/demo.mp4#t=17.2"</span> data-start=<span class="tok-s">"17.2"</span>&gt;
+        &lt;a href=<span class="tok-s">"/demo.mp4#t=14.6"</span> data-start=<span class="tok-s">"14.6"</span>&gt;
           Keep the draft on 422
         &lt;/a&gt;
       &lt;/<span class="tok-t">tre-island</span>&gt;

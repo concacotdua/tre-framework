@@ -1,0 +1,35 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.300
+[Metal pieces click together]
+Tre Dots. One form. Two modes.
+
+00:00:03.300 --> 00:00:05.500
+JavaScript on. Search for “Launch”.
+
+00:00:05.500 --> 00:00:07.633
+[Typing] Write “Ready for release”.
+
+00:00:07.633 --> 00:00:08.800
+Saved to PostgreSQL.
+
+00:00:08.800 --> 00:00:11.433
+[Switch clicks] JavaScript off.
+
+00:00:11.433 --> 00:00:14.600
+[Typing] Submit a draft without a title.
+
+00:00:14.600 --> 00:00:18.000
+HTTP 422. The title is required.
+The draft is still there.
+
+00:00:18.000 --> 00:00:20.266
+Add “Works with JavaScript off” and save.
+
+00:00:20.266 --> 00:00:23.233
+HTTP 303. The saved note opens
+with the original draft intact.
+
+00:00:23.233 --> 00:00:26.000
+[The Tre logo clicks into place]
+Write TSX. Ship HTML.

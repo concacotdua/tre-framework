@@ -291,6 +291,19 @@
   color: var(--muted);
   margin: 1.1rem 0;
 }
+#demo {
+  row-gap: 0;
+}
+#demo > :first-child {
+  align-self: end;
+}
+#demo > :last-child {
+  align-self: start;
+}
+#demo figure {
+  grid-column: 2;
+  grid-row: 1 / 3;
+}
 figure {
   margin: 0;
 }
@@ -306,11 +319,18 @@ video {
   aspect-ratio: 1.6;
   object-fit: contain;
 }
+.film-links,
 figcaption {
   display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem 1.2rem;
+}
+figcaption details[open] {
+  flex-basis: 100%;
+}
+figcaption {
   align-items: baseline;
   justify-content: space-between;
-  gap: 1.2rem;
   margin-top: 1rem;
 }
 summary,
@@ -330,7 +350,7 @@ figcaption a:hover {
 }
 .chapters {
   display: block;
-  margin: 1.6rem 0 0.8rem;
+  margin: 0.5rem 0 0.8rem;
 }
 .chapters a {
   text-decoration: none;
@@ -576,6 +596,10 @@ h3 + .measure i {
   .wb-panel {
     grid-template-columns: minmax(0, 1fr);
     gap: 2rem;
+  }
+  #demo figure {
+    grid-area: auto;
+    margin-bottom: 1rem;
   }
   .spread p,
   .wb-info p {
