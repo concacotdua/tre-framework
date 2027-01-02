@@ -53,3 +53,17 @@ test("bootIslands mounts load & spa immediately and defers idle islands", async 
   const second = await mountIsland(elLoad, importer);
   assert.equal(second, false);
 });
+
+test("an incomplete island can retry without running duplicate mounts", async () => {
+  const host = fakeElement({ "data-tre-module": "/counter.js" });
+  await assert.rejects(mountIsland(host, async () => ({})), /must export mount/);
+  assert.equal(host.getAttribute("data-tre-mounted"), null);
+
+  let mounted = 0;
+  const load = async () => ({ mount: () => { mounted++; } });
+  const first = mountIsland(host, load);
+  assert.equal(await mountIsland(host, load), false);
+  assert.equal(await first, true);
+  assert.equal(mounted, 1);
+  assert.equal(host.getAttribute("data-tre-mounted"), "1");
+});

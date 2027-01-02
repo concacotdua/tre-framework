@@ -20,9 +20,9 @@
 
 ---
 
-## Tre v0.3.0 candidate
+## Tre v1.3.1
 
-[Release draft](docs/launch/RELEASE_NOTES_0.3.0.md) · [Current release v0.2.0](https://github.com/concacotdua/tre-framework/releases/tag/v0.2.0)
+[Releases](https://github.com/concacotdua/tre-framework/releases) · [Changelog](CHANGELOG.md)
 
 * **HTML-first forms and routes** work with JavaScript disabled. The optional `@tre/headless` layer adds progressive interactions. Search URLs, `422` draft recovery, and `303` redirects use native HTTP.
 * **SSE Live Regions** update read-only HTML fragments from PostgreSQL `LISTEN/NOTIFY`. Tre renders the fragment once and shares the payload across TCP HTTP/1 streams through Gióng.
@@ -53,6 +53,14 @@ See the complete 36-line real-time PostgreSQL starter in [`examples/tre-live-boa
 
 ## Run locally
 
+```sh
+cargo install tre-cli --version 1.3.1 --locked
+tre-cli --version
+```
+
+Cargo installs `tre-cli`. Use it in place of `tre` in the commands below,
+or install the `tre` binary from a release archive.
+
 Install Rust and Bun. On macOS, install Xcode Command Line Tools.
 Clone with submodules and build the CLI from source:
 
@@ -71,12 +79,12 @@ Set `TRE_DATABASE_URL` to a disposable PostgreSQL database you control, run the 
 
 ```sh
 tre migrate --file migrations/001_notes.sql
-tre check src/routes
-tre build src/routes dist
-tre serve dist 127.0.0.1:8080
+tre migrate --file migrations/002_sessions.sql
+tre auth create you@example.com
+TRE_AUTH_LOCAL_HTTP=1 TRE_AUTH_AFTER_LOGIN=/notes tre dev src/routes
 ```
 
-Open `http://127.0.0.1:8080/notes`, save a note, and open its detail route.
+Open `http://127.0.0.1:8080/login`, sign in, save a note, and open its detail route.
 For live editing use `tre dev --inspect`. macOS uses Gióng’s `kqueue` driver. Linux release archives default to `epoll` and can use `io_uring` on supported hosts. See [Installation](docs/INSTALL.md).
 
 ---

@@ -5,6 +5,13 @@ All notable changes to Tre Framework are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.1]
+
+### Fixed
+- Generate the minimal starter's CLI pin from the running binary's version.
+- Match the Gióng submodule and CLI diagnostics to the exact Gióng 1.6.45 dependency pin.
+- Load and mount client islands on routes that declare a module, with server-rendered fallback content when JavaScript is disabled.
+
 ## [1.3.0] - 2027-01-02
 
 ### Added

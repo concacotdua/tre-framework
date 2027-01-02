@@ -2,7 +2,7 @@ name: Tre Fast CI Gate
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'prepare/v1.3.1']
   pull_request:
     branches: [main]
 

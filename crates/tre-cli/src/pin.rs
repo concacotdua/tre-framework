@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 use tre_router::media::MediaMountConfig;
 
 pub const CLI_VERSION: &str = env!("CARGO_PKG_VERSION");
-pub const RUNTIME_VERSION: &str = "1.6.42";
+pub const RUNTIME_VERSION: &str = "1.6.45";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SecurityConfig {

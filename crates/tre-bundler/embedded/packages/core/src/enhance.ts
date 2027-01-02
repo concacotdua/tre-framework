@@ -70,7 +70,7 @@ async function swapHtml(
   if (!release || release !== nextDoc.querySelector(RELEASE)?.getAttribute("content") || !nextRoot || !curRoot) {
     return false;
   }
-  for (const runtime of ["script[data-tre-headless-runtime]", "script[data-tre-live-runtime]"]) {
+  for (const runtime of ["script[data-tre-headless-runtime]", "script[data-tre-live-runtime]", "script[data-tre-island-runtime]"]) {
     if (document.querySelector(runtime)?.getAttribute("src") !== nextDoc.querySelector(runtime)?.getAttribute("src")) {
       return false;
     }

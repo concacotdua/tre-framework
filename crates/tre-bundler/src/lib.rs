@@ -225,6 +225,15 @@ pub fn bundle_routes(modules: &[CompiledRouteModule], opts: BundleOptions) -> Bu
         let script = tre_compiler::transpile_minified_ts_to_esm("headless.ts", source).unwrap_or_default();
         assets.insert("/_tre/headless.js".into(), script.into_bytes());
     }
+    if modules.iter().any(|route| aot_uses_islands(&route.output.aot_components)) {
+        let source = concat!(
+            include_str!("../embedded/packages/core/src/islands.ts"),
+            "\n",
+            include_str!("islands_boot.ts"),
+        );
+        let script = tre_compiler::transpile_minified_ts_to_esm("islands.ts", source).unwrap_or_default();
+        assets.insert("/_tre/islands.js".into(), script.into_bytes());
+    }
     if modules.iter().any(|route| route.output.aot_components.iter().any(|component| {
         component.ops.iter().any(|op| matches!(op, tre_core::TemplateOp::LiveRegion { .. }))
     })) {
@@ -455,6 +464,10 @@ pub fn aot_uses_enhance(components: &[tre_core::AotComponent]) -> bool {
 
 pub fn aot_uses_headless(components: &[tre_core::AotComponent]) -> bool {
     components_use_attr(components, &["data-tre-headless"])
+}
+
+pub fn aot_uses_islands(components: &[tre_core::AotComponent]) -> bool {
+    components_use_attr(components, &["data-tre-module"])
 }
 
 pub fn aot_uses_flash(components: &[tre_core::AotComponent]) -> bool {

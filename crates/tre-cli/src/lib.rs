@@ -34,7 +34,7 @@ use serde_json::{json, Value};
 pub use tre_bundler::style_delivery::StyleDelivery;
 use tre_bundler::style_delivery::{inline_css_text, plan_inline_styles, validate_inline_styles};
 use tre_bundler::{
-    aot_uses_enhance, aot_uses_flash, aot_uses_headless, bundle_routes, gzip_bytes, version_release_assets_for_routes, BundleArtifact, BundleOptions,
+    aot_uses_enhance, aot_uses_flash, aot_uses_headless, aot_uses_islands, bundle_routes, gzip_bytes, version_release_assets_for_routes, BundleArtifact, BundleOptions,
     CompiledRouteModule, PAGE_QRL_REGISTRY_ID,
 };
 use tre_compiler::compile_module_with_source_maps;
@@ -664,6 +664,9 @@ impl ProjectGeneration {
         if bundle.assets.get("/_tre/headless.js").is_some_and(Vec::is_empty) {
             return Err(vec![TreError::from_code(TreCode::Q0104, "headless enhancement failed to compile")]);
         }
+        if bundle.assets.get("/_tre/islands.js").is_some_and(Vec::is_empty) {
+            return Err(vec![TreError::from_code(TreCode::Q0104, "client island loader failed to compile")]);
+        }
         let kernel_path = if version_assets {
             version_release_assets_for_routes(&mut bundle).map_err(|error| vec![error])?
         } else {
@@ -793,6 +796,11 @@ impl ProjectGeneration {
                     TreError::from_code(TreCode::Q0104, format!("release route `{pattern}` is missing the headless asset"))
                 })?;
                 head_extra.push_str(&format!(r#"<script type="module" data-tre-headless-runtime src="{headless_url}"></script>"#));
+            }
+            if let Some(url) = self.kernel_sibling("islands.js").filter(|_| {
+                page.is_some_and(|page| aot_uses_islands(std::slice::from_ref(page)))
+            }) {
+                head_extra.push_str(&format!(r#"<script type="module" data-tre-island-runtime src="{url}"></script>"#));
             }
             let mut regions = self.bundle.manifest.live_regions.iter().filter(|region| region.route == *pattern).peekable();
             if regions.peek().is_some() {

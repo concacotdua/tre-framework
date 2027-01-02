@@ -20,7 +20,10 @@ const POSTGRES: &[(&str, &str)] = &[
 
 const MINIMAL: &[(&str, &str)] = &[
     (".gitignore", "dist/\n.tre/\n*.log\n"),
-    ("tre.toml", "[tre]\ncli = \"1.2.0\"\n\n[security]\nenabled = true\n"),
+    (
+        "tre.toml",
+        concat!("[tre]\ncli = \"", env!("CARGO_PKG_VERSION"), "\"\n\n[security]\nenabled = true\n"),
+    ),
     (
         "src/routes/index.tsx",
         "export default function Home() {\n  return (\n    <main>\n      <h1>Tre Framework</h1>\n      <p>Server-first TSX on Gióng with hybrid client islands.</p>\n    </main>\n  );\n}\n",

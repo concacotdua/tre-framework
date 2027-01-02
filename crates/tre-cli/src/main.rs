@@ -250,7 +250,7 @@ fn main() {
             }
         }
         _ => {
-            println!("Tre Framework CLI (`tre`)\nUsage:\n  tre --version\n  tre init <new-app-dir>\n  tre dev [--inspect] [--mcp <addr>] [routes_dir] [addr]\n  tre serve <out_dir> [addr] [task-board]\n  tre migrate --file <migration.sql>\n  tre migrate task-board\n  tre auth create <email> [--password-stdin]\n  tre check <routes_dir>\n  tre typegen [routes_dir] [out_file]\n  tre doctor --no-js [routes_dir]\n  tre build [routes_dir] [out_dir] [--css=inline-small|--css=external] [--docker]\n  tre explain <TRE-Qxxxx>\n  tre gen-docs [out_dir]\n  tre llms-txt\n\nSet TRE_MCP_ADDR and TRE_MCP_TOKEN to enable the release MCP listener.");
+            println!("Tre Framework CLI (`tre`)\nUsage:\n  tre --version\n  tre init <new-app-dir> [--template minimal|postgres]\n  tre dev [--inspect] [--mcp <addr>] [routes_dir] [addr]\n  tre serve <out_dir> [addr] [task-board]\n  tre migrate --file <migration.sql>\n  tre migrate task-board\n  tre auth create <email> [--password-stdin]\n  tre check <routes_dir>\n  tre typegen [routes_dir] [out_file]\n  tre test [routes_dir]\n  tre doctor --no-js [routes_dir]\n  tre build [routes_dir] [out_dir] [--css=inline-small|--css=external] [--docker]\n  tre explain <TRE-Qxxxx>\n  tre gen-docs [out_dir]\n  tre llms-txt\n\nSet TRE_MCP_ADDR and TRE_MCP_TOKEN to enable the release MCP listener.");
         }
     }
 }

@@ -1,4 +1,22 @@
-# Install Tre 0.2.0
+# Install Tre 1.3.1
+
+## Install with Cargo
+
+```sh
+cargo install tre-cli --version 1.3.1 --locked
+tre-cli --version
+```
+
+Cargo installs the command as `tre-cli`. The prebuilt archives use `tre`.
+
+## Client islands
+
+Use a literal same-origin URL for the module and serve that file as JavaScript
+from your app origin. For example, `<tre-island client:load="/chart.js">Chart
+summary</tre-island>` renders the summary on the server. The module at
+`/chart.js` exports `mount(host, props)` to enhance the element in the browser.
+Without JavaScript, the summary stays visible. Use `client:visible` to defer
+the import until the island is in view, or `client:idle` to wait for idle time.
 
 ## macOS development from source
 
@@ -83,7 +101,7 @@ sudo apt-get install ca-certificates libgcc-s1 libssl3
 For example, to install the `linux-arm64` archive into your own account:
 
 ```sh
-archive=tre-0.2.0-linux-arm64.tar.gz
+archive=tre-1.3.1-linux-arm64.tar.gz
 sha256sum -c "$archive.sha256"
 tar -xzf "$archive"
 install -d "$HOME/.local/bin"
@@ -98,12 +116,14 @@ Create an app in a new directory. Set `TRE_DATABASE_URL` to a PostgreSQL databas
 tre init tre-dots
 cd tre-dots
 tre migrate --file migrations/001_notes.sql
-tre check src/routes
-tre build src/routes dist
-GIONG_DRIVER=epoll TRE_REQUIRE_DATABASE=1 tre serve dist 127.0.0.1:8080
+tre migrate --file migrations/002_sessions.sql
+tre auth create you@example.com
+tre doctor --no-js src/routes
+tre build --docker
+TRE_AUTH_LOCAL_HTTP=1 TRE_AUTH_AFTER_LOGIN=/notes GIONG_DRIVER=epoll TRE_REQUIRE_DATABASE=1 tre serve dist 127.0.0.1:8080
 ```
 
-Open `http://127.0.0.1:8080/notes` to add a note and follow its detail link. The starter is a local smoke app with no accounts. Add authentication and access controls in any deployment that handles private data. The generated README also covers OCI packaging and running its migration from the image.
+Sign in at `http://127.0.0.1:8080/login` and add a note. The migration role needs access to install `pgcrypto`. Terminate HTTPS at the reverse proxy for a container deployment and omit `TRE_AUTH_LOCAL_HTTP` so session cookies use the production policy. The generated README covers migrations and container packaging.
 
 Production builds use a compile-time small-CSS plan by default. Tre inlines at most 4 KiB of conservative, self-contained CSS per document, preserves stylesheet order, retains immutable original CSS assets for cache/rollback, and omits the unused snapshot encoder from the generated release browser kernel. URL-bearing, quoted, escaped, raw-text-sensitive or otherwise unsupported CSS remains external. Use `tre build src/routes dist --css=external` for a strict external-only deployment (including legacy CSP policies). If deploying a CSP with inline CSS, collect the exact `csp_sha256` values in each route's `inline_styles` in `tre-manifest.json` and include the quoted hash sources in `style-src`; no unsafe-inline permission is required. Enhanced navigation reuses identical inline style sets and falls back to full document navigation on a changed inline set to receive the destination CSP. The public TypeScript snapshot codec API remains complete, and older release artifacts are still supported by the new CLI.
 

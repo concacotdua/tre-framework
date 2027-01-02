@@ -16,7 +16,7 @@ members = [
 exclude = ["Giong", "bench"]
 
 [workspace.package]
-version = "1.3.0"
+version = "1.3.1"
 edition = "2021"
 license = "MIT"
 repository = "https://github.com/concacotdua/tre-framework"
@@ -26,23 +26,23 @@ keywords = ["web", "tsx", "ssr", "io-uring", "giong"]
 categories = ["web-programming::http-server"]
 
 [workspace.dependencies]
-giong = { version = "1.6.37", path = "Giong" }
-giong-http = { version = "1.6.37", path = "Giong/giong-http" }
-giong-web = { version = "1.6.37", path = "Giong/giong-web", features = ["serde", "tls"] }
-giong-tls = { version = "1.6.37", path = "Giong/giong-tls" }
-giong-redis = { version = "1.6.37", path = "Giong/giong-redis" }
-giong-postgres = { version = "1.6.37", path = "Giong/giong-postgres", features = ["listen"] }
-giong-mcp = { version = "1.6.37", path = "Giong/giong-mcp" }
-giong-quic = { version = "1.6.37", path = "Giong/giong-quic" }
-giong-grpc = { version = "1.6.37", path = "Giong/giong-grpc" }
+giong = { version = "=1.6.45", path = "Giong" }
+giong-http = { version = "=1.6.45", path = "Giong/giong-http" }
+giong-web = { version = "=1.6.45", path = "Giong/giong-web", features = ["serde", "tls"] }
+giong-tls = { version = "=1.6.45", path = "Giong/giong-tls" }
+giong-redis = { version = "=1.6.45", path = "Giong/giong-redis" }
+giong-postgres = { version = "=1.6.45", path = "Giong/giong-postgres", features = ["listen"] }
+giong-mcp = { version = "=1.6.45", path = "Giong/giong-mcp" }
+giong-quic = { version = "=1.6.45", path = "Giong/giong-quic" }
+giong-grpc = { version = "=1.6.45", path = "Giong/giong-grpc" }
 
 serde = { version = "1.0.200", features = ["derive"] }
 serde_json = "1.0.100"
 
-tre-core = { version = "1.3.0", path = "crates/tre-core" }
-tre-compiler = { version = "1.3.0", path = "crates/tre-compiler" }
-tre-bundler = { version = "1.3.0", path = "crates/tre-bundler" }
-tre-ssr = { version = "1.3.0", path = "crates/tre-ssr" }
-tre-router = { version = "1.3.0", path = "crates/tre-router" }
-tre-live = { version = "1.3.0", path = "crates/tre-live" }
-tre-mcp = { version = "1.3.0", path = "crates/tre-mcp" }
+tre-core = { version = "1.3.1", path = "crates/tre-core" }
+tre-compiler = { version = "1.3.1", path = "crates/tre-compiler" }
+tre-bundler = { version = "1.3.1", path = "crates/tre-bundler" }
+tre-ssr = { version = "1.3.1", path = "crates/tre-ssr" }
+tre-router = { version = "1.3.1", path = "crates/tre-router" }
+tre-live = { version = "1.3.1", path = "crates/tre-live" }
+tre-mcp = { version = "1.3.1", path = "crates/tre-mcp" }
