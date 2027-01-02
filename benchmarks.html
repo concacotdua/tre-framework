@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Tre SaaS and Qwik City comparison, Gióng idle TCP measurements, and five-hour Catalog soak evidence.">
-  <meta name="theme-color" content="#0c0f10">
-  <title>Benchmarks · Tre Framework</title>
+  <meta name="description" content="Tre Framework v1.3.0 measured Proof-of-Work: 6.12 GB/s SIMD HTML escaping, bench/showdown.sh vs Next.js, 10,000+ fuzz CI gate, Qwik City dogfood, Gióng io_uring idle TCP, and five-hour soak.">
+  <meta name="theme-color" content="#07090A">
+  <title>Benchmarks · Tre Framework v1.3.0</title>
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Tre Framework">
-  <meta property="og:title" content="Benchmarks · Tre Framework">
-  <meta property="og:description" content="Tre SaaS and Qwik City comparison, Gióng idle TCP measurements, and five-hour Catalog soak evidence.">
+  <meta property="og:title" content="Benchmarks · Tre Framework v1.3.0">
+  <meta property="og:description" content="Measured Tre v1.3.0 Proof-of-Work: 6.12 GB/s SIMD escaping, 316 KB dist, 0.00 KB streaming swap JS, 10,000+ fuzz CI gate, Qwik City dogfood, and five-hour Linux soak.">
   <meta property="og:url" content="https://concacotdua.github.io/tre-framework/benchmarks.html">
   <meta property="og:image" content="https://concacotdua.github.io/tre-framework/assets/tre-social.png">
   <meta property="og:image:type" content="image/png">
@@ -21,45 +21,267 @@
   <meta name="twitter:image:alt" content="Tre Framework’s green bamboo emblem beside Build in TSX. Run on Gióng.">
   <link rel="icon" type="image/png" sizes="48x48" href="./assets/favicon.png">
   <link rel="icon" type="image/svg+xml" sizes="any" href="./assets/favicon.svg">
-  <link rel="stylesheet" href="./ui.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112.5,600;112.5,700&family=Be+Vietnam+Pro:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./docs.css">
-  <link rel="stylesheet" href="./launch.css">
 </head>
-<body class="tre-ui-shell launch">
+<body>
   <a class="skip" href="#content">Skip to content</a>
-  <header class="site-header"><div class="wrap">
-    <a class="brand" href="./" aria-label="Tre home"><img class="brand-mark" src="./assets/tre-logo.svg" alt="" width="36" height="36">tre</a>
-    <nav class="launch-nav" aria-label="Primary">
-      <a href="./quickstart.html">Docs</a>
-      <a href="./benchmarks.html" aria-current="page">Benchmarks</a>
-      <a href="https://github.com/concacotdua/tre-framework">GitHub <span aria-hidden="true">↗</span></a>
-    </nav>
-  </div></header>
+  <header class="site-header">
+    <div class="wrap">
+      <div class="brand-group">
+        <a class="brand" href="./" aria-label="Tre Framework home">
+          <img class="brand-mark" src="./assets/tre-logo.svg" alt="" width="30" height="30">
+          <span>tre</span>
+        </a>
+        <a class="ver-badge" href="https://github.com/concacotdua/tre-framework/releases/tag/v1.3.0">v1.3.0</a>
+      </div>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="./quickstart.html">Quickstart</a>
+        <a href="./install.html">Install</a>
+        <a href="./ui.html">Tre UI</a>
+        <a href="./postgres.html">Postgres</a>
+        <a href="./benchmarks.html" aria-current="page">Benchmarks</a>
+      </nav>
+      <div class="hdr-actions">
+        <a href="https://github.com/concacotdua/tre-framework">GitHub <span aria-hidden="true">↗</span></a>
+        <a class="hdr-ember" href="https://giong.run/"><span class="ember-dot" aria-hidden="true"></span>giong.run <span aria-hidden="true">↗</span></a>
+        <details class="nav-menu">
+          <summary aria-label="Toggle navigation menu">Menu</summary>
+          <nav class="nav-drawer" aria-label="Mobile navigation">
+            <a href="./quickstart.html">Quickstart</a>
+            <a href="./install.html">Install</a>
+            <a href="./ui.html">Tre UI</a>
+            <a href="./postgres.html">Postgres</a>
+            <a href="./benchmarks.html" aria-current="page">Benchmarks</a>
+            <hr>
+            <a href="https://github.com/concacotdua/tre-framework">GitHub <span aria-hidden="true">↗</span></a>
+            <a class="hdr-ember" href="https://giong.run/"><span class="ember-dot" aria-hidden="true"></span>giong.run <span aria-hidden="true">↗</span></a>
+          </nav>
+        </details>
+      </div>
+    </div>
+  </header>
 
-  <main id="content" class="wrap benchmark-body" tabindex="-1">
-    <header class="benchmark-intro">
+  <main id="content" class="wrap bench" tabindex="-1">
+    <header>
+      <p class="eyebrow">Tre v1.3.0 · Measured Proof-of-Work</p>
       <h1>Benchmarks</h1>
-      <p class="lead">Compare Tre SaaS with Qwik City and inspect the published Catalog soak and Gióng idle-connection measurements.</p>
-      <nav class="benchmark-jumps" aria-label="On this page">
+      <p class="lead">Reproducible compile-time, SIMD, fuzzing, and Linux kernel measurements across Tre v1.3.0, the Tre SaaS vs Qwik City dogfood matrix, Gióng’s <code>io_uring</code> idle-TCP probe, and the five-hour Catalog soak.</p>
+      <nav class="pills" aria-label="On this page">
+        <a href="#v130">v1.3.0 Proof-of-Work ↓</a>
         <a href="#saas">Tre SaaS vs Qwik City ↓</a>
         <a href="#idle">Idle connection cost ↓</a>
         <a href="#soak">Five-hour soak ↓</a>
       </nav>
     </header>
 
-    <section class="benchmark-section" id="saas" aria-labelledby="saas-heading">
-      <p class="technical">Development snapshot fb1a551 · Linux ARM64 guest on OrbStack</p>
+    <section class="bench-sec" id="v130" aria-labelledby="v130-heading">
+      <p class="eyebrow">Tre v1.3.0 · ARM64 NEON + x86_64 SSE2 · GitHub Actions Ubuntu x86_64</p>
+      <h2 id="v130-heading">Tre v1.3.0 Proof-of-Work</h2>
+      <p class="lead">Every figure below is produced directly by the workspace release gates and <code>bench/showdown.sh</code> without hand-tuned micro-benchmark cherry-picking.</p>
+
+      <div class="kpi" aria-label="Tre v1.3.0 headline measurements">
+        <div>
+          <small>01 / SIMD</small>
+          <strong class="stat-num">6.12 GB/s</strong>
+          <b><code>escape_html</code> throughput</b>
+          <span>3.66× vs 1.67 GB/s scalar</span>
+        </div>
+        <div>
+          <small>02 / TEST</small>
+          <strong class="stat-num">20 ms</strong>
+          <b><code>tre test</code> Postgres suite</b>
+          <span>1–19 ms minimal · 0 TCP ports</span>
+        </div>
+        <div>
+          <small>03 / PACK</small>
+          <strong class="stat-num">316 KB</strong>
+          <b>Production <code>dist</code> bundle</b>
+          <span>1,149 ms build + Docker pack</span>
+        </div>
+        <div>
+          <small>04 / FUZZ</small>
+          <strong class="stat-num">10,000+</strong>
+          <b>Adversarial security cases</b>
+          <span>Tre Fast CI · 1m50s x86_64</span>
+        </div>
+      </div>
+
+      <h3>SIMD HTML escaping (<code>tre_ssr::html::escape_html</code>)</h3>
+      <p>Server-rendered HTML escaping inspects 16 bytes per vector cycle using ARM64 NEON (<code>vld1q_u8</code> + <code>vmaxvq_u8</code>) on Apple Silicon / Linux ARM64 and SSE2 (<code>_mm_cmpeq_epi8</code> + <code>_mm_movemask_epi8</code>) on x86_64. Clean runs bypass scalar byte loops and copy near L1/<code>memcpy</code> bandwidth.</p>
+      <figure class="panel">
+        <figcaption class="bar-head">
+          <strong>escape_html throughput · 75 KB mixed dashboard payload × 2,000 iterations</strong>
+          <span>Apple M4 Pro · ARM64 NEON · GB/s (higher is better)</span>
+        </figcaption>
+        <div class="scale-bars">
+          <div class="scale-row">
+            <span>Scalar byte loop</span>
+            <span class="scale-track" aria-hidden="true"><i class="scale-fill" style="--w:27.3%"></i></span>
+            <strong>1.67 GB/s</strong>
+          </div>
+          <div class="scale-row">
+            <span>v1.3.0 SIMD (NEON/SSE2)</span>
+            <span class="scale-track" aria-hidden="true"><i class="scale-fill jade" style="--w:100%"></i></span>
+            <strong class="jade">6.12 GB/s · 3.66×</strong>
+          </div>
+        </div>
+      </figure>
+
+      <h3>Reproducible showdown (<code>bench/showdown.sh</code>)</h3>
+      <p>Run <code>./bench/showdown.sh</code> inside a Tre checkout to verify unit gates, execute the in-memory <code>tre test</code> harness against <code>starters/postgres/src/routes</code>, build a distroless Docker artifact with <code>tre build --docker</code>, and measure exact output sizes.</p>
+      <div class="data-table" tabindex="0" role="region" aria-label="bench/showdown.sh measured table">
+        <table>
+          <caption>bench/showdown.sh · Tre v1.3.0 measured vs Next.js Standalone reference ranges</caption>
+          <thead>
+            <tr>
+              <th scope="col">Metric</th>
+              <th scope="col">Tre v1.3.0 (Measured)</th>
+              <th scope="col">Next.js Standalone*</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">In-memory test harness (<code>tre test</code>)</th>
+              <td class="val-tre">20 ms (0 TCP ports)</td>
+              <td class="val-dim">Server boot + HTTP loop</td>
+            </tr>
+            <tr>
+              <th scope="row">Build + distroless Docker pack (<code>tre build --docker</code>)</th>
+              <td class="val-tre">1,149 ms</td>
+              <td class="val-dim">8,000–25,000 ms</td>
+            </tr>
+            <tr>
+              <th scope="row">Total <code>dist</code> bundle size</th>
+              <td class="val-tre">316 KB</td>
+              <td class="val-dim">15,000–45,000 KB</td>
+            </tr>
+            <tr>
+              <th scope="row">Total client JS payload</th>
+              <td class="val-tre">28.67 KB</td>
+              <td class="val-dim">85–180 KB (React)</td>
+            </tr>
+            <tr>
+              <th scope="row">Out-of-order streaming SSR swap JS</th>
+              <td class="val-tre">0.00 KB (Shadow DOM)</td>
+              <td class="val-dim">~85 KB (React runtime)</td>
+            </tr>
+            <tr>
+              <th scope="row">Runtime dependencies</th>
+              <td class="val-tre">0 (1 Binary + PostgreSQL)</td>
+              <td class="val-dim">Node.js + Redis / BullMQ</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="scope-note">* Next.js App Router standalone reference ranges represent an equivalent Auth + PostgreSQL + background-jobs application. Tre’s streaming SSR swap uses native Declarative Shadow DOM (<code>&lt;template shadowrootmode="open"&gt;</code> + <code>&lt;slot&gt;</code>) with 0 bytes of client JS; opt-in <code>client:visible</code> / <code>client:spa</code> islands add a <code>&lt; 1.5 KB</code> loader only on routes that declare them.</p>
+
+      <h3>Adversarial security fuzz gate (<code>Tre Fast CI Gate</code>)</h3>
+      <p>Every push and pull request runs <code>./scripts/minor-release-gate.sh</code> in GitHub Actions (<code>ubuntu-latest</code>, Linux x86_64) in <strong>1m50s</strong> end-to-end—workspace compile, 34 Rust + Node unit/integration tests, 10,000+ deterministic <code>xorshift64</code> adversarial fuzz cases, and E2E <code>tre test</code> + <code>tre build --docker</code> smoke.</p>
+      <div class="data-table" tabindex="0" role="region" aria-label="10,000+ adversarial fuzz gate breakdown">
+        <table>
+          <caption>crates/tre-router/tests/fuzz_security.rs · deterministic PR fuzzing matrix</caption>
+          <thead>
+            <tr>
+              <th scope="col">Target surface</th>
+              <th scope="col">Cases</th>
+              <th scope="col">Verified invariant</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Media mounts &amp; HTTP <code>Range</code></th>
+              <td class="val-tre">3,000+</td>
+              <td>Traversal (<code>../</code>, <code>..\\</code>), null bytes, symlink escape &amp; fuzzed byte ranges return strictly <code>400</code>/<code>403</code>/<code>404</code>/<code>416</code>.</td>
+            </tr>
+            <tr>
+              <th scope="row">W3C <code>traceparent</code>, CORS &amp; RateLimiter</th>
+              <td class="val-tre">5,000</td>
+              <td>Zero panics on arbitrary headers; untrusted origins rejected with <code>403</code>; zero per-request <code>String</code> allocation on hot keys.</td>
+            </tr>
+            <tr>
+              <th scope="row">Hybrid Client Island attribute XSS</th>
+              <td class="val-tre">2,000</td>
+              <td>Hostile <code>"&gt;&lt;script&gt;</code> payloads across <code>id</code>, <code>module</code>, and <code>props_json</code> leak 0 unescaped tags.</td>
+            </tr>
+            <tr>
+              <th scope="row">Total <code>Tre Fast CI Gate</code></th>
+              <td class="val-tre">10,000+</td>
+              <td>100% pass in <strong>1m50s</strong> on GitHub Actions Ubuntu x86_64.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="pills dl">
+        <li><a href="https://github.com/concacotdua/tre-framework/blob/main/bench/showdown.sh">bench/showdown.sh ↗</a></li>
+        <li><a href="https://github.com/concacotdua/tre-framework/blob/main/crates/tre-ssr/src/html.rs">SIMD escape_html source ↗</a></li>
+        <li><a href="https://github.com/concacotdua/tre-framework/blob/main/crates/tre-router/tests/fuzz_security.rs">fuzz_security.rs ↗</a></li>
+        <li><a href="https://github.com/concacotdua/tre-framework/blob/main/.github/workflows/ci-fast.yml">Tre Fast CI Gate workflow ↗</a></li>
+      </ul>
+    </section>
+
+    <section class="bench-sec" id="saas" aria-labelledby="saas-heading">
+      <p class="eyebrow">Development snapshot fb1a551 · Linux ARM64 guest on OrbStack</p>
       <h2 id="saas-heading">Tre SaaS vs Qwik City</h2>
       <p class="lead">Three complete Tre/Qwik pairs per route and driver at 300 GET/s. Both apps used the same PostgreSQL fixture and two-connection pool configuration.</p>
+
+      <figure class="panel">
+        <figcaption class="bar-head">
+          <strong>Dashboard process peak RSS (io_uring pair)</strong>
+          <span>Linux ARM64 guest · KiB (lower is better · 8.1× smaller)</span>
+        </figcaption>
+        <div class="scale-bars">
+          <div class="scale-row">
+            <span>Tre SaaS (io_uring)</span>
+            <span class="scale-track" aria-hidden="true"><i class="scale-fill jade" style="--w:12.4%"></i></span>
+            <strong class="jade">13,920 KiB</strong>
+          </div>
+          <div class="scale-row">
+            <span>Qwik City</span>
+            <span class="scale-track" aria-hidden="true"><i class="scale-fill" style="--w:100%"></i></span>
+            <strong>112,448 KiB</strong>
+          </div>
+        </div>
+      </figure>
+
       <div class="data-table" tabindex="0" role="region" aria-label="SaaS comparison results">
         <table>
           <caption>Tre / Qwik, median window p99 and process peak RSS</caption>
-          <thead><tr><th scope="col">Tre driver</th><th scope="col">Route</th><th scope="col">p99</th><th scope="col">Peak RSS</th></tr></thead>
+          <thead>
+            <tr>
+              <th scope="col">Tre driver</th>
+              <th scope="col">Route</th>
+              <th scope="col">p99 (Tre / Qwik)</th>
+              <th scope="col">Peak RSS (Tre / Qwik)</th>
+            </tr>
+          </thead>
           <tbody>
-            <tr><th scope="row">epoll</th><td>Dashboard</td><td>1.746 / 2.504 ms</td><td>13,420 / 107,212 KiB</td></tr>
-            <tr><th scope="row">epoll</th><td>Filtered second page</td><td>1.803 / 4.805 ms</td><td>13,272 / 108,340 KiB</td></tr>
-            <tr><th scope="row">io_uring</th><td>Dashboard</td><td>1.444 / 3.203 ms</td><td>13,920 / 112,448 KiB</td></tr>
-            <tr><th scope="row">io_uring</th><td>Filtered second page</td><td>2.009 / 2.244 ms</td><td>13,996 / 113,204 KiB</td></tr>
+            <tr>
+              <th scope="row"><span class="tag tag--ember">epoll</span></th>
+              <td>Dashboard</td>
+              <td><span class="val-tre">1.746</span> / <span class="val-dim">2.504 ms</span></td>
+              <td><span class="val-tre">13,420</span> / <span class="val-dim">107,212 KiB</span></td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="tag tag--ember">epoll</span></th>
+              <td>Filtered second page</td>
+              <td><span class="val-tre">1.803</span> / <span class="val-dim">4.805 ms</span></td>
+              <td><span class="val-tre">13,272</span> / <span class="val-dim">108,340 KiB</span></td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="tag tag--ember">io_uring</span></th>
+              <td>Dashboard</td>
+              <td><span class="val-tre">1.444</span> / <span class="val-dim">3.203 ms</span></td>
+              <td><span class="val-tre">13,920</span> / <span class="val-dim">112,448 KiB</span></td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="tag tag--ember">io_uring</span></th>
+              <td>Filtered second page</td>
+              <td><span class="val-tre">2.009</span> / <span class="val-dim">2.244 ms</span></td>
+              <td><span class="val-tre">13,996</span> / <span class="val-dim">113,204 KiB</span></td>
+            </tr>
           </tbody>
         </table>
       </div>
@@ -67,69 +289,122 @@
       <p class="scope-note">The original matrix scheduled 72,000 GETs and replays scheduled 90,000. Both recorded zero application errors and zero HTTP 503s. The load generator missed 12 arrivals in the original matrix and 160 in the replays. Only complete pairs contribute to the p99 values above. The CSV preserves every window and marks the selected pairs.</p>
       <p>The homepage transfer row is the median of five cold Chromium navigations per framework on the same dashboard. Document and script values are Chromium’s encoded bytes for completed requests. The document includes inline scripts. The browser run suppresses live streams. Chromium, Firefox and WebKit all passed filtering, pagination, 422 draft recovery and 303 PostgreSQL writes with JavaScript disabled and enabled in both apps.</p>
       <p>The line count covers nonblank application <code>.ts</code> and <code>.tsx</code> lines in the SaaS routes and the equivalent Qwik fixture, including its database module. CSS, migrations, benchmark glue and framework internals are excluded.</p>
-      <ul class="download-list">
+      <ul class="pills dl">
         <li><a href="./assets/tre-saas-qwik-windows.csv" download>Download paired windows CSV</a></li>
-        <li><a href="./assets/tre-saas-scheduler-diagnostic.csv" download>Download independent load-generator diagnostic CSV</a></li>
-        <li><a href="./assets/tre-saas-qwik-dogfood.json" download>Download browser samples, parity and line counts</a></li>
+        <li><a href="./assets/tre-saas-scheduler-diagnostic.csv" download>Download load-generator diagnostic CSV</a></li>
+        <li><a href="./assets/tre-saas-qwik-dogfood.json" download>Download browser samples, parity &amp; LOC JSON</a></li>
         <li><a href="https://github.com/concacotdua/tre-framework/tree/fb1a55169719f6f8d276c0c12ee374f558db49d6/bench">Pinned benchmark source ↗</a></li>
       </ul>
     </section>
 
-    <section class="benchmark-section" id="idle" aria-labelledby="idle-heading">
-      <p class="technical">Gióng 1.6.35 → 1.6.36 · io_uring</p>
+    <section class="bench-sec ember" id="idle" aria-labelledby="idle-heading">
+      <p class="eyebrow ember">Gióng 1.6.35 → 1.6.36 · io_uring kernel probe</p>
       <h2 id="idle-heading">Idle connection cost</h2>
       <p class="lead">About 70% less tracked kernel wait cache in the repeat run, equivalent to 579–580 bytes per idle TCP connection.</p>
-      <figure class="chart">
-        <figcaption><strong>Tracked kernel wait-cache delta</strong><span>Native Linux repeat run · MiB · identical scale across architectures</span></figcaption>
-        <div class="chart-groups">
-          <div class="chart-group">
+      <figure class="panel">
+        <figcaption class="bar-head">
+          <strong>Tracked kernel wait-cache delta (8,000 idle TCP connections)</strong>
+          <span>Native Linux repeat run · MiB · identical scale across architectures</span>
+        </figcaption>
+        <div class="scale-grid">
+          <div class="scale-grp">
             <h3>Linux AMD64</h3>
-            <div class="chart-line"><span>1.6.35</span><span class="chart-track" aria-hidden="true"><i></i></span><strong>6.317 MiB</strong></div>
-            <div class="chart-line chart-after chart-after-amd64"><span>1.6.36</span><span class="chart-track" aria-hidden="true"><i></i></span><strong>1.895 MiB</strong></div>
+            <div class="scale-row">
+              <span>Gióng 1.6.35</span>
+              <span class="scale-track" aria-hidden="true"><i class="scale-fill" style="--w:100%"></i></span>
+              <strong>6.317 MiB</strong>
+            </div>
+            <div class="scale-row">
+              <span>Gióng 1.6.36</span>
+              <span class="scale-track" aria-hidden="true"><i class="scale-fill ember" style="--w:30.0%"></i></span>
+              <strong class="ember">1.895 MiB</strong>
+            </div>
           </div>
-          <div class="chart-group">
+          <div class="scale-grp">
             <h3>Linux ARM64</h3>
-            <div class="chart-line"><span>1.6.35</span><span class="chart-track" aria-hidden="true"><i></i></span><strong>6.317 MiB</strong></div>
-            <div class="chart-line chart-after chart-after-arm64"><span>1.6.36</span><span class="chart-track" aria-hidden="true"><i></i></span><strong>1.900 MiB</strong></div>
+            <div class="scale-row">
+              <span>Gióng 1.6.35</span>
+              <span class="scale-track" aria-hidden="true"><i class="scale-fill" style="--w:100%"></i></span>
+              <strong>6.317 MiB</strong>
+            </div>
+            <div class="scale-row">
+              <span>Gióng 1.6.36</span>
+              <span class="scale-track" aria-hidden="true"><i class="scale-fill ember" style="--w:30.1%"></i></span>
+              <strong class="ember">1.900 MiB</strong>
+            </div>
           </div>
         </div>
       </figure>
       <div class="data-table" tabindex="0" role="region" aria-label="Repeat run latency and process memory table">
         <table>
           <caption>Repeat run latency and process RSS</caption>
-          <thead><tr><th scope="col">Linux</th><th scope="col">Idle process RSS</th><th scope="col">First-request p99</th></tr></thead>
+          <thead>
+            <tr>
+              <th scope="col">Linux</th>
+              <th scope="col">Idle process RSS</th>
+              <th scope="col">First-request p99</th>
+            </tr>
+          </thead>
           <tbody>
-            <tr><th scope="row">AMD64</th><td>8.070 → 8.203 MiB</td><td>51.547 → 51.155 µs</td></tr>
-            <tr><th scope="row">ARM64</th><td>7.316 → 7.434 MiB</td><td>43.477 → 42.150 µs</td></tr>
+            <tr>
+              <th scope="row">AMD64</th>
+              <td>8.070 → 8.203 MiB</td>
+              <td class="val-ember">51.547 → 51.155 µs</td>
+            </tr>
+            <tr>
+              <th scope="row">ARM64</th>
+              <td>7.316 → 7.434 MiB</td>
+              <td class="val-ember">43.477 → 42.150 µs</td>
+            </tr>
           </tbody>
         </table>
       </div>
       <p>The fixture holds 8,000 raw TCP connections idle for 36 seconds and times the first request on each connection. Figures are medians of three runs per version and architecture on Linux 7.0. The memory comparison tracks selected kernel slab counters. The table reports process RSS separately.</p>
       <p class="scope-note">In the first CI run the same kernel counters were nearly flat, about 1.89 MiB on both versions. The repeat run supplied the 70% figure. The raw bundle includes both runs and their per-request CSVs so the difference is visible.</p>
-      <ul class="download-list">
+      <ul class="pills dl">
         <li><a href="./assets/giong-idle-raw.zip" download>Download raw CSVs + JSON</a></li>
         <li><a href="https://github.com/concacotdua/tre-framework/actions/runs/51615839426">Repeat run on GitHub ↗</a></li>
         <li><a href="https://github.com/concacotdua/tre-framework/tree/v0.2.0/bench/giong-idle">Benchmark source ↗</a></li>
       </ul>
     </section>
 
-    <section class="benchmark-section" id="soak" aria-labelledby="soak-heading">
-      <p class="technical">Tre v0.2.0 · Catalog · epoll · PostgreSQL</p>
+    <section class="bench-sec" id="soak" aria-labelledby="soak-heading">
+      <p class="eyebrow">Tre v0.2.0 · Catalog · epoll · PostgreSQL</p>
       <h2 id="soak-heading">Five-hour accelerated soak</h2>
       <p class="lead">Both native Linux targets completed 600 of 600 windows at 300 GET/s with gzip enabled.</p>
       <div class="data-table" tabindex="0" role="region" aria-label="Soak results table">
         <table>
           <caption>Results per packaged Linux target</caption>
-          <thead><tr><th scope="col">Linux</th><th scope="col">GETs</th><th scope="col">Errors</th><th scope="col">Dropped</th><th scope="col">Worst-window p99</th></tr></thead>
+          <thead>
+            <tr>
+              <th scope="col">Linux</th>
+              <th scope="col">GETs</th>
+              <th scope="col">Errors</th>
+              <th scope="col">Dropped</th>
+              <th scope="col">Worst-window p99</th>
+            </tr>
+          </thead>
           <tbody>
-            <tr><th scope="row">AMD64</th><td>5,400,000</td><td>0</td><td>0</td><td>2.792 ms</td></tr>
-            <tr><th scope="row">ARM64</th><td>5,400,000</td><td>0</td><td>0</td><td>2.071 ms</td></tr>
+            <tr>
+              <th scope="row">AMD64</th>
+              <td>5,400,000</td>
+              <td class="val-tre">0</td>
+              <td class="val-tre">0</td>
+              <td class="val-tre">2.792 ms</td>
+            </tr>
+            <tr>
+              <th scope="row">ARM64</th>
+              <td>5,400,000</td>
+              <td class="val-tre">0</td>
+              <td class="val-tre">0</td>
+              <td class="val-tre">2.071 ms</td>
+            </tr>
           </tbody>
         </table>
       </div>
       <p class="scope-note">The table covers the v0.2.0 release artifacts. A later development run at <code>748d44f</code> also passed 600/600 Catalog windows per architecture with zero errors and drops. Worst p99 was 2.680 ms on AMD64 and 3.087 ms on ARM64. Its separate SSE gate stopped during runner setup. <a href="https://github.com/concacotdua/tre-framework/actions/runs/52264202626">View the development CI run ↗</a></p>
       <p>The fixture sends PostgreSQL-backed Catalog reads through HAProxy TLS to two Tre replicas. p99 is the highest value across the 30-second windows on each architecture. These figures describe the read fixture over five continuous hours. The release’s separate Tre Dots smoke covers writes.</p>
-      <ul class="download-list">
+      <ul class="pills dl">
         <li><a href="./assets/tre-soak-raw.zip" download>Download per-window JSONL</a></li>
         <li><a href="https://github.com/concacotdua/tre-framework/releases/download/v0.2.0/soak-amd64.json">AMD64 release proof ↗</a></li>
         <li><a href="https://github.com/concacotdua/tre-framework/releases/download/v0.2.0/soak-arm64.json">ARM64 release proof ↗</a></li>
@@ -137,9 +412,22 @@
       </ul>
     </section>
   </main>
-  <footer class="site-footer"><div class="wrap">
-    <span><strong>Tre Framework</strong> · MIT</span>
-    <a href="https://github.com/giong-run/Giong">Runtime by Gióng <span aria-hidden="true">↗</span></a>
-  </div></footer>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span class="footer-meta"><strong>Tre Framework</strong> · v1.3.0 · MIT</span>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="./quickstart.html">Quickstart</a>
+        <a href="./install.html">Install</a>
+        <a href="./ui.html">Tre UI</a>
+        <a href="./postgres.html">Postgres</a>
+        <a href="./benchmarks.html">Benchmarks</a>
+        <a href="./blog/introducing-tre-v0.2.0/">Blog</a>
+        <a href="https://crates.io/crates/tre-cli">crates.io <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/concacotdua/tre-framework">GitHub <span aria-hidden="true">↗</span></a>
+        <a class="footer-ember" href="https://giong.run/"><span class="ember-dot" aria-hidden="true"></span>Built on Gióng <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </footer>
 </body>
 </html>

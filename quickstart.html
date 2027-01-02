@@ -3,12 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Install Tre, start a PostgreSQL-backed Tre Dots app, and save your first note.">
-  <title>Quickstart · Tre Docs</title>
+  <meta name="description" content="Start a Tre Framework v1.3.0 app with --template minimal or --template postgres, run tre test and tre typegen, mount Hybrid client:visible/client:spa islands, and configure tre.toml.">
+  <meta name="theme-color" content="#07090A">
+  <title>Quickstart · Tre Framework v1.3.0 Docs</title>
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Tre Framework">
-  <meta property="og:title" content="Quickstart · Tre Docs">
-  <meta property="og:description" content="Install Tre, start a PostgreSQL-backed Tre Dots app, and save your first note.">
+  <meta property="og:title" content="Quickstart · Tre Framework v1.3.0 Docs">
+  <meta property="og:description" content="Scaffold a Tre v1.3.0 app with minimal or postgres templates, run in-memory tre test, emit typed routes with tre typegen, and configure hybrid islands + tre.toml.">
   <meta property="og:url" content="https://concacotdua.github.io/tre-framework/quickstart.html">
   <meta property="og:image" content="https://concacotdua.github.io/tre-framework/assets/tre-social.png">
   <meta property="og:image:type" content="image/png">
@@ -20,83 +21,241 @@
   <meta name="twitter:image:alt" content="Tre Framework’s green bamboo emblem beside Build in TSX. Run on Gióng.">
   <link rel="icon" type="image/png" sizes="48x48" href="./assets/favicon.png">
   <link rel="icon" type="image/svg+xml" sizes="any" href="./assets/favicon.svg">
-  <link rel="stylesheet" href="./ui.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112.5,600;112.5,700&family=Be+Vietnam+Pro:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./docs.css">
 </head>
-<body class="tre-ui-shell">
+<body>
   <a class="skip" href="#content">Skip to content</a>
-  <header class="site-header"><div class="wrap">
-    <a class="brand" href="./"><img class="brand-mark" src="./assets/tre-logo.svg" alt="" width="36" height="36">tre docs</a>
-    <nav aria-label="Project"><a href="https://github.com/concacotdua/tre-framework">GitHub ↗</a></nav>
-  </div></header>
-  <div class="wrap docs">
+  <header class="site-header">
+    <div class="wrap">
+      <div class="brand-group">
+        <a class="brand" href="./" aria-label="Tre Framework home">
+          <img class="brand-mark" src="./assets/tre-logo.svg" alt="" width="30" height="30">
+          <span>tre</span>
+        </a>
+        <a class="ver-badge" href="https://github.com/concacotdua/tre-framework/releases/tag/v1.3.0">v1.3.0</a>
+      </div>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="./quickstart.html" aria-current="page">Quickstart</a>
+        <a href="./install.html">Install</a>
+        <a href="./ui.html">Tre UI</a>
+        <a href="./postgres.html">Postgres</a>
+        <a href="./benchmarks.html">Benchmarks</a>
+      </nav>
+      <div class="hdr-actions">
+        <a href="https://github.com/concacotdua/tre-framework">GitHub <span aria-hidden="true">↗</span></a>
+        <a class="hdr-ember" href="https://giong.run/"><span class="ember-dot" aria-hidden="true"></span>giong.run <span aria-hidden="true">↗</span></a>
+        <details class="nav-menu">
+          <summary aria-label="Toggle navigation menu">Menu</summary>
+          <nav class="nav-drawer" aria-label="Mobile navigation">
+            <a href="./quickstart.html" aria-current="page">Quickstart</a>
+            <a href="./install.html">Install</a>
+            <a href="./ui.html">Tre UI</a>
+            <a href="./postgres.html">Postgres</a>
+            <a href="./benchmarks.html">Benchmarks</a>
+            <hr>
+            <a href="https://github.com/concacotdua/tre-framework">GitHub <span aria-hidden="true">↗</span></a>
+            <a class="hdr-ember" href="https://giong.run/"><span class="ember-dot" aria-hidden="true"></span>giong.run <span aria-hidden="true">↗</span></a>
+          </nav>
+        </details>
+      </div>
+    </div>
+  </header>
+
+  <div class="docs">
     <nav class="side-nav" aria-label="Documentation">
+      <p>Documentation</p>
       <a href="./install.html">Install Tre</a>
       <a href="./quickstart.html" aria-current="page">Quickstart</a>
-      <a href="./postgres.html">Loaders &amp; actions</a>
+      <a href="./postgres.html">Loaders, actions &amp; jobs</a>
       <a href="./ui.html">Tre UI</a>
       <a href="./benchmarks.html">Benchmarks</a>
+      <a href="./blog/introducing-tre-v0.2.0/">Blog</a>
     </nav>
+
     <main id="content" tabindex="-1">
-      <h1>Your first Tre Dot</h1>
-      <p class="lead">Save your first PostgreSQL-backed note in under five minutes once an empty database and its connection URL are ready.</p>
+      <p class="eyebrow">Quickstart · Tre v1.3.0</p>
+      <h1>Build your first Tre app</h1>
+      <p class="lead">Scaffold a zero-database app in seconds with <code>--template minimal</code>, or launch the PostgreSQL-backed Tre Dots starter with <code>--template postgres</code>. Both compile ahead-of-time to native HTML on Gióng.</p>
+
+      <nav class="pills" aria-label="On this page">
+        <a href="#install">1. Install</a>
+        <a href="#init">2. Scaffold</a>
+        <a href="#test-typegen">3. tre test &amp; typegen</a>
+        <a href="#islands">4. Hybrid islands</a>
+        <a href="#tre-toml">5. tre.toml</a>
+        <a href="#http-flow">6. Zero-JS HTTP flow</a>
+      </nav>
 
       <div class="tre-callout">
-        <span class="tre-callout-title">Prerequisites · v0.4.0</span>
-        <p>Use Linux AMD64 or ARM64 with glibc and OpenSSL 3, or Apple Silicon macOS.</p>
-        <p><strong>Database:</strong> An empty PostgreSQL database with permission to create tables, install pgcrypto and read/write rows.</p>
+        <b>Prerequisites · v1.3.0</b>
+        <p>Linux AMD64 or ARM64 (glibc + OpenSSL 3) or Apple Silicon macOS. The <code>minimal</code> template requires <strong>zero external services</strong>; the <code>postgres</code> template uses a disposable PostgreSQL database URL.</p>
       </div>
 
-      <h2 id="install">1. Install Tre v0.4.0</h2>
-      <pre><code>cargo install tre-cli --version 0.4.0 --locked
-tre-cli --version</code></pre>
-      <p>Expected output is <code>tre 0.4.0</code>. If you install a <a href="./install.html">prebuilt archive</a>, use <code>tre</code> in the commands below.</p>
+      <h2 id="install">1. Install Tre v1.3.0</h2>
+      <div class="panel well">
+        <div class="bar-head"><strong>Install via Cargo</strong><span>crates.io</span></div>
+        <pre><code><span class="tok-k">cargo</span> install tre-cli --version <span class="tok-n">1.3.0</span> --locked
+<span class="tok-k">tre-cli</span> --version</code></pre>
+      </div>
+      <p>Expected output is <code>tre 1.3.0</code>. If you installed a <a href="./install.html">prebuilt release archive</a>, invoke <code>tre</code> directly in the commands below (otherwise use <code>tre-cli</code>).</p>
 
-      <h2 id="run">2. Create and run the app</h2>
-      <p>Replace the sample database URL below with your own. Run this from a directory where <code>tre-dots</code> can be created.</p>
-      <pre><code>export TRE_DATABASE_URL='postgresql://USER:PASSWORD@127.0.0.1:5432/tre_dots'
-tre-cli init tre-dots
-cd tre-dots
-tre-cli migrate --file migrations/001_notes.sql
-tre-cli migrate --file migrations/002_sessions.sql
-tre-cli auth create you@example.com
-TRE_AUTH_LOCAL_HTTP=1 TRE_AUTH_AFTER_LOGIN=/notes tre-cli dev src/routes</code></pre>
-      <p>The dev server watches the TSX routes and uses the platform's default Gióng driver. If startup reports a database error, check the URL and the role's permissions. If migration hasn't run successfully, fix that before starting the dev server.</p>
+      <h2 id="init">2. Scaffold with <code>tre init</code></h2>
+      <p>Tre v1.3.0 ships two built-in templates via <code>--template minimal|postgres</code>:</p>
 
-      <h2 id="save">3. Save and verify a note</h2>
-      <ol>
-        <li>Open <a href="http://127.0.0.1:8080/login">the local sign-in page</a>, sign in, then enter <kbd>First Tre Dot</kbd>, and choose <strong>Save note</strong>.</li>
-        <li>Open the new row and reload the note detail. Seeing the title again confirms the row can be loaded from PostgreSQL.</li>
-        <li>Return to the notebook and search for <kbd>First Tre Dot</kbd>. The filter appears in the URL so the result can be reopened directly.</li>
-      </ol>
-
-      <div class="tre-callout">
-        <span class="tre-callout-title">Zero-JS Sanity Check</span>
-        <p>Disable JavaScript in DevTools and submit an empty note title. Tre returns a real HTTP <strong>422 Unprocessable Entity</strong> while preserving your draft body. Enter a valid title and submit again: Tre responds with <strong>303 See Other</strong> and redirects to the notebook.</p>
+      <h3>Option A — Minimal starter (zero database, ~10 ms <code>tre test</code>)</h3>
+      <div class="panel well">
+        <div class="bar-head"><strong>Minimal app</strong><span>shell</span></div>
+        <pre><code><span class="tok-k">tre</span> init my-app --template minimal
+<span class="tok-k">cd</span> my-app
+<span class="tok-k">tre</span> test
+<span class="tok-k">tre</span> typegen
+<span class="tok-k">tre</span> dev</code></pre>
       </div>
 
-      <div class="tre-preview">
-        <div class="tre-preview-bar"><span><i aria-hidden="true"></i> Expected HTTP Flow</span><code>Gióng Runtime · 127.0.0.1:8080</code></div>
-        <div class="tre-preview-body stack">
-          <table class="tre-preview-table">
-            <thead><tr><th>Action</th><th>Status</th><th>Behavior (JS On &amp; Off)</th></tr></thead>
-            <tbody>
-              <tr><td>Search <code>/notes?q=First</code></td><td><span class="tre-preview-badge">200 OK</span></td><td>Filtered rows rendered server-side; state lives in URL</td></tr>
-              <tr><td>Submit empty title</td><td><span class="tre-preview-badge">422</span></td><td>Validation error bound inline; draft body preserved</td></tr>
-              <tr><td>Submit valid note</td><td><span class="tre-preview-badge">303</span></td><td>Post-Redirect-Get to <code>/notes</code></td></tr>
-            </tbody>
-          </table>
-        </div>
+      <h3>Option B — PostgreSQL starter (Tre Dots notebook + auth + sessions)</h3>
+      <p>Replace the sample connection string with an empty PostgreSQL database you control.</p>
+      <div class="panel well">
+        <div class="bar-head"><strong>PostgreSQL app</strong><span>shell</span></div>
+        <pre><code><span class="tok-k">export</span> TRE_DATABASE_URL=<span class="tok-s">'postgresql://USER:PASSWORD@127.0.0.1:5432/tre_dots'</span>
+<span class="tok-k">tre</span> init tre-dots --template postgres
+<span class="tok-k">cd</span> tre-dots
+<span class="tok-k">tre</span> migrate --file migrations/001_notes.sql
+<span class="tok-k">tre</span> migrate --file migrations/002_sessions.sql
+<span class="tok-k">tre</span> auth create you@example.com
+TRE_AUTH_LOCAL_HTTP=<span class="tok-n">1</span> TRE_AUTH_AFTER_LOGIN=/notes <span class="tok-k">tre</span> dev src/routes</code></pre>
       </div>
+      <p>Open <a href="http://127.0.0.1:8080/login"><code>http://127.0.0.1:8080/login</code></a>, sign in, enter <kbd>First Tre Dot</kbd>, and choose <strong>Save note</strong>. Search queries live in the URL so filtered views reload cleanly with JavaScript on or off.</p>
 
-      <h2 id="next">Next steps</h2>
+      <h2 id="test-typegen">3. In-memory <code>tre test</code> &amp; <code>tre typegen</code></h2>
       <ul>
-        <li><a href="./postgres.html">Follow the loader and form action into PostgreSQL</a>.</li>
-        <li><a href="./ui.html">Build a route with Tre UI</a>.</li>
-        <li>Restart dev with <code>tre-cli dev src/routes --inspect</code> to capture request timing and find the TSX handler from Tre Dev.</li>
+        <li><strong><code>tre test</code></strong> compiles every route, validates <code>tre.toml</code> media mount patterns, and renders AOT SSR responses completely in memory without binding a TCP port (<code>1–19 ms</code> on minimal apps, <code>20 ms</code> on the full Postgres starter).</li>
+        <li><strong><code>tre typegen</code></strong> emits <code>.tre/routes.d.ts</code> containing <code>TreRoutePattern</code>, <code>TreRouteParams</code>, and <code>TreRouteMetaMap</code> for strict editor autocomplete. It also runs automatically on <code>tre dev</code> rebuilds and <code>tre build</code>.</li>
       </ul>
+      <div class="panel well">
+        <div class="bar-head"><strong>Fast local verification loop</strong><span>0 TCP ports</span></div>
+        <pre><code><span class="tok-k">tre</span> test src/routes
+<span class="tok-k">tre</span> typegen src/routes
+<span class="tok-k">tre</span> doctor --env</code></pre>
+      </div>
+
+      <h2 id="islands">4. Hybrid Client Islands (<code>client:visible</code> &amp; <code>client:spa</code>)</h2>
+      <p>Tre routes default to <strong>0.00 KB</strong> of client JavaScript—including out-of-order streaming SSR powered by Declarative Shadow DOM. When a specific widget needs dense browser interactivity or WebAssembly, attach a <code>client:*</code> directive (<code>client:load</code>, <code>client:visible</code>, <code>client:idle</code>, or <code>client:spa</code>). The AOT compiler lowers it to a declarative <code>&lt;tre-island&gt;</code> host hydrated by the <code>&lt; 1.5 KB</code> <code>@tre/core</code> loader.</p>
+      <div class="panel well">
+        <div class="bar-head"><strong>src/routes/dashboard.tsx</strong><span>Hybrid TSX + SSR fallback</span></div>
+        <pre><code><span class="tok-k">export default function</span> <span class="tok-f">Dashboard</span>({ summary }: Props) {
+  <span class="tok-k">return</span> (
+    &lt;<span class="tok-t">main</span>&gt;
+      &lt;<span class="tok-t">h1</span>&gt;System Telemetry&lt;/<span class="tok-t">h1</span>&gt;
+      &lt;<span class="tok-t">p</span>&gt;Rendered on Gióng: {summary.requestsPerSec} req/s&lt;/<span class="tok-t">p</span>&gt;
+
+      <span class="tok-c">{/* Deferred until scrolled into view via IntersectionObserver */}</span>
+      &lt;<span class="tok-t">tre-island</span> client:visible=<span class="tok-s">"/_tre/islands/metrics-grid.js"</span>&gt;
+        &lt;<span class="tok-t">p</span>&gt;Loading interactive table…&lt;/<span class="tok-t">p</span>&gt;
+      &lt;/<span class="tok-t">tre-island</span>&gt;
+
+      <span class="tok-c">{/* Opt-in full client SPA zone (offloads 100% of state/canvas to client CPU) */}</span>
+      &lt;<span class="tok-t">tre-island</span> client:spa=<span class="tok-s">"/_tre/islands/canvas-studio.js"</span>&gt;
+        &lt;<span class="tok-t">p</span>&gt;Interactive studio requires JavaScript.&lt;/<span class="tok-t">p</span>&gt;
+      &lt;/<span class="tok-t">tre-island</span>&gt;
+    &lt;/<span class="tok-t">main</span>&gt;
+  );
+}</code></pre>
+      </div>
+
+      <h2 id="tre-toml">5. Declarative <code>tre.toml</code> (<code>[security]</code> &amp; <code>[[media.mounts]]</code>)</h2>
+      <p>Configure security headers, CORS, zero-allocation rate limiting, and confined read-only media mounts declaratively in <code>tre.toml</code>. <code>tre serve</code> enforces <code>[security]</code> automatically on rendered pages, rejects symlink escapes with <code>403</code>, and serves HTTP Range <code>206</code>/<code>416</code> + <code>ETag</code> for mounted media.</p>
+      <div class="panel well">
+        <div class="bar-head"><strong>tre.toml</strong><span>Security + Confined Media Mounts</span></div>
+        <pre><code>[<span class="tok-t">tre</span>]
+cli = <span class="tok-s">"1.3.0"</span>
+
+[<span class="tok-t">security</span>]
+enabled = <span class="tok-k">true</span>
+csp = <span class="tok-s">"default-src 'self'"</span>
+hsts_max_age_secs = <span class="tok-n">31536000</span>
+
+[<span class="tok-t">cors</span>]
+allow_origins = [<span class="tok-s">"https://app.example.com"</span>]
+allow_credentials = <span class="tok-k">true</span>
+
+[<span class="tok-t">rate_limit</span>]
+max_requests = <span class="tok-n">60</span>
+window_secs = <span class="tok-n">30</span>
+
+[[<span class="tok-t">media.mounts</span>]]
+prefix = <span class="tok-s">"/media/runs"</span>
+root = <span class="tok-s">"runs"</span>
+segments = <span class="tok-s">"{hex32}/{version}"</span>
+allow = [<span class="tok-s">"cut.webm"</span>, <span class="tok-s">"cut.mp4"</span>, <span class="tok-s">"poster.jpg"</span>]
+cache_control = <span class="tok-s">"private, max-age=3600"</span></code></pre>
+      </div>
+
+      <h2 id="http-flow">6. Zero-JS HTTP sanity check</h2>
+      <div class="tre-callout">
+        <b>Progressive Enhancement Contract</b>
+        <p>Disable JavaScript in DevTools and submit an empty note title. Tre responds with a real HTTP <strong>422 Unprocessable Entity</strong> while preserving your draft body. Submit a valid title and Tre returns <strong>303 See Other</strong> back to <code>/notes</code>.</p>
+      </div>
+
+      <div class="data-table" tabindex="0" role="region" aria-label="Expected HTTP flow table">
+        <table>
+          <caption>Expected HTTP Flow · Gióng Runtime (127.0.0.1:8080)</caption>
+          <thead>
+            <tr>
+              <th scope="col">Action</th>
+              <th scope="col">Status</th>
+              <th scope="col">Behavior (JS On &amp; Off)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Search <code>/notes?q=First</code></td>
+              <td><span class="tag">200 OK</span></td>
+              <td>Filtered rows rendered server-side; state lives in URL</td>
+            </tr>
+            <tr>
+              <td>Submit empty title</td>
+              <td><span class="tag">422</span></td>
+              <td>Validation error bound inline; draft body preserved</td>
+            </tr>
+            <tr>
+              <td>Submit valid note</td>
+              <td><span class="tag">303</span></td>
+              <td>Post-Redirect-Get to <code>/notes</code></td>
+            </tr>
+            <tr>
+              <td>Stream mounted video range</td>
+              <td><span class="tag">206 / 416</span></td>
+              <td>Confined <code>[[media.mounts]]</code> byte-range delivery; escapes blocked with <code>403</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="doc-next">
+        <span>Next: follow loaders, form actions, and <code>@tre/jobs</code> into PostgreSQL.</span>
+        <a href="./postgres.html">Loaders, actions &amp; jobs →</a>
+      </div>
     </main>
   </div>
-  <footer class="site-footer"><div class="wrap"><span>Tre Framework · MIT</span><a href="https://github.com/giong-run/Giong">Runtime by Gióng ↗</a></div></footer>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span class="footer-meta"><strong>Tre Framework</strong> · v1.3.0 · MIT</span>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="./quickstart.html">Quickstart</a>
+        <a href="./install.html">Install</a>
+        <a href="./ui.html">Tre UI</a>
+        <a href="./postgres.html">Postgres</a>
+        <a href="./benchmarks.html">Benchmarks</a>
+        <a href="./blog/introducing-tre-v0.2.0/">Blog</a>
+        <a href="https://crates.io/crates/tre-cli">crates.io <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/concacotdua/tre-framework">GitHub <span aria-hidden="true">↗</span></a>
+        <a class="footer-ember" href="https://giong.run/"><span class="ember-dot" aria-hidden="true"></span>Built on Gióng <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </footer>
 </body>
 </html>

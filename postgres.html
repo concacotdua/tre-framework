@@ -3,12 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Use Tre route loaders and actions with PostgreSQL, URL filters, native form validation, and real HTTP statuses.">
-  <title>PostgreSQL loaders and actions · Tre Docs</title>
+  <meta name="description" content="Tre Framework v1.3.0 PostgreSQL guide: route loaders, native form actions, real HTTP statuses, and durable lease-fenced job progress with @tre/jobs and 002_job_progress.sql.">
+  <meta name="theme-color" content="#07090A">
+  <title>PostgreSQL loaders, actions &amp; @tre/jobs · Tre v1.3.0 Docs</title>
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Tre Framework">
-  <meta property="og:title" content="PostgreSQL loaders and actions · Tre Docs">
-  <meta property="og:description" content="Use Tre route loaders and actions with PostgreSQL, URL filters, native form validation, and real HTTP statuses.">
+  <meta property="og:title" content="PostgreSQL loaders, actions &amp; @tre/jobs · Tre v1.3.0 Docs">
+  <meta property="og:description" content="Read with get, mutate with post, and stream durable lease-fenced background job progress from PostgreSQL with @tre/jobs.">
   <meta property="og:url" content="https://concacotdua.github.io/tre-framework/postgres.html">
   <meta property="og:image" content="https://concacotdua.github.io/tre-framework/assets/tre-social.png">
   <meta property="og:image:type" content="image/png">
@@ -20,83 +21,225 @@
   <meta name="twitter:image:alt" content="Tre Framework’s green bamboo emblem beside Build in TSX. Run on Gióng.">
   <link rel="icon" type="image/png" sizes="48x48" href="./assets/favicon.png">
   <link rel="icon" type="image/svg+xml" sizes="any" href="./assets/favicon.svg">
-  <link rel="stylesheet" href="./ui.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112.5,600;112.5,700&family=Be+Vietnam+Pro:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./docs.css">
 </head>
-<body class="tre-ui-shell">
+<body>
   <a class="skip" href="#content">Skip to content</a>
-  <header class="site-header"><div class="wrap">
-    <a class="brand" href="./"><img class="brand-mark" src="./assets/tre-logo.svg" alt="" width="36" height="36">tre docs</a>
-    <nav aria-label="Project"><a href="https://github.com/concacotdua/tre-framework">GitHub ↗</a></nav>
-  </div></header>
-  <div class="wrap docs">
+  <header class="site-header">
+    <div class="wrap">
+      <div class="brand-group">
+        <a class="brand" href="./" aria-label="Tre Framework home">
+          <img class="brand-mark" src="./assets/tre-logo.svg" alt="" width="30" height="30">
+          <span>tre</span>
+        </a>
+        <a class="ver-badge" href="https://github.com/concacotdua/tre-framework/releases/tag/v1.3.0">v1.3.0</a>
+      </div>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="./quickstart.html">Quickstart</a>
+        <a href="./install.html">Install</a>
+        <a href="./ui.html">Tre UI</a>
+        <a href="./postgres.html" aria-current="page">Postgres</a>
+        <a href="./benchmarks.html">Benchmarks</a>
+      </nav>
+      <div class="hdr-actions">
+        <a href="https://github.com/concacotdua/tre-framework">GitHub <span aria-hidden="true">↗</span></a>
+        <a class="hdr-ember" href="https://giong.run/"><span class="ember-dot" aria-hidden="true"></span>giong.run <span aria-hidden="true">↗</span></a>
+        <details class="nav-menu">
+          <summary aria-label="Toggle navigation menu">Menu</summary>
+          <nav class="nav-drawer" aria-label="Mobile navigation">
+            <a href="./quickstart.html">Quickstart</a>
+            <a href="./install.html">Install</a>
+            <a href="./ui.html">Tre UI</a>
+            <a href="./postgres.html" aria-current="page">Postgres</a>
+            <a href="./benchmarks.html">Benchmarks</a>
+            <hr>
+            <a href="https://github.com/concacotdua/tre-framework">GitHub <span aria-hidden="true">↗</span></a>
+            <a class="hdr-ember" href="https://giong.run/"><span class="ember-dot" aria-hidden="true"></span>giong.run <span aria-hidden="true">↗</span></a>
+          </nav>
+        </details>
+      </div>
+    </div>
+  </header>
+
+  <div class="docs">
     <nav class="side-nav" aria-label="Documentation">
+      <p>Documentation</p>
       <a href="./install.html">Install Tre</a>
       <a href="./quickstart.html">Quickstart</a>
-      <a href="./postgres.html" aria-current="page">Loaders &amp; actions</a>
+      <a href="./postgres.html" aria-current="page">Loaders, actions &amp; jobs</a>
       <a href="./ui.html">Tre UI</a>
       <a href="./benchmarks.html">Benchmarks</a>
+      <a href="./blog/introducing-tre-v0.2.0/">Blog</a>
     </nav>
+
     <main id="content" tabindex="-1">
-      <h1>PostgreSQL loaders and actions</h1>
-      <p class="lead">Read data with <code>get</code>, submit writes with <code>post</code>, and render the resulting state in the route’s default TSX view.</p>
-      <p>Use the <a href="./quickstart.html">Tre Dots quickstart</a> to create the database table and export <code>TRE_DATABASE_URL</code>. The examples below are excerpts from its pinned v0.2.0 routes.</p>
-      <nav class="docs-on-page" aria-label="On this page">
-        <a href="#loader">Read with a loader</a> <a href="#action">Write with an action</a> <a href="#statuses">Check the responses</a>
+      <p class="eyebrow">PostgreSQL &amp; Durable Jobs · v1.3.0</p>
+      <h1>PostgreSQL loaders, actions &amp; jobs</h1>
+      <p class="lead">Read rows with <code>get</code>, submit writes with <code>post</code>, and stream durable background job progress straight from PostgreSQL via <code>@tre/jobs</code>—with zero Redis or external message broker required.</p>
+      <p>Use the <a href="./quickstart.html">v1.3.0 Quickstart</a> (<code>tre init tre-dots --template postgres</code>) to create the database tables and export <code>TRE_DATABASE_URL</code>.</p>
+
+      <nav class="pills" aria-label="On this page">
+        <a href="#loader">Read with a loader</a>
+        <a href="#action">Write with an action</a>
+        <a href="#statuses">Check responses</a>
+        <a href="#jobs">@tre/jobs durable progress</a>
       </nav>
 
       <h2 id="loader">Read with a loader</h2>
-      <p><code>src/routes/notes/index.tsx</code> owns <code>/notes</code>. Read query parameters from <code>ctx.query</code> and pass search and offset through PostgreSQL placeholders. The <code>sort</code> parameter selects a fixed SQL direction. The first 10 rows are shown in <a href="./ui.html#datatable">DataTable</a>, and the extra row determines whether there is another page.</p>
-      <pre><code>const search = (ctx.query.q ?? "").trim().slice(0, 80);
-const oldest = ctx.query.sort === "oldest";
-const pageNumber = Number(ctx.query.page ?? 1);
-const page = Number.isSafeInteger(pageNumber) &amp;&amp; pageNumber &gt;= 1 &amp;&amp; pageNumber &lt;= 100
-  ? pageNumber : 1;
-const direction = oldest ? "ASC" : "DESC";
-const rows = await ctx.pg.query&lt;{ id: number; title: string }&gt;(
-  `SELECT id, title FROM notes
+      <p><code>src/routes/notes/index.tsx</code> owns <code>/notes</code>. Read query parameters from <code>ctx.query</code> and pass search and offset through PostgreSQL placeholders. The <code>sort</code> parameter selects a fixed SQL direction. Ten rows render inside <a href="./ui.html#datatable">DataTable</a>, and the eleventh row determines whether a next page exists.</p>
+      <div class="panel well">
+        <div class="bar-head"><strong>src/routes/notes/index.tsx</strong><span>GET loader · parameterized SQL</span></div>
+        <pre><code><span class="tok-k">const</span> search = (ctx.query.q ?? <span class="tok-s">""</span>).trim().slice(<span class="tok-n">0</span>, <span class="tok-n">80</span>);
+<span class="tok-k">const</span> oldest = ctx.query.sort === <span class="tok-s">"oldest"</span>;
+<span class="tok-k">const</span> pageNumber = Number(ctx.query.page ?? <span class="tok-n">1</span>);
+<span class="tok-k">const</span> page = Number.isSafeInteger(pageNumber) &amp;&amp; pageNumber &gt;= <span class="tok-n">1</span> &amp;&amp; pageNumber &lt;= <span class="tok-n">100</span>
+  ? pageNumber : <span class="tok-n">1</span>;
+<span class="tok-k">const</span> direction = oldest ? <span class="tok-s">"ASC"</span> : <span class="tok-s">"DESC"</span>;
+
+<span class="tok-k">const</span> rows = <span class="tok-k">await</span> ctx.pg.query&lt;{ id: <span class="tok-t">number</span>; title: <span class="tok-t">string</span> }&gt;(
+  <span class="tok-s">`SELECT id, title FROM notes
    WHERE strpos(lower(title), lower($1::text)) &gt; 0 OR $1::text = ''
-   ORDER BY id ${direction} LIMIT 11 OFFSET $2::bigint`,
-  [search, (page - 1) * 10],
+   ORDER BY id ${direction} LIMIT 11 OFFSET $2::bigint`</span>,
+  [search, (page - <span class="tok-n">1</span>) * <span class="tok-n">10</span>],
 );</code></pre>
-      <p>A GET form writes <code>q</code> and <code>sort</code> into the URL. Pagination links keep those parameters. The dynamic route <code>src/routes/notes/[id].tsx</code> reads <code>ctx.params.id</code>, validates it, and uses <code>ctx.pg.queryOne</code>. An invalid ID or a missing row produces HTTP <code>404</code>.</p>
-      <p><a href="https://github.com/concacotdua/tre-framework/blob/v0.2.0/starters/postgres/src/routes/notes/index.tsx#L4-L25">See the complete list loader ↗</a> · <a href="https://github.com/concacotdua/tre-framework/blob/v0.2.0/starters/postgres/src/routes/notes/%5Bid%5D.tsx">See the dynamic detail route ↗</a></p>
+      </div>
+      <p>A GET form writes <code>q</code> and <code>sort</code> into the URL, and pagination links preserve them. The dynamic route <code>src/routes/notes/[id].tsx</code> reads <code>ctx.params.id</code>, validates it, and calls <code>ctx.pg.queryOne</code>; an invalid ID or missing row returns HTTP <code>404</code>.</p>
+      <p><a href="https://github.com/concacotdua/tre-framework/blob/main/starters/postgres/src/routes/notes/index.tsx">See the complete list loader ↗</a> · <a href="https://github.com/concacotdua/tre-framework/blob/main/starters/postgres/src/routes/notes/%5Bid%5D.tsx">See the dynamic detail route ↗</a></p>
 
       <h2 id="action">Write with an action</h2>
-      <p><a href="./ui.html#smartform">SmartForm</a> submits a native POST to the route. Read the raw fields with <code>ctx.form.all()</code>. Keep the raw draft for re-rendering and trim the values sent to PostgreSQL.</p>
-      <pre><code>const fields = ctx.form.all();
-const draftTitle = fields.title ?? "";
-const draftBody = fields.body ?? "";
-const title = draftTitle.trim();
-const body = draftBody.trim();
-const titleInvalid = !title || title.length &gt; 80;
-const bodyInvalid = body.length &gt; 240;
+      <p><a href="./ui.html#smartform">SmartForm</a> submits a native <code>POST</code> to the route. Read raw fields via <code>ctx.form.all()</code>, preserve the raw draft for re-rendering on failure, and trim values before inserting into PostgreSQL.</p>
+      <div class="panel well">
+        <div class="bar-head"><strong>src/routes/notes/index.tsx</strong><span>POST action · 422 / 303</span></div>
+        <pre><code><span class="tok-k">const</span> fields = ctx.form.all();
+<span class="tok-k">const</span> draftTitle = fields.title ?? <span class="tok-s">""</span>;
+<span class="tok-k">const</span> draftBody = fields.body ?? <span class="tok-s">""</span>;
+<span class="tok-k">const</span> title = draftTitle.trim();
+<span class="tok-k">const</span> body = draftBody.trim();
+<span class="tok-k">const</span> titleInvalid = !title || title.length &gt; <span class="tok-n">80</span>;
+<span class="tok-k">const</span> bodyInvalid = body.length &gt; <span class="tok-n">240</span>;
 
-if (titleInvalid || bodyInvalid) {
-  return {
-    status: 422, draftTitle, draftBody,
+<span class="tok-k">if</span> (titleInvalid || bodyInvalid) {
+  <span class="tok-k">return</span> {
+    status: <span class="tok-n">422</span>, draftTitle, draftBody,
     error: titleInvalid
-      ? "Enter a title with 1–80 characters."
-      : "Keep the note body to 240 characters.",
-    titleInvalid: titleInvalid ? "true" : "false",
-    bodyInvalid: bodyInvalid ? "true" : "false",
+      ? <span class="tok-s">"Enter a title with 1–80 characters."</span>
+      : <span class="tok-s">"Keep the note body to 240 characters."</span>,
+    titleInvalid: titleInvalid ? <span class="tok-s">"true"</span> : <span class="tok-s">"false"</span>,
+    bodyInvalid: bodyInvalid ? <span class="tok-s">"true"</span> : <span class="tok-s">"false"</span>,
   };
 }
-await ctx.pg.execute("INSERT INTO notes (title, body) VALUES ($1, $2)", [title, body]);
-return ctx.redirect("/notes");</code></pre>
-      <p>On <code>422</code>, render the returned draft with <code>value</code> and pair the error with the affected controls through <code>invalid</code> and <code>describedBy</code>. On success, the <code>303</code> redirects to a GET of the notebook. Tre's dev indicator can inspect the request and show its TSX handler.</p>
-      <p><a href="https://github.com/concacotdua/tre-framework/blob/v0.2.0/starters/postgres/src/routes/notes/index.tsx#L27-L44">See the complete POST action ↗</a></p>
+<span class="tok-k">await</span> ctx.pg.execute(<span class="tok-s">"INSERT INTO notes (title, body) VALUES ($1, $2)"</span>, [title, body]);
+<span class="tok-k">return</span> ctx.redirect(<span class="tok-s">"/notes"</span>);</code></pre>
+      </div>
+      <p>On <code>422</code>, bind the returned draft to <code>value</code> and link the error message via <code>invalid</code> and <code>describedBy</code>. On success, <code>303 See Other</code> redirects cleanly to a GET of <code>/notes</code>. Run <code>tre dev src/routes --inspect</code> to trace Gióng query timings back to the TSX handler.</p>
 
       <h2 id="statuses">Check the responses</h2>
       <ol>
-        <li>With devtools open, disable JavaScript and load <code>/notes</code>. Use <strong>Apply</strong> to verify URL filtering.</li>
-        <li>Enter a title containing only spaces and a note body, then submit. Check for <code>422</code> and the retained body.</li>
-        <li>Fix the title and submit again. Look for <code>303</code>, then open the note and reload its detail.</li>
-        <li>Visit <code>/notes/0</code> to verify the <code>404</code> response. Re-enable JavaScript and repeat to compare navigation.</li>
+        <li>Disable JavaScript in DevTools and load <code>/notes</code>. Submit <strong>Apply</strong> to verify URL filtering (<code>200 OK</code>).</li>
+        <li>Enter a whitespace-only title plus a body and submit. Confirm <code>422</code> with the draft body intact.</li>
+        <li>Fix the title and submit again. Confirm <code>303</code> redirect, then open and reload the note detail.</li>
+        <li>Visit <code>/notes/0</code> to verify HTTP <code>404</code>. Re-enable JavaScript and repeat to verify parity.</li>
       </ol>
-      <p>Use a disposable database for this exercise. Before serving personal notes, add authentication and authorization to the application. Keep the database URL in the environment.</p>
+
+      <h2 id="jobs">Durable job progress with <code>@tre/jobs</code></h2>
+      <p>Tre v1.3.0 ships PostgreSQL-backed durable background job progress in <code>@tre/jobs</code>—designed for long-running external workers (Rust, Node, or Python) and live browser updates via <code>&lt;LiveRegion&gt;</code> without adding Redis or per-tick history row bloat.</p>
+
+      <div class="tre-callout">
+        <b>Latest-Snapshot Durability · 002_job_progress.sql</b>
+        <p>Progress lives directly on the <code>tre_jobs</code> row (<code>progress_step</code>, <code>progress_completed</code>, <code>progress_total</code>, <code>progress_caption</code>, <code>progress_updated_at</code>, <code>progress_notified_at</code>). SSE reconnects and JavaScript-disabled SSR page loads always read the exact latest committed counts via <code>SQL.getProgress</code>.</p>
+      </div>
+
+      <div class="panel well">
+        <div class="bar-head"><strong>Apply job queue &amp; progress migrations</strong><span>tre migrate</span></div>
+        <pre><code><span class="tok-k">tre</span> migrate --file packages/jobs/migrations/001_jobs.sql
+<span class="tok-k">tre</span> migrate --file packages/jobs/migrations/002_job_progress.sql</code></pre>
+      </div>
+
+      <div class="panel well">
+        <div class="bar-head"><strong>packages/jobs/migrations/002_job_progress.sql</strong><span>PostgreSQL schema</span></div>
+        <pre><code><span class="tok-k">ALTER TABLE</span> tre_jobs
+  <span class="tok-k">ADD COLUMN IF NOT EXISTS</span> progress_step <span class="tok-t">TEXT</span>,
+  <span class="tok-k">ADD COLUMN IF NOT EXISTS</span> progress_completed <span class="tok-t">INT</span> <span class="tok-k">NOT NULL DEFAULT</span> <span class="tok-n">0</span>,
+  <span class="tok-k">ADD COLUMN IF NOT EXISTS</span> progress_total <span class="tok-t">INT</span>,
+  <span class="tok-k">ADD COLUMN IF NOT EXISTS</span> progress_caption <span class="tok-t">TEXT</span>,
+  <span class="tok-k">ADD COLUMN IF NOT EXISTS</span> progress_updated_at <span class="tok-t">TIMESTAMPTZ</span>,
+  <span class="tok-k">ADD COLUMN IF NOT EXISTS</span> progress_notified_at <span class="tok-t">TIMESTAMPTZ</span>;</code></pre>
+      </div>
+
+      <div class="panel well">
+        <div class="bar-head"><strong>Worker &amp; route integration</strong><span>@tre/jobs</span></div>
+        <pre><code><span class="tok-k">import</span> { SQL, ProgressThrottler } <span class="tok-k">from</span> <span class="tok-s">"@tre/jobs"</span>;
+
+<span class="tok-c">// Worker: bounds 1,000 updates/10s to &lt;= 11 DB writes; step changes emit immediately</span>
+<span class="tok-k">const</span> throttler = <span class="tok-k">new</span> <span class="tok-f">ProgressThrottler</span>(<span class="tok-n">1000</span>);
+
+<span class="tok-k">if</span> (throttler.shouldEmit({ jobId, attemptToken: leaseToken, step: <span class="tok-s">"encode"</span>, completed, total })) {
+  <span class="tok-c">// Lease-fenced UPDATE + same-transaction pg_notify($8, 'job:' || id)</span>
+  <span class="tok-k">await</span> db.query(SQL.reportProgress, [
+    jobId, leaseToken, <span class="tok-s">"encode"</span>, completed, total, <span class="tok-s">"Encoding segments"</span>, <span class="tok-n">1000</span>, <span class="tok-s">"tre_live"</span>,
+  ]);
+}
+
+<span class="tok-c">// Route loader (SSR &amp; SSE reconnect): read latest committed snapshot</span>
+<span class="tok-k">const</span> snapshot = <span class="tok-k">await</span> ctx.pg.queryOne(SQL.getProgress, [jobId]);</code></pre>
+      </div>
+
+      <div class="data-table" tabindex="0" role="region" aria-label="@tre/jobs SQL primitives">
+        <table>
+          <caption>@tre/jobs · durable PostgreSQL job queue &amp; progress primitives</caption>
+          <thead>
+            <tr>
+              <th scope="col">Primitive</th>
+              <th scope="col">Guarantee</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><code>SQL.reportProgress</code></th>
+              <td>Lease-fenced (<code>lease_token</code> + live <code>lease_until</code>); stale or cancelled workers affect 0 rows; emits <code>pg_notify</code> in the same transaction on step changes or 1 s throttle interval.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>SQL.resetProgress</code></th>
+              <td>Clears stale progress counters cleanly when a newly claimed retry attempt starts.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>SQL.getProgress</code></th>
+              <td>Reads the latest committed snapshot for initial SSR, no-JS reloads, and <code>&lt;LiveRegion&gt;</code> reconnects.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>ProgressThrottler</code></th>
+              <td>Coalesces high-frequency same-step updates in the worker (default <code>1000 ms</code>) while flushing step transitions and terminal events immediately.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p><a href="https://github.com/concacotdua/tre-framework/blob/main/packages/jobs/index.ts">Read @tre/jobs source ↗</a> · <a href="https://github.com/concacotdua/tre-framework/blob/main/packages/jobs/migrations/002_job_progress.sql">Read 002_job_progress.sql ↗</a></p>
+
+      <div class="doc-next">
+        <span>Next: build accessible HTML-first screens with the ten Bụi Tre components.</span>
+        <a href="./ui.html">Explore Tre UI →</a>
+      </div>
     </main>
   </div>
-  <footer class="site-footer"><div class="wrap"><span>Tre Framework · MIT</span><a href="https://github.com/giong-run/Giong">Runtime by Gióng ↗</a></div></footer>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span class="footer-meta"><strong>Tre Framework</strong> · v1.3.0 · MIT</span>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="./quickstart.html">Quickstart</a>
+        <a href="./install.html">Install</a>
+        <a href="./ui.html">Tre UI</a>
+        <a href="./postgres.html">Postgres</a>
+        <a href="./benchmarks.html">Benchmarks</a>
+        <a href="./blog/introducing-tre-v0.2.0/">Blog</a>
+        <a href="https://crates.io/crates/tre-cli">crates.io <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/concacotdua/tre-framework">GitHub <span aria-hidden="true">↗</span></a>
+        <a class="footer-ember" href="https://giong.run/"><span class="ember-dot" aria-hidden="true"></span>Built on Gióng <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </footer>
 </body>
 </html>
