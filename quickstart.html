@@ -42,25 +42,27 @@
       <p class="lead">Save your first PostgreSQL-backed note in under five minutes once an empty database and its connection URL are ready.</p>
 
       <div class="tre-callout">
-        <span class="tre-callout-title">Prerequisites · v0.4.0</span>
+        <span class="tre-callout-title">Prerequisites · v1.3.1</span>
         <p>Use Linux AMD64 or ARM64 with glibc and OpenSSL 3, or Apple Silicon macOS.</p>
+        <p><strong>For Cargo:</strong> Install the Rust toolchain and, on macOS, Xcode Command Line Tools.</p>
         <p><strong>Database:</strong> An empty PostgreSQL database with permission to create tables, install pgcrypto and read/write rows.</p>
       </div>
 
-      <h2 id="install">1. Install Tre v0.4.0</h2>
-      <pre><code>cargo install tre-cli --version 0.4.0 --locked
-tre-cli --version</code></pre>
-      <p>Expected output is <code>tre 0.4.0</code>. If you install a <a href="./install.html">prebuilt archive</a>, use <code>tre</code> in the commands below.</p>
+      <h2 id="install">1. Install Tre v1.3.1</h2>
+      <pre><code>cargo install tre-cli --version 1.3.1 --locked
+tre-cli --version
+TRE=tre-cli</code></pre>
+      <p>Expected output is <code>tre 1.3.1</code>. If you install a <a href="./install.html">prebuilt archive</a>, set <code>TRE=tre</code> in the same shell.</p>
 
       <h2 id="run">2. Create and run the app</h2>
       <p>Replace the sample database URL below with your own. Run this from a directory where <code>tre-dots</code> can be created.</p>
       <pre><code>export TRE_DATABASE_URL='postgresql://USER:PASSWORD@127.0.0.1:5432/tre_dots'
-tre-cli init tre-dots
+"$TRE" init tre-dots --template postgres
 cd tre-dots
-tre-cli migrate --file migrations/001_notes.sql
-tre-cli migrate --file migrations/002_sessions.sql
-tre-cli auth create you@example.com
-TRE_AUTH_LOCAL_HTTP=1 TRE_AUTH_AFTER_LOGIN=/notes tre-cli dev src/routes</code></pre>
+"$TRE" migrate --file migrations/001_notes.sql
+"$TRE" migrate --file migrations/002_sessions.sql
+"$TRE" auth create you@example.com
+TRE_AUTH_LOCAL_HTTP=1 TRE_AUTH_AFTER_LOGIN=/notes "$TRE" dev src/routes</code></pre>
       <p>The dev server watches the TSX routes and uses the platform's default Gióng driver. If startup reports a database error, check the URL and the role's permissions. If migration hasn't run successfully, fix that before starting the dev server.</p>
 
       <h2 id="save">3. Save and verify a note</h2>
@@ -72,7 +74,7 @@ TRE_AUTH_LOCAL_HTTP=1 TRE_AUTH_AFTER_LOGIN=/notes tre-cli dev src/routes</code><
 
       <div class="tre-callout">
         <span class="tre-callout-title">Zero-JS Sanity Check</span>
-        <p>Disable JavaScript in DevTools and submit an empty note title. Tre returns a real HTTP <strong>422 Unprocessable Entity</strong> while preserving your draft body. Enter a valid title and submit again: Tre responds with <strong>303 See Other</strong> and redirects to the notebook.</p>
+        <p>Disable JavaScript in DevTools and submit a title containing only spaces. Tre returns a real HTTP <strong>422 Unprocessable Entity</strong> while preserving your draft body. Enter a valid title and submit again: Tre responds with <strong>303 See Other</strong> and redirects to the notebook.</p>
       </div>
 
       <div class="tre-preview">
@@ -89,11 +91,18 @@ TRE_AUTH_LOCAL_HTTP=1 TRE_AUTH_AFTER_LOGIN=/notes tre-cli dev src/routes</code><
         </div>
       </div>
 
+      <h2 id="build">Build for deployment</h2>
+      <pre><code>"$TRE" doctor --no-js src/routes
+"$TRE" build --docker
+docker build -t tre-dots dist</code></pre>
+      <p>The build writes <code>.tre/routes.d.ts</code>. Apply both migrations before
+      deploying and terminate HTTPS at your reverse proxy for the production session cookie.</p>
+
       <h2 id="next">Next steps</h2>
       <ul>
         <li><a href="./postgres.html">Follow the loader and form action into PostgreSQL</a>.</li>
         <li><a href="./ui.html">Build a route with Tre UI</a>.</li>
-        <li>Restart dev with <code>tre-cli dev src/routes --inspect</code> to capture request timing and find the TSX handler from Tre Dev.</li>
+        <li>Restart dev with <code>"$TRE" dev src/routes --inspect</code> to capture request timing and find the TSX handler from Tre Dev.</li>
       </ul>
     </main>
   </div>
